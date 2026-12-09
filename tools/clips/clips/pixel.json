@@ -1,0 +1,36 @@
+{
+  "scenes": {
+    "jeu": "../scenes/pixel.json"
+  },
+  "segments": [
+    {
+      "from": "approche",
+      "to": "batterie",
+      "crop": "hero",
+      "heroMark": "eteint",
+      "speed": 1.3,
+      "fadeIn": 0.4,
+      "sub": "A robot dog. Switched off."
+    },
+    {
+      "from": "batterie",
+      "to": "suit",
+      "crop": "hero",
+      "heroMark": "eteint",
+      "speed": 1.2,
+      "sub": "I found a battery."
+    },
+    {
+      "from": "suit",
+      "to": "end",
+      "crop": "hero",
+      "fadeOut": 0.4,
+      "sub": "Meet Pixel.",
+      "zoom": 2.5,
+      "heroMark": "suit"
+    }
+  ],
+  "endCard": {
+    "slogan": "Nobody left in the city. Almost."
+  }
+}

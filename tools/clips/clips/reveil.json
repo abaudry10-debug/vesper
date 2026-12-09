@@ -1,0 +1,47 @@
+{
+  "scenes": {
+    "jeu": "../scenes/reveil.json"
+  },
+  "segments": [
+    {
+      "from": "signes",
+      "to": "labo-0.5",
+      "speed": 1.8,
+      "fadeIn": 0.6,
+      "sub": "I wake up. I remember nothing."
+    },
+    {
+      "from": "labo-0.5",
+      "to": "terminal",
+      "speed": 1.5,
+      "sub": "The capsules are sealed."
+    },
+    {
+      "from": "terminal",
+      "to": "casier",
+      "speed": 1.3,
+      "sub": "4,211 / 4,212."
+    },
+    {
+      "from": "sortie",
+      "to": "dehors+3",
+      "speed": 1.5,
+      "sub": "Outside, the sky is orange."
+    },
+    {
+      "from": "vague",
+      "to": "end-2",
+      "speed": 3,
+      "sub": "Then the heat comes."
+    },
+    {
+      "from": "end-2",
+      "to": "end",
+      "fadeOut": 0.4,
+      "sub": "Then the heat comes."
+    }
+  ],
+  "endCard": {
+    "slogan": "A dead city. A sky on fire. One survivor."
+  }
+}

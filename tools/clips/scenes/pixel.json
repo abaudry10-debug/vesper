@@ -1,0 +1,86 @@
+{
+  "lang": "en",
+  "pad": false,
+  "setup": {
+    "start": "new",
+    "chapter": "vesper",
+    "skipIntro": true,
+    "flags": [
+      "firstOutside",
+      "wave1Done",
+      "sondeHint",
+      "knowsBattery",
+      "batteryFound",
+      "wave2Done"
+    ],
+    "items": [
+      "battery"
+    ],
+    "warp": [
+      "vesper",
+      27,
+      7,
+      "left"
+    ]
+  },
+  "steps": [
+    {
+      "wait": 500
+    },
+    {
+      "mark": "approche"
+    },
+    {
+      "path": "L3",
+      "pause": 80
+    },
+    {
+      "face": "left"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "press": "a"
+    },
+    {
+      "mark": "eteint"
+    },
+    {
+      "dialog": "end",
+      "readMs": 1200
+    },
+    {
+      "wait": 300
+    },
+    {
+      "mark": "batterie"
+    },
+    {
+      "call": "useItem",
+      "args": [
+        "battery"
+      ]
+    },
+    {
+      "dialog": "end",
+      "readMs": 1200
+    },
+    {
+      "wait": 800
+    },
+    {
+      "mark": "suit"
+    },
+    {
+      "path": "R2 D3 R3",
+      "pause": 30
+    },
+    {
+      "wait": 2000
+    },
+    {
+      "mark": "end"
+    }
+  ]
+}

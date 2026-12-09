@@ -29,12 +29,15 @@ const opt = (name, def) => {
 };
 const sceneFile = args.find((a) => a.endsWith('.json'));
 if (!sceneFile) {
-  console.error('usage : node tools/clips/run-scene.mjs scene.json [--dist dossier] [--out dossier] [--name nom]');
+  console.error('usage : node tools/clips/run-scene.mjs scene.json [--dist dossier] [--out dossier] [--name nom] [--verbose]');
   process.exit(1);
 }
 const scene = JSON.parse(readFileSync(sceneFile, 'utf8'));
+const VERBOSE = args.includes('--verbose');
 const name = opt('--name', scene.name ?? basename(sceneFile, '.json'));
-const dist = resolve(opt('--dist', scene.dist ? resolve(dirname(sceneFile), scene.dist) : join(ROOT, 'dist')));
+const { ensureVersion } = await import('./build-version.mjs');
+// "version": "dbe4a74" : une ancienne version, construite à part (build-version.mjs)
+const dist = resolve(opt('--dist', scene.version ? ensureVersion(scene.version) : scene.dist ? resolve(dirname(sceneFile), scene.dist) : join(ROOT, 'dist')));
 const outDir = resolve(opt('--out', join(HERE, 'out', name)));
 if (!existsSync(join(dist, 'index.html'))) {
   console.error(`Pas de jeu construit dans ${dist} : lancez d'abord « npm run build ».`);
@@ -176,7 +179,12 @@ async function main() {
     // A jusqu'à la fin du dialogue : on laisse chaque ligne s'écrire, puis le temps de la lire
     const perChar = step.perChar ?? 28, minRead = step.readMs ?? 900;
     for (let i = 0; i < 200; i++) {
-      if (!(await state()).dialog) return;
+      if (!(await state()).dialog) {
+        // sans API, la boîte peut se cacher entre deux écrans de l’intro : on revérifie un peu plus tard
+        if (hasApi) return;
+        await sleep(step.gapMs ?? 1500);
+        if (!(await state()).dialog) return;
+      }
       if (hasApi) await page.waitForFunction(() => !window.__capture.dialogTyping(), null, { polling: 100, timeout: 20000 }).catch(() => {});
       else await sleep(600);
       const len = await page.evaluate(() => document.getElementById('dialog-text')?.textContent.length ?? 0);
@@ -187,8 +195,7 @@ async function main() {
     }
   }
 
-  for (const step of scene.steps ?? []) {
-    const label = JSON.stringify(step);
+  async function runStep(step, label) {
     if (step.mark !== undefined) {
       marks[step.mark] = now();
       if (hasApi) heroAt[step.mark] = await cap('heroRect');
@@ -216,6 +223,20 @@ async function main() {
     else if (step.call) await cap(step.call, ...(step.args ?? []));
     else if (step.eval) await page.evaluate(step.eval);
     else console.log(`  étape inconnue : ${label}`);
+  }
+  for (const step of scene.steps ?? []) {
+    const label = JSON.stringify(step);
+    try {
+      await runStep(step, label);
+    } catch (e) {
+      // une étape ratée ne doit pas faire perdre la vidéo : on le dit, et on continue
+      console.log(`  ✗ ${label} : ${String(e.message ?? e).split('\n')[0]}`);
+      errors.push(`étape ${label}`);
+    }
+    if (VERBOSE && hasApi) {
+      const st = await cap('state');
+      console.log(`    ${label.slice(0, 50).padEnd(50)} → ${st.map} (${st.x},${st.y}) ${st.dir}${st.dialog ? ' [dialogue]' : ''} chaleur:${st.heat}`);
+    }
   }
   marks.end = marks.end ?? now();
   await sleep(scene.tail ?? 500);

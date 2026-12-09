@@ -1,0 +1,133 @@
+{
+  "lang": "en",
+  "pad": false,
+  "setup": {
+    "start": "new",
+    "chapter": "vesper"
+  },
+  "steps": [
+    {
+      "wait": 300
+    },
+    {
+      "mark": "intro"
+    },
+    {
+      "dialog": "end",
+      "readMs": 1100,
+      "lines": 1
+    },
+    {
+      "press": "a"
+    },
+    {
+      "wait": 150
+    },
+    {
+      "mark": "signes"
+    },
+    {
+      "dialog": "end",
+      "readMs": 1100
+    },
+    {
+      "wait": 900
+    },
+    {
+      "dialog": "end",
+      "readMs": 1100
+    },
+    {
+      "mark": "labo"
+    },
+    {
+      "path": "R2",
+      "pause": 100
+    },
+    {
+      "face": "up"
+    },
+    {
+      "press": "a"
+    },
+    {
+      "mark": "capsule"
+    },
+    {
+      "dialog": "end",
+      "readMs": 1200
+    },
+    {
+      "path": "R5",
+      "pause": 60
+    },
+    {
+      "face": "up"
+    },
+    {
+      "press": "a"
+    },
+    {
+      "mark": "terminal"
+    },
+    {
+      "dialog": "end",
+      "readMs": 1500
+    },
+    {
+      "mark": "casier"
+    },
+    {
+      "path": "D3",
+      "pause": 60
+    },
+    {
+      "face": "right"
+    },
+    {
+      "press": "a"
+    },
+    {
+      "dialog": "end",
+      "readMs": 900
+    },
+    {
+      "mark": "sortie"
+    },
+    {
+      "path": "D2 L4 D1"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "mark": "dehors"
+    },
+    {
+      "dialog": "end",
+      "readMs": 1200
+    },
+    {
+      "path": "R4 D2",
+      "pause": 40
+    },
+    {
+      "mark": "vague"
+    },
+    {
+      "waitFor": "window.__capture.state().heat === 'wave'",
+      "timeout": 30000
+    },
+    {
+      "wait": 2500
+    },
+    {
+      "dialog": "end",
+      "readMs": 1200
+    },
+    {
+      "mark": "end"
+    }
+  ],
+  "zoom": 3
+}

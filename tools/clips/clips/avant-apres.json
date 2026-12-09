@@ -1,0 +1,30 @@
+{
+  "scenes": {
+    "avant": "../scenes/premier-commit.json",
+    "apres": "../scenes/aujourdhui.json"
+  },
+  "segments": [
+    {
+      "source": "avant",
+      "from": "marche-2",
+      "to": "end",
+      "speed": 1.2,
+      "fadeIn": 0.4,
+      "label": "DAY 1",
+      "sub": "My first commit.",
+      "subY": 330
+    },
+    {
+      "source": "apres",
+      "from": "marche-2",
+      "to": "end",
+      "speed": 1.2,
+      "label": "TODAY",
+      "sub": "Five weeks later.",
+      "subY": 330
+    }
+  ],
+  "endCard": {
+    "slogan": "A pixel-art game, made one commit at a time."
+  }
+}

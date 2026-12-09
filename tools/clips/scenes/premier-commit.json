@@ -1,0 +1,50 @@
+{
+  "version": "dbe4a74",
+  "setup": {
+    "click": "#btn-new"
+  },
+  "steps": [
+    {
+      "wait": 600
+    },
+    {
+      "mark": "debut"
+    },
+    {
+      "dialog": "end",
+      "readMs": 700
+    },
+    {
+      "wait": 400
+    },
+    {
+      "mark": "marche"
+    },
+    {
+      "move": "right",
+      "tiles": 2
+    },
+    {
+      "wait": 250
+    },
+    {
+      "face": "up"
+    },
+    {
+      "wait": 200
+    },
+    {
+      "press": "a"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "dialog": "end",
+      "readMs": 900
+    },
+    {
+      "mark": "end"
+    }
+  ]
+}

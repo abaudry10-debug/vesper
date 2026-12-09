@@ -1,0 +1,64 @@
+{
+  "brand": "AFTERGLOW",
+  "scenes": {
+    "prompt": {
+      "capture": "../../../../../afterglow-lab/film/06-prompt"
+    },
+    "jeu": {
+      "capture": "../../../../../afterglow-lab/film/06-snake"
+    }
+  },
+  "output": "../../out/export/06-A-snake.mp4",
+  "segments": [
+    {
+      "source": "prompt",
+      "from": 0.2,
+      "to": "building+0.5",
+      "crop": "screen",
+      "hook": {
+        "text": "I asked AI to make Snake… in space.",
+        "to": 3.4
+      }
+    },
+    {
+      "source": "jeu",
+      "from": 0.4,
+      "to": 13.4,
+      "crop": "screen",
+      "speed": 1.2,
+      "subs": [
+        {
+          "text": "Snake, wrapped around a *planet.*",
+          "to": 3.4
+        },
+        {
+          "text": "The whole orbit *spins.*",
+          "from": 3.4,
+          "to": 6.8
+        },
+        {
+          "text": "And it plays *itself.*",
+          "from": 6.8
+        }
+      ],
+      "punch": [
+        {
+          "at": "eat5",
+          "zoom": 1.2,
+          "dur": 0.4
+        },
+        {
+          "at": "eat10",
+          "zoom": 1.25,
+          "dur": 0.5
+        }
+      ]
+    }
+  ],
+  "endCard": {
+    "title": "AFTERGLOW",
+    "slogan": "Built with AI. One pixel at a time.",
+    "cta": "Follow for the next build",
+    "duration": 2.5
+  }
+}

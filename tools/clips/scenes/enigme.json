@@ -1,0 +1,36 @@
+{
+  "lang": "en",
+  "pad": false,
+  "setup": {
+    "start": "new",
+    "chapter": "vesper",
+    "skipIntro": true,
+    "flags": ["firstOutside", "wave1Done", "sondeHint", "knowsBattery", "batteryFound", "pixelOn", "wave2Done"],
+    "warp": ["vesper", 34, 17, "up"]
+  },
+  "steps": [
+    { "wait": 600 },
+    { "mark": "porte" },
+    { "path": "U1", "pause": 0 },
+    { "face": "up" },
+    { "press": "a" },
+    { "dialog": "end", "readMs": 1400 },
+    { "mark": "clavier" },
+    { "wait": 2200 },
+    { "click": "#keypad-cancel" },
+    { "wait": 300 },
+    { "mark": "plaque0" },
+    { "call": "warp", "args": ["vesper", 20, 20, "up"] },
+    { "wait": 500 },
+    { "mark": "plaque" },
+    { "press": "a" },
+    { "dialog": "end", "readMs": 2600 },
+    { "mark": "carnet0" },
+    { "call": "warp", "args": ["quartier", 16, 9, "up"] },
+    { "wait": 500 },
+    { "mark": "carnet" },
+    { "press": "a" },
+    { "dialog": "end", "readMs": 2200 },
+    { "mark": "end" }
+  ]
+}

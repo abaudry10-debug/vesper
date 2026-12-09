@@ -1,0 +1,30 @@
+{
+  "lang": "en",
+  "pad": false,
+  "setup": {
+    "start": "new",
+    "chapter": "vesper",
+    "skipIntro": true,
+    "flags": ["firstOutside", "wave1Done", "sondeHint", "knowsBattery"],
+    "items": ["sonde", "pelle"],
+    "warp": ["centrale", 15, 3, "down"]
+  },
+  "steps": [
+    { "wait": 600 },
+    { "mark": "allume" },
+    { "call": "useItem", "args": ["sonde"] },
+    { "wait": 900 },
+    { "mark": "marche" },
+    { "path": "D8 R4", "pause": 120 },
+    { "mark": "proche" },
+    { "path": "R3 D2", "pause": 300 },
+    { "mark": "pile" },
+    { "wait": 1600 },
+    { "mark": "creuse" },
+    { "call": "useItem", "args": ["pelle"] },
+    { "dialog": "end", "readMs": 1300 },
+    { "mark": "trouve" },
+    { "wait": 800 },
+    { "mark": "end" }
+  ]
+}

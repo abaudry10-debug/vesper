@@ -1,0 +1,95 @@
+{
+  "lang": "en",
+  "pad": false,
+  "setup": {
+    "start": "new",
+    "chapter": "vesper",
+    "skipIntro": true,
+    "flags": [
+      "firstOutside",
+      "wave1Done",
+      "sondeHint",
+      "knowsBattery",
+      "batteryFound",
+      "pixelOn",
+      "wave2Done",
+      "hasLamp"
+    ],
+    "items": [
+      "lampe"
+    ],
+    "warp": [
+      "vesper",
+      12,
+      23,
+      "up"
+    ]
+  },
+  "steps": [
+    {
+      "wait": 600
+    },
+    {
+      "mark": "escalier"
+    },
+    {
+      "path": "U2",
+      "pause": 0
+    },
+    {
+      "path": "U1",
+      "pause": 0
+    },
+    {
+      "waitFor": "window.__capture.state().map === 'metro'",
+      "timeout": 8000
+    },
+    {
+      "mark": "noir"
+    },
+    {
+      "wait": 900
+    },
+    {
+      "path": "D3 R5 D3 R8",
+      "pause": 60
+    },
+    {
+      "mark": "quai"
+    },
+    {
+      "path": "U6 L1",
+      "pause": 60
+    },
+    {
+      "face": "up"
+    },
+    {
+      "press": "a"
+    },
+    {
+      "dialog": "end",
+      "readMs": 1800
+    },
+    {
+      "mark": "maree"
+    },
+    {
+      "path": "R1 D6 R10",
+      "pause": 60
+    },
+    {
+      "mark": "rame"
+    },
+    {
+      "path": "R6",
+      "pause": 60
+    },
+    {
+      "wait": 1500
+    },
+    {
+      "mark": "end"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "lang": "en",
+  "pad": false,
+  "setup": {
+    "start": "new",
+    "chapter": "vesper",
+    "skipIntro": true,
+    "flags": [
+      "firstOutside",
+      "wave1Done",
+      "sondeHint",
+      "knowsBattery",
+      "batteryFound",
+      "pixelOn",
+      "wave2Done"
+    ],
+    "warp": [
+      "vesper",
+      33,
+      10,
+      "left"
+    ]
+  },
+  "steps": [
+    {
+      "wait": 800
+    },
+    {
+      "mark": "alerte"
+    },
+    {
+      "call": "startHeat",
+      "args": [
+        "cycle",
+        1
+      ]
+    },
+    {
+      "wait": 1500
+    },
+    {
+      "mark": "attente"
+    },
+    {
+      "wait": 6800
+    },
+    {
+      "mark": "course"
+    },
+    {
+      "path": "L15 U2 L11 U2",
+      "pause": 0
+    },
+    {
+      "mark": "porte"
+    },
+    {
+      "path": "U1",
+      "pause": 0
+    },
+    {
+      "waitFor": "window.__capture.state().map === 'lab'",
+      "timeout": 6000
+    },
+    {
+      "mark": "abri"
+    },
+    {
+      "wait": 3000
+    },
+    {
+      "mark": "end"
+    }
+  ]
+}

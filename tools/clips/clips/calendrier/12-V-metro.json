@@ -1,0 +1,11 @@
+{
+  "scenes": { "jeu": "../../scenes/metro.json" },
+  "output": "../../out/export/12-V-metro.mp4",
+  "segments": [
+    { "from": "escalier", "to": "noir+1", "crop": "follow", "zoom": 3, "hook": { "text": "Don't go into the metro.", "to": 2.6 } },
+    { "from": "noir+1", "to": "quai", "crop": "follow", "zoom": 3, "sub": "Pitch black. Only the *lamp.*" },
+    { "from": "quai", "to": "maree", "crop": "follow", "zoom": 3, "speed": 1.3, "sub": "*Salt* on the walls. Like the *sea* came in." },
+    { "from": "maree", "to": "end", "crop": "follow", "zoom": 3, "sub": "The last train *never* left." }
+  ],
+  "endCard": { "slogan": "Made alone. One pixel at a time.", "duration": 2.5 }
+}

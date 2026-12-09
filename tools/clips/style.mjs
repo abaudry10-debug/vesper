@@ -144,6 +144,13 @@ export function backgroundVideo() {
 // ---------- l'écran rétro ----------
 // Une police de 5 × 7 pour le nom gravé sur le cadre
 const GLYPHS = {
+  A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  F: ['#####', '#....', '#....', '####.', '#....', '#....', '#....'],
+  T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
+  G: ['.####', '#....', '#....', '#.###', '#...#', '#...#', '.###.'],
+  L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
+  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  W: ['#...#', '#...#', '#...#', '#.#.#', '#.#.#', '##.##', '#...#'],
   V: ['#...#', '#...#', '#...#', '#...#', '.#.#.', '.#.#.', '..#..'],
   E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
   S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
@@ -158,8 +165,8 @@ function text5x7(img, str, x, y, col, scale = 1) {
 }
 
 /** Le cadre de l'écran (PNG 1080×1920, transparent au centre et autour). */
-export function bezelPng() {
-  const f = join(CACHE, 'ecran.png');
+export function bezelPng(label = 'VESPER') {
+  const f = join(CACHE, `ecran-${label.replace(/[^A-Z0-9]/gi, '')}.png`);
   if (existsSync(f)) return f;
   mkdirSync(CACHE, { recursive: true });
   // dessiné en pixels de la vidéo (pour les lignes de balayage), par carrés de 4
@@ -187,9 +194,10 @@ export function bezelPng() {
   for (let y = FRAME.screen.y + 3; y < FRAME.screen.y + FRAME.screen.h; y += 4) img.rect(FRAME.screen.x, y, FRAME.screen.w, 1, '#000000', 22);
   // le menton : le nom en relief, un trait orange, la diode turquoise
   const cy = s.y + s.h + 4;
-  text5x7(img, 'VESPER', (s.x + 2) * PX, cy * PX + 4, '#0c0812', 4);
-  text5x7(img, 'VESPER', (s.x + 2) * PX, cy * PX, '#c9b48a', 4);
-  L(s.x + 40, cy + 3, 30, 1, '#ff8a3d');
+  text5x7(img, label, (s.x + 2) * PX, cy * PX + 4, '#0c0812', 4);
+  text5x7(img, label, (s.x + 2) * PX, cy * PX, '#c9b48a', 4);
+  const lx = s.x + 4 + label.length * 6;
+  L(lx, cy + 3, 30, 1, '#ff8a3d');
   L(s.x + s.w - 6, cy + 2, 3, 3, '#5ff0e0');
   L(s.x + s.w - 7, cy + 3, 5, 1, '#5ff0e0', 90);
   ffmpeg(['-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-i', '-', '-frames:v', '1', f], Buffer.from(img.d));

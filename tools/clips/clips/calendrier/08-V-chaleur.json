@@ -1,0 +1,72 @@
+{
+  "scenes": {
+    "jeu": "../../scenes/chaleur.json"
+  },
+  "output": "../../out/export/08-V-chaleur.mp4",
+  "segments": [
+    {
+      "from": "alerte-0.3",
+      "to": "course",
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "w": 540,
+        "h": 526
+      },
+      "ramp": [
+        {
+          "to": "alerte+2.6",
+          "speed": 1
+        }
+      ],
+      "speed": 3,
+      "hook": {
+        "text": "17 seconds to find shelter.",
+        "to": 2.8
+      },
+      "subs": [
+        {
+          "text": "That siren means *heat.*",
+          "from": 2.6
+        }
+      ],
+      "subY": 880
+    },
+    {
+      "from": "course",
+      "to": "abri+0.4",
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "w": 540,
+        "h": 526
+      },
+      "subs": [
+        {
+          "text": "*RUN.*",
+          "to": 2.5
+        },
+        {
+          "text": "The lab. *Closest* door.",
+          "from": 2.5
+        }
+      ],
+      "subY": 880
+    },
+    {
+      "from": "abri+0.4",
+      "to": "end",
+      "crop": "screen",
+      "sub": "Made it. *Barely.*",
+      "shake": {
+        "at": "alerte+17",
+        "dur": 0.5,
+        "amp": 12
+      }
+    }
+  ],
+  "endCard": {
+    "slogan": "Made alone. One pixel at a time.",
+    "duration": 2.5
+  }
+}

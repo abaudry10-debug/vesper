@@ -252,9 +252,11 @@ Exemple complet : `clips/pixel-par-pixel.json`. Il montre le dessin de Pixel, pu
 | Champ du clip | |
 | --- | --- |
 | `scenes` | Les scènes utilisées, par nom (chemins relatifs au clip). Filmées dans `out/<clip>-<nom>/`. |
+| `scenes` (prise déjà filmée) | `{ "capture": "dossier" }` : un dossier avec `video.webm`, `audio.webm` et `capture.json`, filmé ailleurs (ex. les mini-projets d'`afterglow-lab`, `tools/film.mjs`). |
+| `brand` | Le nom gravé sous l'écran (`"VESPER"` par défaut, `"AFTERGLOW"` pour les clips hors Vesper). |
 | `segments` | Les morceaux, dans l'ordre. |
 | `hooks` | Plusieurs accroches : une vidéo par accroche (`<clip>-a.mp4`, `<clip>-b.mp4`…). Chacune remplace le texte du premier `hook` des morceaux. |
-| `endCard` | `{ title, slogan, handle, duration }` : « A » orange en pixels, VESPER, le slogan, @afterglowstudiodev, sur une carte à part (3 s). Avec `"style": "overlay"`, la même chose en bandeau sur les dernières secondes du dernier morceau (`duration` 2, `y` 1060) : la vidéo ne s'arrête pas. `false` pour s'en passer. |
+| `endCard` | `{ title, slogan, cta, handle, duration }` : « A » orange en pixels, VESPER, le slogan, @afterglowstudiodev, sur une carte à part (3 s). Avec `"style": "overlay"`, la même chose en bandeau sur les dernières secondes du dernier morceau (`duration` 2, `y` 1060) : la vidéo ne s'arrête pas. `false` pour s'en passer. |
 | `output` | Le fichier produit (défaut : `tools/clips/out/<clip>.mp4`). |
 | `audio`, `volume`, `audioShift` | `false` pour couper le son ; volume ; décalage du son en secondes si besoin. |
 | `font` | Une police pour les textes (accroches, cartons). |

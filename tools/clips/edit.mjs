@@ -80,6 +80,12 @@ const esc = (p) => p.replace(/\\/g, '/').replace(/:/g, '\\:').replace(/'/g, "\\'
 // ---------- les scènes : filmées si besoin ----------
 const scenes = {};
 for (const [key, file] of Object.entries(clip.scenes ?? {})) {
+  // une prise déjà filmée ailleurs (un mini-projet, tools/film.mjs) : { "capture": "dossier avec capture.json" }
+  if (typeof file === 'object' && file.capture) {
+    const dir = resolve(clipDir, file.capture);
+    scenes[key] = { key, dir, info: JSON.parse(readFileSync(join(dir, 'capture.json'), 'utf8')) };
+    continue;
+  }
   const sceneFile = resolve(clipDir, file);
   const out = join(HERE, 'out', `${name}-${key}`);
   if (args.includes('--fresh') || !existsSync(join(out, 'capture.json'))) {
@@ -561,7 +567,7 @@ function overlays(seg, dur, outro) {
   if (outro) for (const x of subs) x.to = Math.min(x.to ?? dur, dur - (outro.duration ?? 2));
   const animated = (seg.captions ?? clip.captions ?? 'animated') === 'animated';
   if (!animated) {
-    for (const x of subs) v.push(...band(x.text, { y: x.y ?? seg.subY ?? 1400, size: x.size ?? seg.subSize ?? 56, color: x.color === 'orange' ? ORANGE : CREAM, a: x.from ?? 0, b: x.to ?? dur }));
+    for (const x of subs) v.push(...band(x.text, { y: x.y ?? seg.subY ?? (FR ? FRAME.capY : 1400), size: x.size ?? seg.subSize ?? 56, color: x.color === 'orange' ? ORANGE : x.color === 'teal' ? TEAL : CREAM, a: x.from ?? 0, b: x.to ?? dur, ...(FR ? { x0: SCREEN.x, bw: SCREEN.w } : {}) }));
   }
   // un éclair blanc à l'entrée : la coupe se sent (et s'entend)
   // (dans le style écran, l'entrée se fait en pixels, voir compose)
@@ -621,7 +627,9 @@ function screenOf(seg, i, ins) {
     const cell = Math.round(26 * Math.max(0.75, k)), ly = Math.round(FR ? 110 : 560);
     const f = [...pixelA(cell, ly, '', bw)];
     let y = ly + 7 * cell + (FR ? 40 : 90);
-    f.push(drawtext(PIXEL_FONT, c.title ?? 'VESPER', FR ? 150 : 170, CREAM, '(w-text_w)/2', y));
+    const title = c.title ?? 'VESPER';
+    const tsize = Math.min(FR ? 150 : 170, Math.floor((bw - 120) / (title.length * 0.46)));
+    f.push(drawtext(PIXEL_FONT, title, tsize, CREAM, '(w-text_w)/2', y + Math.round(((FR ? 150 : 170) - tsize) / 2)));
     y += FR ? 170 : 220;
     for (const l of wrap(c.slogan ?? '', FR ? 36 : 34)) if (l) (f.push(drawtext(FONT, l, FR ? 42 : 54, CREAM, '(w-text_w)/2', y)), (y += FR ? 62 : 72));
     const cta = c.cta ?? 'Free demo · link in bio';
@@ -726,7 +734,7 @@ function segment(seg, i, outro) {
   if (FR) {
     // le fond animé reprend là où le morceau d'avant l'a laissé : pas de saut d'un morceau à l'autre
     const bgI = ins.add('-stream_loop', '-1', '-ss', (ctx.t0 % LOOP).toFixed(3), '-i', backgroundVideo());
-    const bzI = ins.add('-loop', '1', '-i', bezelPng());
+    const bzI = ins.add('-loop', '1', '-i', bezelPng(clip.brand ?? 'VESPER'));
     const [b0, c0, c1] = [lbl(), lbl(), lbl()];
     g.push(`[${bgI}:v]trim=duration=${dur.toFixed(3)},setpts=PTS-STARTPTS,fps=${FPS}[${b0}]`, `[${b0}][${cur}]overlay=${SCREEN.x}:${SCREEN.y}:eof_action=repeat[${c0}]`, `[${c0}][${bzI}:v]overlay=0:0[${c1}]`);
     cur = c1;

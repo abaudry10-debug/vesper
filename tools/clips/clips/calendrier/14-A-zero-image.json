@@ -1,0 +1,70 @@
+{
+  "brand": "AFTERGLOW",
+  "scenes": {
+    "prompt": {
+      "capture": "../../../../../afterglow-lab/film/14-prompt"
+    },
+    "jeu": {
+      "capture": "../../../../../afterglow-lab/film/14-zero"
+    }
+  },
+  "output": "../../out/export/14-A-zero-image.mp4",
+  "segments": [
+    {
+      "source": "prompt",
+      "from": 0.2,
+      "to": "building+0.4",
+      "crop": "screen",
+      "hook": {
+        "text": "0 images in my game. Everything is drawn in code.",
+        "to": 3.6
+      }
+    },
+    {
+      "source": "jeu",
+      "from": "code",
+      "to": "gallery",
+      "crop": "screen",
+      "captions": "static",
+      "subs": [
+        {
+          "text": "1,409 lines of code.",
+          "y": 1000,
+          "size": 64,
+          "color": "orange"
+        },
+        {
+          "text": "Not a single PNG.",
+          "y": 1110,
+          "size": 64,
+          "from": 1.6
+        }
+      ]
+    },
+    {
+      "source": "jeu",
+      "from": "gallery",
+      "to": "done+1.2",
+      "crop": "screen",
+      "punch": {
+        "at": "done",
+        "zoom": 1.15,
+        "dur": 0.5
+      },
+      "captions": "static",
+      "subs": [
+        {
+          "text": "Every sprite comes from that code.",
+          "y": 1290,
+          "size": 54
+        }
+      ]
+    }
+  ],
+  "endCard": {
+    "title": "AFTERGLOW",
+    "slogan": "Built with AI. One pixel at a time.",
+    "cta": "Follow for the next build",
+    "duration": 2.5
+  }
+}

@@ -5,6 +5,7 @@ import { ch } from './chapter.js';
 import type { ArchiveFolder, Question } from './content.js';
 import { iconCanvas } from './sprites.js';
 import { MH, MW } from './content.js';
+import { UI } from './lang/index.js';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -94,6 +95,7 @@ export function renderJournal(
   onReplay?: (n: number) => void,
   fade?: { now: string[]; gone: string[]; keep?: string; hideGone?: boolean },
 ) {
+  const J = UI().journal;
   const body = $('journal-body');
   body.innerHTML = '';
   body.classList.toggle('fading', !!fade && (fade.now.length > 0 || fade.gone.length > 0));
@@ -102,10 +104,10 @@ export function renderJournal(
   const pending = ch().questions.filter((q) => openQ.has(q.id) && !solvedQ.has(q.id)).length;
   $('journal-progress').textContent =
     found === 0
-      ? 'Rien encore. Examine ce qui t’entoure.'
-      : `${found} découverte${found > 1 ? 's' : ''}` +
-        (pending ? ` · ${pending} question${pending > 1 ? 's' : ''} en suspens` : '') +
-        (news ? ` · ${news} nouveau${news > 1 ? 'x' : ''}` : '');
+      ? J.empty
+      : J.found(found) +
+        (pending ? ` · ${J.pending(pending)}` : '') +
+        (news ? ` · ${J.news(news)}` : '');
 
   const nowSet = new Set(fade?.now ?? []), goneSet = new Set(fade?.gone ?? []);
   let firstNow: HTMLElement | null = null;
@@ -130,7 +132,7 @@ export function renderJournal(
     if (isNew) {
       const tag = document.createElement('span');
       tag.className = 'new-tag';
-      tag.textContent = 'NOUVEAU';
+      tag.textContent = J.newTag;
       el.querySelector('strong')!.appendChild(tag);
     }
     el.querySelector('p')!.textContent = text;
@@ -138,7 +140,7 @@ export function renderJournal(
   };
   const qCard = (q: Question) => {
     const solved = solvedQ.has(q.id);
-    return card(solved ? q.ask : `? ${q.ask}`, solved ? q.answer : 'Pas encore de réponse.', solved ? 'answer' : 'question', fresh.has(q.id), q.id);
+    return card(solved ? q.ask : `? ${q.ask}`, solved ? q.answer : J.noAnswer, solved ? 'answer' : 'question', fresh.has(q.id), q.id);
   };
   // les nouveautés d'abord, puis le reste dans l'ordre de découverte
   const newFirst = <T extends { id: string }>(list: T[]) => [...list.filter((x) => fresh.has(x.id)), ...list.filter((x) => !fresh.has(x.id))];
@@ -153,13 +155,13 @@ export function renderJournal(
     const sec = document.createElement('section');
     sec.className = 'thread todo';
     sec.innerHTML = `<h3><span class="icon">${lead.icon}</span><span>${lead.title}</span></h3>`;
-    if (!todo.length && !leadQs.length) sec.appendChild(card('Rien en cours', 'Explore, examine, fouille : de nouvelles pistes viendront.', 'unknown', false));
+    if (!todo.length && !leadQs.length) sec.appendChild(card(J.nothingToDo, J.nothingToDoText, 'unknown', false));
     for (const q of newFirst(leadQs)) sec.appendChild(qCard(q));
     for (const c of newFirst(todo)) sec.appendChild(card(c.title, c.text, 'lead', fresh.has(c.id), c.id));
     if (done.length) {
       const d = document.createElement('details');
       d.className = 'done-list';
-      d.innerHTML = `<summary>Pistes terminées (${done.length})</summary>`;
+      d.innerHTML = `<summary>${J.leadsDone(done.length)}</summary>`;
       for (const c of done) d.appendChild(card(`✓ ${c.title}`, c.text, 'done', false, c.id));
       sec.appendChild(d);
     }
@@ -187,14 +189,14 @@ export function renderJournal(
       for (const n of nums) {
         const c = ch().clues.find((x) => x.id === `memo${n}`)!;
         if (!clues.has(c.id)) {
-          d.appendChild(card(`Souvenir ${n}`, 'Fragment manquant.', 'unknown', false));
+          d.appendChild(card(J.memory(n), J.memoryMissing, 'unknown', false));
           continue;
         }
         const el = card(c.title, c.text, '', fresh.has(c.id));
         if (onReplay) {
           const btn = document.createElement('button');
           btn.className = 'replay';
-          btn.textContent = '▶ Revoir';
+          btn.textContent = J.replay;
           btn.addEventListener('click', () => onReplay(n));
           el.appendChild(btn);
         }
@@ -242,7 +244,7 @@ export function renderJournal(
     d.className = 'thread';
     const got = achievements.filter((x) => x.done).length;
     const sum = document.createElement('summary');
-    sum.innerHTML = '<span class="icon">🏆</span><span class="t">Succès</span><span class="count"></span>';
+    sum.innerHTML = `<span class="icon">🏆</span><span class="t">${J.achievements}</span><span class="count"></span>`;
     sum.querySelector('.count')!.textContent = `${got}/${achievements.length}`;
     d.appendChild(sum);
     for (const x of achievements) d.appendChild(card(x.done ? `🏆 ${x.title}` : `${x.title} (${x.progress})`, x.text, x.done ? 'answer' : 'unknown', false));
@@ -303,7 +305,7 @@ export function renderBag(items: string[], onUse: (id: string) => void, sondeOn:
   grid.innerHTML = '';
   detail.innerHTML = '';
   if (items.length === 0) {
-    detail.textContent = 'Ton sac est vide.';
+    detail.textContent = UI().bag.empty;
     return;
   }
   const select = (id: string, cell: HTMLElement) => {
@@ -317,7 +319,8 @@ export function renderBag(items: string[], onUse: (id: string) => void, sondeOn:
     if (it?.usable) {
       const btn = document.createElement('button');
       btn.className = 'menu primary';
-      btn.textContent = id === 'sonde' ? (sondeOn ? 'Éteindre' : 'Allumer') : id === 'ecrou' ? 'Lancer' : id.startsWith('memo') ? (pixelOn ? 'Brancher sur Pixel' : 'Examiner') : 'Utiliser';
+      const B = UI().bag;
+      btn.textContent = id === 'sonde' ? (sondeOn ? B.off : B.on) : id === 'ecrou' ? B.throw : id.startsWith('memo') ? (pixelOn ? B.plugIn : B.examine) : B.use;
       btn.addEventListener('click', () => onUse(id));
       detail.appendChild(btn);
     }
@@ -374,7 +377,7 @@ function renderKeypad() {
 }
 
 /** Clavier à molettes. `len` chiffres ; `comma` : une virgule s'affiche après ce chiffre (fréquences). */
-export function openKeypad(title: string, cb: (code: string) => void, subtitle = 'Code de mission', len = 4, comma = -1) {
+export function openKeypad(title: string, cb: (code: string) => void, subtitle = UI().keypad.missionCode, len = 4, comma = -1) {
   $('keypad-title').textContent = title;
   $('keypad-sub').textContent = subtitle;
   kpLen = len;
@@ -441,10 +444,10 @@ export function showPlace(name: string) {
 export const overlayOpen = () =>
   !$('pause').hidden || !$('confirm').hidden || !$('viewer').hidden || !$('switches').hidden || !$('finale').hidden || !$('term').hidden || !$('memory').hidden;
 
-export function confirm(question: string, onYes: () => void, onNo?: () => void, labels?: [string, string]) {
+export function confirm(question: string, onYes: () => void, onNo?: () => void, labels?: readonly string[]) {
   $('confirm-text').textContent = question;
-  $('confirm-yes').textContent = labels?.[0] ?? 'Oui';
-  $('confirm-no').textContent = labels?.[1] ?? 'Non';
+  $('confirm-yes').textContent = labels?.[0] ?? UI().confirm.yes;
+  $('confirm-no').textContent = labels?.[1] ?? UI().confirm.no;
   $('confirm').hidden = false;
   const yes = $('confirm-yes');
   const no = $('confirm-no');
@@ -1372,7 +1375,7 @@ export function setHeatBanner(text: string | null, kind: 'warn' | 'wave' | 'safe
 let achTimer = 0;
 export function achievement(title: string, text: string) {
   const el = $('achievement');
-  el.innerHTML = '<div class="ach-k">🏆 Succès débloqué</div><div class="ach-t"></div><div class="ach-d"></div>';
+  el.innerHTML = `<div class="ach-k">🏆 ${UI().achievement}</div><div class="ach-t"></div><div class="ach-d"></div>`;
   el.querySelector('.ach-t')!.textContent = title;
   el.querySelector('.ach-d')!.textContent = text;
   el.hidden = false;
@@ -1394,7 +1397,7 @@ export function openMemory(n: number, done: () => void) {
   const cv = $('memory-canvas') as HTMLCanvasElement;
   cv.width = MW;
   cv.height = MH;
-  $('memory-title').textContent = `Souvenir ${n} — ${mem.title}`;
+  $('memory-title').textContent = UI().memory.title(n, mem.title);
   el.hidden = false;
   memoryState = { n, i: 0, t0: performance.now(), raf: 0, done };
   const c = cv.getContext('2d')!;

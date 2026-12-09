@@ -64,11 +64,25 @@ npm run serve   # joue sur http://localhost:8080
 
 Chaque push sur `main` lance les tests, compile et publie sur GitHub Pages.
 
+### Langues (français, anglais)
+
+Tout le texte affiché vient de dictionnaires, un dossier `lang/` par partie du jeu :
+`src/engine/lang/` (interface), `src/chapters/vesper/lang/`, `src/chapters/azura/lang/`.
+
+- `fr.ts` est la référence ; `en.ts` a **exactement la même forme** (mêmes clés, même nombre de répliques).
+  TypeScript refuse de compiler s'il manque une clé, et `tests/i18n.test.ts` le vérifie aussi.
+- Une réplique = une bulle : les scripts font `api.say(S().terminal)` au lieu d'écrire le texte.
+- Un texte qui dépend d'un nombre est une fonction : `found: (n) => \`${n} découverte${n > 1 ? 's' : ''}\``.
+- Les nombres affichés suivent la langue : `num(4211)` donne « 4 211 » ou « 4,211 », `num(47.2, 1)` « 47,2 » ou « 47.2 ».
+- La langue : `?lang=en` dans l'adresse, sinon le choix du joueur (accueil ou pause), sinon celle de l'appareil
+  (français si elle commence par `fr`, anglais sinon). Les sauvegardes ne contiennent aucun texte.
+
 ### Ajouter du contenu
 
-1. Un indice : une entrée dans `CLUES` (`src/chapters/vesper/story.ts`).
+1. Un indice : une entrée dans `CLUES` (`src/chapters/vesper/story.ts`), son titre et son texte dans `lang/fr.ts` et `lang/en.ts`.
 2. Un objet sur la carte : une ligne dans `objects` (`src/chapters/vesper/maps.ts`) avec un `script`.
-3. Le script, dans `SCRIPTS` : il fait parler le jeu (`api.say`) et donne l'indice (`api.clue`).
+3. Le script, dans `SCRIPTS` : il fait parler le jeu (`api.say(S().monScript)`) et donne l'indice (`api.clue`) ;
+   ses répliques vont dans `lang/fr.ts` et `lang/en.ts`, sous `s`.
 
 ### Vers l'App Store
 

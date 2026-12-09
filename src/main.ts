@@ -8,6 +8,10 @@ import { chapterDone } from './engine/legacy.js';
 import { onPress, releaseAll, setupInput } from './engine/input.js';
 import { relayoutTitleScene, setTitleScene, startTitleScene, stopTitleScene, playTitleIntro, skipTitleIntro, titleIntroPlaying } from './engine/title.js';
 import * as ui from './engine/ui.js';
+import { LANGS, lang, onLang, setLang } from './engine/i18n.js';
+import { UI, applyStaticText } from './engine/lang/index.js';
+import en from './engine/lang/en.js';
+import fr from './engine/lang/fr.js';
 
 setChapter(vesper);
 
@@ -52,7 +56,7 @@ document.addEventListener('visibilitychange', () => {
 
 // ---------- son ----------
 function refreshSoundLabels() {
-  const label = isMuted() ? 'Son : coupé' : 'Son : activé';
+  const label = isMuted() ? UI().pause.soundOff : UI().pause.soundOn;
   const b = document.getElementById('btn-sound');
   if (b) b.textContent = label;
   $('pause-sound').textContent = label;
@@ -66,6 +70,32 @@ document.getElementById('btn-sound')?.addEventListener('click', toggleSound);
 $('pause-sound').addEventListener('click', toggleSound);
 refreshSoundLabels();
 
+// ---------- langue ----------
+// Sur l'accueil, un petit bouton propose l'autre langue (écrit dans cette langue) ; dans la pause,
+// « Langue : Français » passe à la suivante. Le choix est mémorisé.
+const nextLang = () => LANGS[(LANGS.indexOf(lang()) + 1) % LANGS.length];
+function refreshLangLabels() {
+  const other = nextLang();
+  const b = $('btn-lang');
+  b.textContent = (other === 'fr' ? fr : en).langName;
+  b.setAttribute('lang', other);
+  $('pause-lang').textContent = UI().langLabel(UI().langName);
+}
+function cycleLang() {
+  sfx.select();
+  setLang(nextLang());
+}
+$('btn-lang').addEventListener('click', cycleLang);
+$('pause-lang').addEventListener('click', cycleLang);
+onLang(() => {
+  refreshLangLabels();
+  refreshSoundLabels();
+  if (!title.hidden) refreshTitle();
+  if (!$('chapters').hidden) renderChapters();
+});
+applyStaticText();
+refreshLangLabels();
+
 // ---------- écran titre ----------
 // L'accueil montre un chapitre à la fois (le chapitre 1 par défaut) : son illustration, son titre,
 // Commencer ou Continuer, Nouvelle partie (qui écrase l'ancienne). « Chapitres » ouvre une fenêtre avec
@@ -74,11 +104,24 @@ refreshSoundLabels();
 const title = $('title');
 const CHAPTERS = [vesper, azura];
 type Chap = typeof vesper;
-const INFO: Record<string, { num: string; name: string; tag: string }> = {
-  [vesper.id]: { num: 'Chapitre 1', name: 'Le Réveil', tag: 'Tu te réveilles seul dans une ville morte.<br />Que s’est-il passé ici ?' },
-  [azura.id]: { num: 'Chapitre 2', name: 'Azura', tag: 'Deux lunes. Une ville au bord du lac.<br />Ici, tout le monde a l’air heureux.' },
-};
-const PRICE = '0,99\u00a0€';
+const INFO: Record<string, { readonly num: string; readonly name: string; readonly tag: string }> = {};
+CHAPTERS.forEach((c, i) => {
+  const id = c.id as keyof ReturnType<typeof UI>['chapterInfo'];
+  INFO[c.id] = {
+    get num() { return UI().title.chapter(i + 1); },
+    get name() { return UI().chapterInfo[id].name; },
+    get tag() { return UI().chapterInfo[id].tag; },
+  };
+});
+const PRICE = () => UI().title.price;
+/** Du texte sur plusieurs lignes (\n), sans HTML. */
+function setLines(el: HTMLElement, text: string) {
+  el.textContent = '';
+  text.split('\n').forEach((line, i) => {
+    if (i) el.appendChild(document.createElement('br'));
+    el.appendChild(document.createTextNode(line));
+  });
+}
 const store = {
   get(k: string) {
     try {
@@ -108,8 +151,8 @@ function saveOf(c: Chap): { flags: string[] } | null {
 function progressText(c: Chap): string {
   const sv = saveOf(c);
   if (!sv) return '';
-  if (c.id === azura.id) return `Jour ${[5, 4, 3, 2].find((n) => sv.flags?.includes(`jour${n}`)) ?? 1}`;
-  return 'Partie en cours';
+  if (c.id === azura.id) return UI().title.day([5, 4, 3, 2].find((n) => sv.flags?.includes(`jour${n}`)) ?? 1);
+  return UI().title.inProgress;
 }
 
 function refreshTitle() {
@@ -118,13 +161,14 @@ function refreshTitle() {
   title.classList.toggle('theme-azura', az);
   setTitleScene(az ? 'azura' : 'vesper');
   $('title-chap').textContent = `${INFO[c.id].num} · ${INFO[c.id].name}`;
-  $('title-tag').innerHTML = INFO[c.id].tag;
+  setLines($('title-tag'), INFO[c.id].tag);
   const locked = az && !owned();
   const sv = saveOf(c);
   ($('btn-buy') as HTMLButtonElement).hidden = !locked;
   ($('btn-play') as HTMLButtonElement).hidden = locked;
   ($('btn-new') as HTMLButtonElement).hidden = locked || !sv;
-  $('btn-play-label').textContent = sv ? 'Continuer' : 'Commencer';
+  $('btn-play-label').textContent = sv ? UI().title.continue : UI().title.start;
+  $('btn-buy').textContent = UI().title.buyChapter2(PRICE());
   $('btn-play-sub').textContent = sv ? progressText(c) : '';
 }
 
@@ -194,13 +238,13 @@ function play(fresh: boolean) {
   };
   if (c.id === azura.id && !chapterDone(vesper.id) && !saveOf(azura)) {
     return ui.confirm(
-      'Azura est la suite directe du chapitre 1. Tu ne l’as pas encore terminé : on te conseille de commencer par Le Réveil.',
+      UI().chapters.azuraFirst,
       () => {
         store.set('vesper.selected', vesper.id);
         refreshTitle();
       },
       go,
-      ['Voir le chapitre 1', 'Lancer Azura quand même'],
+      UI().chapters.azuraFirstChoices,
     );
   }
   go();
@@ -213,19 +257,19 @@ $('btn-play').addEventListener('click', () => {
 $('btn-new').addEventListener('click', () => {
   sfx.select();
   const c = selected();
-  ui.confirm(`Commencer une nouvelle partie de « ${INFO[c.id].name} » ? Ta partie en cours sera écrasée.`, () => play(true), undefined, ['Écraser et recommencer', 'Annuler']);
+  ui.confirm(UI().chapters.overwrite(INFO[c.id].name), () => play(true), undefined, UI().chapters.overwriteChoices);
 });
 $('btn-buy').addEventListener('click', () => {
   sfx.select();
   ui.confirm(
-    `Acheter le chapitre 2, « Azura », pour ${PRICE} ?\n(L’achat n’est pas encore en place : le chapitre est offert pour l’instant.)`,
+    UI().chapters.buy(PRICE()),
     () => {
       store.set('vesper.owned.azura', '1');
       sfx.success();
       refreshTitle();
     },
     undefined,
-    [`Acheter · ${PRICE}`, 'Plus tard'],
+    UI().chapters.buyChoices(PRICE()),
   );
 });
 
@@ -256,7 +300,7 @@ function drawThumb(cv: HTMLCanvasElement, id: string) {
 }
 
 // un petit cadenas en pixels, discret : le chapitre n'est pas inclus, sans afficher de prix ici
-const LOCK = `<span class="lock-tag" aria-label="À débloquer"><svg viewBox="0 0 7 8" width="14" height="16" shape-rendering="crispEdges">
+const LOCK = () => `<span class="lock-tag" aria-label="${UI().chapters.locked}"><svg viewBox="0 0 7 8" width="14" height="16" shape-rendering="crispEdges">
   <path d="M2 0h3v1h1v3h-1v-3h-3v3h-1v-3h1z" fill="currentColor"/>
   <path d="M0 3h7v5h-7z" fill="currentColor"/><path d="M3 5h1v2h-1z" fill="#123"/></svg></span>`;
 
@@ -269,10 +313,11 @@ function renderChapters() {
     const done = chapterDone(c.id);
     const b = document.createElement('button');
     b.className = `chap-pick${az ? ' azura' : ''}${selected().id === c.id ? ' on' : ''}`;
-    const state = sv ? `En cours · ${progressText(c)}` : done ? '✓ Terminé' : az && !owned() ? 'À débloquer' : 'Pas encore commencé';
+    const T = UI().chapters;
+    const state = sv ? T.inProgress(progressText(c)) : done ? T.done : az && !owned() ? T.locked : T.notStarted;
     b.innerHTML = `<canvas class="chap-thumb" width="48" height="30"></canvas>
       <span class="chap-txt"><span class="chap-num">${INFO[c.id].num}</span><span class="chap-name">${INFO[c.id].name}</span><span class="chap-state">${state}</span></span>
-      ${az ? (owned() ? '<span class="owned-tag">✓ Acheté</span>' : LOCK) : ''}`;
+      ${az ? (owned() ? `<span class="owned-tag">${T.owned}</span>` : LOCK()) : ''}`;
     drawThumb(b.querySelector('canvas')!, c.id);
     b.addEventListener('click', () => {
       sfx.select();
@@ -316,7 +361,7 @@ $('pause-quit').addEventListener('click', () => {
   const status = $('pause-status');
   if (game.saveVerified()) {
     status.classList.remove('error');
-    status.textContent = 'Partie sauvegardée ✓';
+    status.textContent = UI().pause.saved;
     sfx.clue();
     window.setTimeout(() => {
       closePause();
@@ -324,8 +369,8 @@ $('pause-quit').addEventListener('click', () => {
     }, 700);
   } else {
     status.classList.add('error');
-    status.textContent = 'Sauvegarde impossible sur cet appareil (navigation privée ?).';
-    ui.confirm('La partie n’a pas pu être sauvegardée. Quitter quand même ?', () => {
+    status.textContent = UI().pause.saveFailed;
+    ui.confirm(UI().pause.quitAnyway, () => {
       closePause();
       ui.fade(showTitle);
     });

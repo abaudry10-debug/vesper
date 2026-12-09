@@ -7,6 +7,7 @@ import type { Api } from './content.js';
 import { SOLID, charAt, type GameMap, type MapObject } from './world.js';
 import { T, DECALS, person, bigTree, cutout, dish, dogSprite, iconCanvas, dogAsleep, type DogLook, frozenTrain, hash, hero, radioTower, shuttleWreck, solarTower, tile, type Dir } from './sprites.js';
 import * as ui from './ui.js';
+import { UI } from './lang/index.js';
 
 /** Taille de la vue en pixels de jeu ; recalculée selon l'écran (voir main.ts). */
 export const view = { w: 12 * T, h: 16 * T, padBottom: 0 }; // padBottom : zone cachée par les commandes
@@ -558,7 +559,7 @@ export class Game {
       this.pixelTimer = 1.4;
       this.idle = 3;
       sfx.pixelHappy();
-      ui.toast('Pixel rapporte l’écrou !');
+      ui.toast(UI().toast.nutBack);
     }
   }
 
@@ -1436,7 +1437,7 @@ export class Game {
           () => { this.wake!.stood = this.wake!.t; this.locked = false; },
         );
       } else {
-        ui.toast('Pixel t’a ramené à l’abri.');
+        ui.toast(UI().toast.rescued);
         stand();
       }
     }
@@ -1592,7 +1593,7 @@ export class Game {
     item: (id) => {
       if (this.items.has(id)) return;
       this.items.add(id);
-      ui.toast(`Objet obtenu : ${ch().items[id]?.name ?? id}`);
+      ui.toast(UI().toast.item(ch().items[id]?.name ?? id));
       this.pop = { kind: 'item', id, t: 0 };
       sfx.item();
       document.getElementById('btn-bag')?.classList.add('fresh');
@@ -1643,7 +1644,7 @@ export class Game {
     this.clues.add(id);
     this.fresh.add(id);
     const c = ch().clues.find((x) => x.id === id);
-    ui.toast(`Journal mis à jour : ${c?.title ?? id}`);
+    ui.toast(UI().toast.clue(c?.title ?? id));
     if (this.pop?.kind !== 'item') this.pop = { kind: 'clue', id, t: 0 };
     sfx.clue();
     document.getElementById('btn-journal')?.classList.add('fresh');
@@ -1660,14 +1661,14 @@ export class Game {
         this.openQ.add(q.id);
         if (!silent && !solved) {
           this.fresh.add(q.id);
-          window.setTimeout(() => ui.toast(`Nouvelle question : ${q.ask}`), 1400);
+          window.setTimeout(() => ui.toast(UI().toast.newQuestion(q.ask)), 1400);
         }
       }
       if (solved && !this.solvedQ.has(q.id)) {
         this.solvedQ.add(q.id);
         if (!silent) {
           this.fresh.add(q.id);
-          window.setTimeout(() => ui.toast(`Question résolue : ${q.ask}`), 1400);
+          window.setTimeout(() => ui.toast(UI().toast.solvedQuestion(q.ask)), 1400);
           document.getElementById('btn-journal')?.classList.add('fresh');
         }
       }

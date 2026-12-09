@@ -90,9 +90,26 @@
         var az = false;
         try { az = localStorage.getItem('vesper.selected') === 'azura'; } catch (e) {}
         if (az) b.classList.add('az');
-        var lines = az
-          ? ['Les deux lunes se lèvent sur Azura…', 'La marée monte dans la ville blanche…', 'Pixel rêve d’un ciel turquoise…']
-          : ['Pixel flaire le chemin…', 'Le soleil se couche sur Vesper…', 'Le vent soulève la poussière…'];
+        // même règle que src/engine/i18n.ts : ?lang=, puis le choix mémorisé, puis la langue de l'appareil
+        var lang = (location.search.match(/[?&]lang=(fr|en)\b/) || [])[1];
+        try { lang = lang || localStorage.getItem('vesper.lang'); } catch (e) {}
+        if (lang !== 'fr' && lang !== 'en') lang = /^fr/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'fr' : 'en';
+        document.documentElement.lang = lang;
+        var LINES = {
+          fr: {
+            az: ['Les deux lunes se lèvent sur Azura…', 'La marée monte dans la ville blanche…', 'Pixel rêve d’un ciel turquoise…'],
+            v: ['Pixel flaire le chemin…', 'Le soleil se couche sur Vesper…', 'Le vent soulève la poussière…'],
+            retry: 'Touche l’écran pour réessayer', loading: 'Chargement',
+          },
+          en: {
+            az: ['Two moons rise over Azura…', 'The tide comes in over the white town…', 'Pixel dreams of a turquoise sky…'],
+            v: ['Pixel sniffs out the path…', 'The sun sets over Vesper…', 'The wind lifts the dust…'],
+            retry: 'Tap the screen to try again', loading: 'Loading',
+          },
+        }[lang];
+        var lines = az ? LINES.az : LINES.v;
+        b.querySelector('.retry').textContent = LINES.retry;
+        b.setAttribute('aria-label', LINES.loading);
         b.querySelector('.line').textContent = lines[Math.floor(Math.random() * lines.length)];
         // quelques étoiles, placées au hasard
         var sky = b.querySelector('.stars');
@@ -147,19 +164,19 @@
 
       <div id="controls">
         <div class="dpad">
-          <button data-btn="up" class="d up" aria-label="Haut"></button>
-          <button data-btn="left" class="d left" aria-label="Gauche"></button>
+          <button data-btn="up" class="d up" aria-label="Haut" data-t-aria="controls.up"></button>
+          <button data-btn="left" class="d left" aria-label="Gauche" data-t-aria="controls.left"></button>
           <span class="d center"></span>
-          <button data-btn="right" class="d right" aria-label="Droite"></button>
-          <button data-btn="down" class="d down" aria-label="Bas"></button>
+          <button data-btn="right" class="d right" aria-label="Droite" data-t-aria="controls.right"></button>
+          <button data-btn="down" class="d down" aria-label="Bas" data-t-aria="controls.down"></button>
         </div>
         <div class="right">
           <div class="pills">
-            <button data-btn="menu" id="btn-menu" class="pill" aria-label="Menu">☰<span class="lbl"> Menu</span></button>
-            <button data-btn="bag" id="btn-bag" class="pill" aria-label="Sac">Sac</button>
-            <button data-btn="journal" id="btn-journal" class="pill" aria-label="Journal">Journal</button>
+            <button data-btn="menu" id="btn-menu" class="pill" aria-label="Menu" data-t-aria="controls.menu">☰<span class="lbl"> <span data-t="controls.menu">Menu</span></span></button>
+            <button data-btn="bag" id="btn-bag" class="pill" aria-label="Sac" data-t-aria="controls.bag" data-t="controls.bag">Sac</button>
+            <button data-btn="journal" id="btn-journal" class="pill" aria-label="Journal" data-t-aria="controls.journal" data-t="controls.journal">Journal</button>
           </div>
-          <button data-btn="a" class="round a" aria-label="Examiner">A</button>
+          <button data-btn="a" class="round a" aria-label="Examiner" data-t-aria="controls.examine">A</button>
         </div>
       </div>
 
@@ -175,8 +192,9 @@
           <div class="title-bottom">
             <button id="btn-play" class="menu primary play-btn"><span id="btn-play-label">Commencer</span><small id="btn-play-sub"></small></button>
             <button id="btn-buy" class="menu azura-buy buy-btn" hidden>Acheter le chapitre 2 · 0,99&nbsp;€</button>
-            <button id="btn-new" class="menu new-btn" hidden>Nouvelle partie</button>
-            <button id="btn-chapters" class="menu chapters-btn">Chapitres</button>
+            <button id="btn-new" class="menu new-btn" hidden data-t="title.newGame">Nouvelle partie</button>
+            <button id="btn-chapters" class="menu chapters-btn" data-t="title.chapters">Chapitres</button>
+            <button id="btn-lang" class="menu small lang-btn" lang="en">English</button>
           </div>
         </div>
       </section>
@@ -185,8 +203,8 @@
       <section id="journal" class="overlay" hidden>
         <div class="journal-box">
           <header>
-            <h2>Journal</h2>
-            <button id="journal-close" class="close" aria-label="Fermer">✕</button>
+            <h2 data-t="journal.title">Journal</h2>
+            <button id="journal-close" class="close" aria-label="Fermer" data-t-aria="controls.close">✕</button>
           </header>
           <p id="journal-progress"></p>
           <div id="journal-body"></div>
@@ -197,8 +215,8 @@
       <section id="bag" class="overlay" hidden>
         <div class="journal-box bag-box">
           <header>
-            <h2>Sac à dos</h2>
-            <button id="bag-close" class="close" aria-label="Fermer">✕</button>
+            <h2 data-t="bag.title">Sac à dos</h2>
+            <button id="bag-close" class="close" aria-label="Fermer" data-t-aria="controls.close">✕</button>
           </header>
           <div id="bag-grid"></div>
           <div id="bag-detail"></div>
@@ -228,7 +246,7 @@
         <div class="journal-box viewer-box">
           <header>
             <h2 id="viewer-title"></h2>
-            <button id="viewer-close" class="close" aria-label="Fermer">✕</button>
+            <button id="viewer-close" class="close" aria-label="Fermer" data-t-aria="controls.close">✕</button>
           </header>
           <div id="viewer-body"></div>
         </div>
@@ -255,7 +273,7 @@
         <p id="memory-title"></p>
         <canvas id="memory-canvas"></canvas>
         <p id="memory-caption"></p>
-        <p class="memory-hint">Touche pour continuer</p>
+        <p class="memory-hint" data-t="memory.hint">Touche pour continuer</p>
       </section>
 
       <!-- scène finale -->
@@ -276,8 +294,8 @@
             <div class="digit"><button class="up">▲</button><span>0</span><button class="down">▼</button></div>
           </div>
           <div class="row">
-            <button id="keypad-cancel" class="menu">Annuler</button>
-            <button id="keypad-ok" class="menu primary">Valider</button>
+            <button id="keypad-cancel" class="menu" data-t="keypad.cancel">Annuler</button>
+            <button id="keypad-ok" class="menu primary" data-t="keypad.ok">Valider</button>
           </div>
         </div>
       </section>
@@ -285,10 +303,11 @@
       <!-- pause -->
       <section id="pause" class="overlay" hidden>
         <div class="title-box panel">
-          <p class="kicker">Pause</p>
-          <button id="pause-resume" class="menu primary">Reprendre</button>
+          <p class="kicker" data-t="pause.title">Pause</p>
+          <button id="pause-resume" class="menu primary" data-t="pause.resume">Reprendre</button>
           <button id="pause-sound" class="menu">Son : activé</button>
-          <button id="pause-quit" class="menu">Sauvegarder et quitter</button>
+          <button id="pause-lang" class="menu">Langue : Français</button>
+          <button id="pause-quit" class="menu" data-t="pause.quit">Sauvegarder et quitter</button>
           <p id="pause-status" class="status"></p>
         </div>
       </section>
@@ -296,7 +315,7 @@
       <!-- confirmation -->
       <section id="chapters" class="overlay" hidden>
         <div class="chapters-box panel">
-          <header class="chapters-head"><h2>Chapitres</h2><button id="chapters-close" class="menu small">Fermer</button></header>
+          <header class="chapters-head"><h2 data-t="title.chapters">Chapitres</h2><button id="chapters-close" class="menu small" data-t="chapters.close">Fermer</button></header>
           <div id="chapters-list"></div>
         </div>
       </section>
@@ -304,8 +323,8 @@
       <section id="confirm" class="overlay" hidden>
         <div class="title-box panel">
           <p id="confirm-text" class="tagline"></p>
-          <button id="confirm-yes" class="menu primary">Oui</button>
-          <button id="confirm-no" class="menu">Non</button>
+          <button id="confirm-yes" class="menu primary" data-t="confirm.yes">Oui</button>
+          <button id="confirm-no" class="menu" data-t="confirm.no">Non</button>
         </div>
       </section>
 

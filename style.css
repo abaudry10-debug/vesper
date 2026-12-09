@@ -1765,3 +1765,12 @@ details.thread > summary.has-new .count { color: var(--accent-dark); }
 #title.intro ~ .dev-btn {
   opacity: 0;
 }
+
+/* ---------- langue : un petit bouton discret sous « Chapitres », qui propose l'autre langue ---------- */
+.lang-btn {
+  align-self: center;
+  font-size: 18px;
+  padding: 4px 14px;
+  border: none;
+  letter-spacing: 0.06em;
+}

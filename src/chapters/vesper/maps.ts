@@ -1,5 +1,7 @@
 import { Builder, exit, type GameMap } from '../../engine/world.js';
 import type { Dir } from '../../engine/sprites.js';
+import { localized } from '../../engine/i18n.js';
+import { V } from './lang/index.js';
 
 // ---------- Laboratoire Lazare (intérieur) ----------
 function buildLab(): GameMap {
@@ -462,5 +464,8 @@ export const MAPS: Record<string, GameMap> = {
   culture: buildCulture(),
   chantier: buildChantier(),
 };
+
+// les noms des lieux suivent la langue (lang/)
+for (const id of Object.keys(V().places) as (keyof ReturnType<typeof V>['places'])[]) localized(MAPS[id], () => ({ name: V().places[id] }));
 
 export const START = { map: 'lab', x: 2, y: 3, dir: 'down' as Dir };

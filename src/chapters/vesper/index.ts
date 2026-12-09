@@ -1,6 +1,7 @@
 // Chapitre 1 : Vesper. La cartouche complète, branchée sur le moteur par main.ts.
 import type { Chapter } from '../../engine/chapter.js';
 import * as ui from '../../engine/ui.js';
+import { V } from './lang/index.js';
 import { finale, hooks } from './logic.js';
 import { MAPS, START } from './maps.js';
 import { MEMORIES } from './memories.js';
@@ -8,7 +9,9 @@ import { ACHIEVEMENTS, ARCHIVE_CODE, ARCHIVES, CLUES, INTRO, ITEMS, QUESTIONS, R
 
 export const vesper: Chapter = {
   id: 'vesper',
-  title: 'Vesper',
+  get title() {
+    return V().title;
+  },
   saveKey: 'vesper-save-v2',
   start: START,
   shelter: { to: 'lab', x: 5, y: 8, dir: 'up' },
@@ -23,7 +26,9 @@ export const vesper: Chapter = {
   archives: ARCHIVES,
   archiveCode: ARCHIVE_CODE,
   switches: { labels: SWITCHES, order: RESTART_ORDER },
-  intro: INTRO,
+  get intro() {
+    return INTRO();
+  },
   features: { heatWaves: true, movement: 'grid' },
   // une berceuse plus douce chez Betti et dans sa cabane
   music: (map) => (map.id === 'maisonLea' || map.id === 'cabane' ? 'home' : map.outdoor ? 'outdoor' : 'lab'),
@@ -32,16 +37,12 @@ export const vesper: Chapter = {
   hooks,
   // texte d'ouverture sur fond noir, puis le réveil dans le laboratoire
   begin(g) {
-    ui.say(INTRO, () => {
+    ui.say(INTRO(), () => {
       ui.fade(() => {
         g.blackout = false;
         g.startMusic();
         ui.showPlace(g.map.name);
-        ui.say([
-          'Où suis-je… ?',
-          'Je ne me souviens de rien. Pas même de mon nom.',
-          '(Touche A pour examiner ce qui t’entoure. Ton journal garde la trace de tout ce que tu découvres.)',
-        ]);
+        ui.say(V().wakeUp);
       });
     });
   },

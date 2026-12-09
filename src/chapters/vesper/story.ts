@@ -3,27 +3,31 @@
 
 import type { Achievement, Api, ArchiveFolder, Clue, ItemDef, Question, Script, ThreadId } from '../../engine/content.js';
 export type { Api, ArchiveFolder } from '../../engine/content.js';
+import { localized } from '../../engine/i18n.js';
+import { S, V } from './lang/index.js';
+
+type Texts = ReturnType<typeof V>;
+/** Un indice dont le titre et le texte suivent la langue. */
+const clue = (id: keyof Texts['clues'], thread: ThreadId, doneWhen?: string): Clue =>
+  localized({ id, thread, ...(doneWhen ? { doneWhen } : {}) }, () => V().clues[id]);
+/** Un objet du sac dont le nom et la description suivent la langue. */
+const item = (id: keyof Texts['items'], usable = false): ItemDef => localized(usable ? { usable } : {}, () => V().items[id]);
 
 
-export const THREADS: { id: ThreadId; title: string; icon: string }[] = [
-  { id: 'self', title: 'Qui suis-je ?', icon: '◉' },
-  { id: 'capsules', title: 'Les capsules', icon: '▣' },
-  { id: 'heat', title: 'Le ciel brûlant', icon: '☀' },
-  { id: 'missions', title: 'Où sont-ils partis ?', icon: '▲' },
-  { id: 'lea', title: 'Betti', icon: '✿' },
-  { id: 'pixel', title: 'Les souvenirs de Pixel', icon: '◉' },
-  { id: 'leads', title: 'Pour avancer', icon: '★' },
-];
+const ICONS: Record<keyof Texts['threads'], string> = { self: '◉', capsules: '▣', heat: '☀', missions: '▲', lea: '✿', pixel: '◉', leads: '★' };
+export const THREADS: { id: ThreadId; title: string; icon: string }[] = (Object.keys(ICONS) as (keyof Texts['threads'])[]).map((id) =>
+  localized({ id, icon: ICONS[id] }, () => ({ title: V().threads[id] })),
+);
 
 
 export const CLUES: Clue[] = [
   // Qui suis-je ?
-  { id: 'self1', thread: 'self', title: 'Capsule 07', text: 'Sur ma capsule, une plaque : « SUJET 07 ». Pas de nom, juste ce numéro.' },
-  { id: 'self2', thread: 'self', title: 'Le terminal', text: '« TRANSFERT COLLECTIF : TERMINÉ. 4 211 / 4 212. » Transfert de quoi ? Vers où ? Et pourquoi pas moi ?' },
-  { id: 'self3', thread: 'self', title: 'Photo d’équipe', text: 'L’équipe du programme Lazare. Au centre, une femme au badge « Dr I. Varn ». Au dos : « Merci à tous les volontaires. »' },
+  clue('self1', 'self'),
+  clue('self2', 'self'),
+  clue('self3', 'self'),
   // Les capsules
-  { id: 'cap1', thread: 'capsules', title: 'Le registre', text: 'Des centaines de noms, chacun suivi d’une coche : « transféré ». Le dernier, « Sujet 07 », n’a pas de coche.' },
-  { id: 'cap2', thread: 'capsules', title: 'Capsules givrées', text: 'Les autres capsules sont scellées. Sous le givre, on devine des formes immobiles.' },
+  clue('cap1', 'capsules'),
+  clue('cap2', 'capsules'),
   { id: 'cap3', thread: 'capsules', title: 'Le robot', text: '« … DERNIER APPEL… TOUS LES CITOYENS… AUX CAPSULES… AVANT LA GRANDE CHALEUR… »' },
   { id: 'cap4', thread: 'capsules', title: 'Une lettre jamais envoyée', text: '« Ils disent que nos corps resteront ici, endormis. Que ce n’est pas grave, puisque nous serons là-bas. Mais là-bas, c’est où ? »' },
   { id: 'cap5', thread: 'capsules', title: 'La note du Dr Varn', text: '« L’esprit part. Le corps reste dans sa capsule, à l’abri de la chaleur. Il ne se réveillera pas. Il ne devrait pas. » — I. Varn' },
@@ -128,7 +132,7 @@ export const QUESTIONS: Question[] = [
 ];
 
 export const ITEMS: Record<string, ItemDef> = {
-  badge: { name: 'Badge Lazare', text: 'Badge d’accès du laboratoire. La photo est effacée.' },
+  badge: item('badge'),
   sonde: { name: 'Sonde Lumen', text: 'Détecte les sources d’énergie proches. Utilise-la pour l’allumer ou l’éteindre.', usable: true },
   pelle: { name: 'Pelle', text: 'Une pelle de jardin, solide. Utilise-la pour creuser là où tu te tiens.', usable: true },
   battery: { name: 'Batterie BS-1', text: 'Prototype de batterie solaire, encore chargée. Il faudrait la brancher sur quelque chose.', usable: true },
@@ -234,13 +238,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 
 export const MISSION_CODE = '2207';
 
-export const INTRO = [
-  '…',
-  'Système LAZARE : réveil du sujet 07.',
-  'Constantes vitales : stables. Mémoire : fragmentée.',
-  'Durée du sommeil : ERREUR — valeur hors limites.',
-  'Bonne chance.',
-];
+export const INTRO = () => V().intro;
 
 // ---------- scripts ----------
 
@@ -248,37 +246,29 @@ export const INTRO = [
 export const SCRIPTS: Record<string, Script> = {
   // ----- laboratoire -----
   capsule07: (api) =>
-    api.say(['Ma capsule. Le verre est encore tiède.', 'Une plaque : « SUJET 07 ». Pas de nom, juste ce numéro.'], () =>
+    api.say(S().capsule07, () =>
       api.clue('self1'),
     ),
 
   capsuleFrost: (api) =>
-    api.say(['Une capsule scellée, couverte de givre.', 'À l’intérieur… une forme immobile. Elle ne respire pas. Ou si lentement…'], () =>
+    api.say(S().capsuleFrost, () =>
       api.clue('cap2'),
     ),
 
   terminal: (api) =>
-    api.say(
-      ['Le terminal grésille.', '« TRANSFERT COLLECTIF : TERMINÉ. »', '« 4 211 / 4 212. »', 'Transfert ? De quoi ? Et pourquoi pas moi ?'],
-      () => api.clue('self2'),
-    ),
+    api.say(S().terminal, () => api.clue('self2')),
 
   register: (api) =>
-    api.say(['Un registre ouvert sur un pupitre.', 'Des centaines de noms, chacun suivi d’une petite coche : « transféré ».', 'Le dernier, « Sujet 07 », n’a pas de coche.'], () =>
+    api.say(S().register, () =>
       api.clue('cap1'),
     ),
 
-  deadTerminal: (api) => api.say(['Écran éteint. Ses câbles ont fondu dans la chaleur.']),
+  deadTerminal: (api) => api.say(S().deadTerminal),
 
   locker: (api) => {
-    if (api.has('badge')) return api.say(['Le casier est vide maintenant.']);
+    if (api.has('badge')) return api.say(S().lockerEmpty);
     api.say(
-      [
-        'Un casier entrouvert. Dedans : un badge et une photo.',
-        'L’équipe du programme Lazare. Au centre, une femme : « Dr I. Varn ».',
-        'Au dos : « Merci à tous les volontaires. »',
-        'Tu prends le Badge Lazare.',
-      ],
+      S().locker,
       () => {
         api.set('badge');
         api.item('badge');
@@ -288,11 +278,11 @@ export const SCRIPTS: Record<string, Script> = {
   },
 
   labDoor: (api) => {
-    if (api.has('badge')) return api.say(['La porte est ouverte. Dehors, une lumière orange.']);
-    api.say(['La porte est verrouillée.', 'Un lecteur de badge clignote en rouge.']);
+    if (api.has('badge')) return api.say(S().labDoorOpen);
+    api.say(S().labDoor);
   },
 
-  labEntrance: (api) => api.say(['L’entrée du laboratoire Lazare.']),
+  labEntrance: (api) => api.say(S().labEntrance),
 
   // ----- ruines de Vesper -----
   signToQuartier: (api) => api.say(['Un panneau tordu : « ← Quartier résidentiel ».']),
@@ -547,12 +537,7 @@ export const SCRIPTS: Record<string, Script> = {
       api.clue('lea2');
     }),
 
-  heatAlert: (api) =>
-    api.say([
-      'Une affiche d’alerte, jaune et noire :',
-      '« VAGUES DE CHALEUR — À la sirène, abritez-vous immédiatement dans un bâtiment. »',
-      '« Ne restez jamais au soleil pendant une vague. L’ombre des murs ne suffit pas longtemps. »',
-    ]),
+  heatAlert: (api) => api.say(S().heatAlert),
   chantierSign: (api) =>
     api.say(
       api.has('pondDry')

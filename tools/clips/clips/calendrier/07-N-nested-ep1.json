@@ -1,0 +1,12 @@
+{
+  "brand": "NESTED",
+  "scenes": { "ep": { "capture": "../../../../../afterglow-lab/film/n1" } },
+  "output": "../../out/export/07-N-nested-ep1.mp4",
+  "segments": [
+    { "source": "ep", "from": 0.2, "to": 16.6, "crop": "screen",
+      "hook": { "text": "I'm making a game. You decide what goes in it.", "to": 3.6 },
+      "subs": [{ "text": "Most comments *wins.*", "from": "comment+0.6" }],
+      "react": [{ "at": "world", "kind": "!" }, { "at": "line2", "kind": "…" }, { "at": "vote", "kind": "?" }, { "at": "comment", "kind": "heart", "dur": 1.6 }] }
+  ],
+  "endCard": { "title": "NESTED", "slogan": "A game built by the comments.", "cta": "Comment A, B or C", "duration": 2.5 }
+}

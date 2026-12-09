@@ -570,6 +570,15 @@ function overlays(seg, dur, outro) {
   if (!animated) {
     for (const x of subs) v.push(...band(x.text, { y: x.y ?? seg.subY ?? (FR ? FRAME.capY : 1400), size: x.size ?? seg.subSize ?? 56, color: x.color === 'orange' ? ORANGE : x.color === 'teal' ? TEAL : CREAM, a: x.from ?? 0, b: x.to ?? dur, ...(FR ? { x0: SCREEN.x, bw: SCREEN.w } : {}) }));
   }
+  // "tint": { "from", "to", "color", "alpha", "pulse" } : un voile coloré qui pulse sur l'écran (canicule, alarme…)
+  if (seg.tint && FR) {
+    const t = seg.tint, a = t.from ?? 0, b = t.to ?? dur, p = t.pulse ?? 0.5, col = t.color ?? '0xFF4A1C', al = t.alpha ?? 0.24;
+    for (let x = a; x < b - 0.01; x += p) {
+      const m = Math.min(b, x + p / 2);
+      v.push(`drawbox=x=${SCREEN.x}:y=${SCREEN.y}:w=${SCREEN.w}:h=${SCREEN.h}:color=${col}@${al}:t=fill${between(x, m)}`);
+      if (m < b) v.push(`drawbox=x=${SCREEN.x}:y=${SCREEN.y}:w=${SCREEN.w}:h=${SCREEN.h}:color=${col}@${(al / 2.5).toFixed(3)}:t=fill${between(m, Math.min(b, x + p))}`);
+    }
+  }
   // un éclair blanc à l'entrée : la coupe se sent (et s'entend)
   // (dans le style écran, l'entrée se fait en pixels, voir compose)
   if (seg.flash) {

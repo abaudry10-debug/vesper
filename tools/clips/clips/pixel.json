@@ -15,7 +15,8 @@
       "hook": {
         "text": "",
         "to": 3.5
-      }
+      },
+      "shake": { "at": "chute", "dur": 0.45, "amp": 16 }
     },
     {
       "card": "A few minutes earlier…",
@@ -28,7 +29,7 @@
       "zoom": 4,
       "speed": 1.3,
       "flash": true,
-      "sub": "I found him switched off."
+      "sub": "I found him *switched* *off.*"
     },
     {
       "from": "batterie",
@@ -36,7 +37,7 @@
       "crop": "follow",
       "zoom": 4,
       "speed": 3,
-      "sub": "My only battery."
+      "sub": "My *only* battery."
     },
     {
       "from": "reveille",
@@ -44,15 +45,17 @@
       "crop": "follow",
       "zoom": 5,
       "flash": true,
-      "sub": "He woke up."
+      "punch": { "at": "reveille+0.15", "zoom": 1.35, "dur": 0.6 },
+      "sub": "He *woke* *up.*"
     },
     {
       "from": "vague-3",
       "to": "chute",
       "crop": "follow",
       "zoom": 3,
-      "speed": 4,
-      "sub": "Then the heat came. No shade."
+      "ramp": [{ "to": "chute-1.2", "speed": 4 }],
+      "speed": 0.6,
+      "sub": "Then the *heat* came. No shade."
     },
     {
       "from": "chute+2.6",
@@ -60,7 +63,7 @@
       "crop": "follow",
       "zoom": 3.5,
       "speed": 1.6,
-      "sub": "He dragged me to shelter."
+      "sub": "He *dragged* me to shelter."
     },
     {
       "from": "abri+0.3",

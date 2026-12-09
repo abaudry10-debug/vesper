@@ -15,7 +15,8 @@ node tools/clips/edit.mjs tools/clips/clips/reveil.json
 
 `edit.mjs` filme les scènes qui ne l'ont pas encore été, puis monte le clip. Ajoutez `--fresh` pour tout refilmer
 (après une modification du jeu ou de la scène), `--keep` pour garder les morceaux intermédiaires, `--sans-son` pour
-une copie de plus sans piste son (`…-sans-son.mp4`, pour poser un son tendance depuis TikTok ou Instagram).
+une copie de plus sans piste son (`…-sans-son.mp4`, pour poser un son tendance depuis TikTok ou Instagram), `--zones`
+pour la planche des zones sûres (`…-zones.png`).
 
 Les trois clips d'exemple :
 
@@ -159,20 +160,53 @@ Pour trouver les cases : `--verbose` donne la position du héros après chaque �
 - **Cadrez serré** (`"crop": "follow"`) : sur un téléphone, le héros doit se voir. Gardez `"screen"` quand
   l'interface compte (le compte à rebours de la chaleur).
 - **15 à 25 s**, une fin courte posée sur l'image (`"style": "overlay"`), et si possible une fin qui rejoint le début.
+- **Des sous-titres qu'on lit sans le son** : courts, un ou deux mots clés en `*étoiles*`.
+- **Un impact par moment fort** (`punch` quand Pixel se réveille, `shake` quand le héros tombe), pas plus :
+  s'il y en a partout, plus rien ne frappe.
+- **Rien sous l'interface des réseaux** : lancez avec `--zones` et regardez la planche.
+- **La musique tendance s'ajoute dans l'appli** (TikTok, Instagram) au moment de publier : elles favorisent leurs
+  propres sons. Prenez alors la version `--sans-son`, ou gardez le son du jeu en dessous.
 - **Rien de la fin du jeu** : ni la capsule 07, ni Azura.
+
+## Sous-titres, impacts, son, zones sûres
+
+**Sous-titres animés.** Chaque `sub` arrive mot à mot, dans la police du jeu (VT323), par groupes de deux lignes
+au plus : le mot en cours en orange avec un petit rebond, les autres en crème, contour violet. `*mot*` en fait un
+mot clé (turquoise au moment où il arrive, puis orange, rebond plus fort). Le rythme suit la longueur des mots et
+s'étale sur la durée du sous-titre. `"captions": "static"` (dans le clip ou un morceau) remet l'ancienne bande fixe.
+
+**Impacts.** Dans un morceau, `at` est un repère de la scène ou des secondes du morceau :
+- `"punch": { "at": "reveille+0.15", "zoom": 1.35, "dur": 0.6 }` : un zoom sec, pixels nets (`x`, `y` pour viser) ;
+- `"shake": { "at": "chute", "dur": 0.45, "amp": 16 }` : la caméra tremble et se calme ;
+- `"ramp": [{ "to": "chute-1.2", "speed": 4 }]` avec `"speed": 0.6` : vite jusqu'au repère, puis au ralenti
+  jusqu'à `to`, sans coupe (le son suit).
+Un tableau pour en mettre plusieurs.
+
+**Son.** Des bruitages rétro sont ajoutés tout seuls, synthétisés (aucun fichier, aucun droit) : un « pop » quand
+l'accroche apparaît, un souffle sur les `flash` et les cartons, un coup sourd sur `punch` et `shake`, deux notes
+8 bits sur la fin. `"sfx": false` les coupe, `"sfx": { "volume": 0.6 }` les règle ; `"capTick": true` ajoute un
+petit clic à chaque groupe de sous-titres. Puis tout est calé à **−14 LUFS** (le niveau de TikTok, Reels et
+Shorts), crêtes à −1 dB mesurées sur le fichier fini : les clips d'avant étaient 10 dB trop bas.
+Une musique : `"music": { "file": "son.mp3", "volume": 0.8, "from": 12, "gameVolume": 0.4 }` (bouclée, fondue,
+le son du jeu passe en dessous).
+
+**Zones sûres.** À chaque montage, l'outil vérifie que chaque texte reste hors de ce que TikTok et Instagram
+cachent (les onglets en haut, la légende en bas au-delà de 1500 px, les boutons à droite) et que deux textes ne se
+superposent pas ; il le signale sinon (« ⚠ »). Avec `--zones`, il écrit `<clip>-zones.png` : une image par texte,
+les zones cachées en rouge.
 
 ## Écrire un clip
 
 ```json
 {
   "scenes": { "jeu": "../scenes/pixel.json" },
-  "segments": [
   "hooks": ["My robot dog just saved my life.", "In this city, the sun kills. He knows."],
   "segments": [
     { "from": "chute-0.9", "to": "chute+2.6", "crop": "follow", "zoom": 4, "hook": { "text": "", "to": 3.5 } },
     { "card": "A few minutes earlier…", "duration": 0.8 },
-    { "from": "approche", "to": "eteint+1", "crop": "follow", "zoom": 4, "speed": 1.3, "flash": true, "sub": "I found him switched off." },
-    { "from": "vague-3", "to": "chute", "crop": "follow", "speed": 4, "sub": "Then the heat came. No shade." }
+    { "from": "approche", "to": "eteint+1", "crop": "follow", "zoom": 4, "speed": 1.3, "flash": true, "sub": "I found him *switched* *off.*" },
+    { "from": "reveille", "to": "suit+2.5", "crop": "follow", "zoom": 5, "punch": { "at": "reveille+0.15" }, "sub": "He *woke* *up.*" },
+    { "from": "vague-3", "to": "chute", "crop": "follow", "ramp": [{ "to": "chute-1.2", "speed": 4 }], "speed": 0.6, "sub": "Then the *heat* came. No shade." }
   ],
   "endCard": { "style": "overlay", "duration": 2 }
 }
@@ -183,10 +217,12 @@ Pour trouver les cases : `--verbose` donne la position du héros après chaque �
 | `scenes` | Les scènes utilisées, par nom (chemins relatifs au clip). Filmées dans `out/<clip>-<nom>/`. |
 | `segments` | Les morceaux, dans l'ordre. |
 | `hooks` | Plusieurs accroches : une vidéo par accroche (`<clip>-a.mp4`, `<clip>-b.mp4`…). Chacune remplace le texte du premier `hook` des morceaux. |
-| `endCard` | `{ title, slogan, handle, duration }` : « A » orange en pixels, VESPER, le slogan, @afterglowstudiodev, sur une carte à part (3 s). Avec `"style": "overlay"`, la même chose en bandeau sur les dernières secondes du dernier morceau (`duration` 2, `y` 1340) : la vidéo ne s'arrête pas. `false` pour s'en passer. |
+| `endCard` | `{ title, slogan, handle, duration }` : « A » orange en pixels, VESPER, le slogan, @afterglowstudiodev, sur une carte à part (3 s). Avec `"style": "overlay"`, la même chose en bandeau sur les dernières secondes du dernier morceau (`duration` 2, `y` 1060) : la vidéo ne s'arrête pas. `false` pour s'en passer. |
 | `output` | Le fichier produit (défaut : `tools/clips/out/<clip>.mp4`). |
 | `audio`, `volume`, `audioShift` | `false` pour couper le son ; volume ; décalage du son en secondes si besoin. |
-| `font` | Une police pour les textes. |
+| `font` | Une police pour les textes (accroches, cartons). |
+| `captions`, `capSize`, `capY`, `capTick` | Sous-titres : `"animated"` (défaut) ou `"static"` ; taille (120) ; hauteur du centre (1330) ; clic par groupe. |
+| `sfx`, `music`, `lufs` | Bruitages (`false`, `{ volume }`) ; musique (voir plus haut) ; volume visé (−14). |
 
 | Champ d'un morceau | |
 | --- | --- |
@@ -194,8 +230,9 @@ Pour trouver les cases : `--verbose` donne la position du héros après chaque �
 | `from`, `to` | Secondes ou repères : `"terminal"`, `"terminal+1.5"`, `"end-2"`. |
 | `speed` | Vitesse (2 = deux fois plus vite, le son suit). |
 | `crop` | `"screen"` (tout l'écran de jeu ×2, par défaut) ; `"follow"` (un cadre qui suit le héros en glissant, `zoom` 3 par défaut, `smooth` 0,8 s de lissage) ; `"hero"` (serré et fixe, `zoom` 4, `heroMark` pour le repère où prendre la position) ; ou `{ "x", "y", "w", "h" }`. `heroOffset` (px) décale le cadre vers le bas. |
-| `hook` | L'accroche : gros texte en haut, de 0 à 2,5 s (`{ "text", "to", "y", "size" }`). |
-| `sub` | Un sous-titre : texte clair sur bande `#140B22`. `subs: [{ "text", "from", "to" }]` pour plusieurs (secondes du morceau). `subY` (1480) et `subSize` (56) pour le placer. |
+| `hook` | L'accroche : gros texte en haut, de 0 à 2,5 s (`{ "text", "to", "y", "size" }`, `y` 400). |
+| `sub` | Un sous-titre, animé mot à mot (`*mot*` : mot clé). `subs: [{ "text", "from", "to", "color" }]` pour plusieurs (secondes du morceau). `subY` pour le placer. |
+| `punch`, `shake`, `ramp` | Les impacts (voir plus haut). |
 | `label` | Un titre orange en haut (ex. `"DAY 1"`, `"TODAY"`). |
 | `flash` | Un éclair blanc à l'entrée du morceau (`true`, ou une durée). |
 | `hold` | Fige la dernière image (s). |
@@ -207,7 +244,7 @@ Deux morceaux particuliers :
 - **Un carton** : `{ "card": "Earlier…", "duration": 0.7 }`, un texte seul sur fond violet (`"color": "white"` pour un
   fond blanc, `"textColor": "orange"`).
 - **Un écran partagé** : `{ "split": [prise du haut, prise du bas], "flash": true }`, chaque prise avec ses
-  `source`, `from`, `to`, `crop`, `label`. Le son vient de la prise du bas (`"audioFrom": 0` pour celle du haut).
+  `source`, `from`, `to`, `crop`, `label` (les étiquettes se placent de part et d'autre du séparateur). Le son vient de la prise du bas (`"audioFrom": 0` pour celle du haut).
 
 Le cadre `follow` s'appuie sur la position du héros que `run-scene.mjs` note dix fois par seconde (`track` dans
 `capture.json`) : refilmez avec `--fresh` une scène filmée avant cet ajout.

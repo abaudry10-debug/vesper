@@ -2,35 +2,77 @@
   "scenes": {
     "jeu": "../scenes/pixel.json"
   },
+  "hooks": [
+    "My robot dog just saved my life.",
+    "In this city, the sun kills. He knows."
+  ],
   "segments": [
     {
+      "from": "chute-0.9",
+      "to": "chute+2.6",
+      "crop": "follow",
+      "zoom": 4,
+      "hook": {
+        "text": "",
+        "to": 3.5
+      }
+    },
+    {
+      "card": "A few minutes earlier…",
+      "duration": 0.8
+    },
+    {
       "from": "approche",
-      "to": "batterie",
-      "crop": "hero",
-      "heroMark": "eteint",
+      "to": "eteint+1",
+      "crop": "follow",
+      "zoom": 4,
       "speed": 1.3,
-      "fadeIn": 0.4,
-      "sub": "A robot dog. Switched off."
+      "flash": true,
+      "sub": "I found him switched off."
     },
     {
       "from": "batterie",
-      "to": "suit",
-      "crop": "hero",
-      "heroMark": "eteint",
-      "speed": 1.2,
-      "sub": "I found a battery."
+      "to": "reveille",
+      "crop": "follow",
+      "zoom": 4,
+      "speed": 3,
+      "sub": "My only battery."
     },
     {
-      "from": "suit",
-      "to": "end",
-      "crop": "hero",
-      "fadeOut": 0.4,
-      "sub": "Meet Pixel.",
-      "zoom": 2.5,
-      "heroMark": "suit"
+      "from": "reveille",
+      "to": "suit+2.5",
+      "crop": "follow",
+      "zoom": 5,
+      "flash": true,
+      "sub": "He woke up."
+    },
+    {
+      "from": "vague-3",
+      "to": "chute",
+      "crop": "follow",
+      "zoom": 3,
+      "speed": 4,
+      "sub": "Then the heat came. No shade."
+    },
+    {
+      "from": "chute+2.6",
+      "to": "abri+0.3",
+      "crop": "follow",
+      "zoom": 3.5,
+      "speed": 1.6,
+      "sub": "He dragged me to shelter."
+    },
+    {
+      "from": "abri+0.3",
+      "to": "abri+4.5",
+      "crop": "follow",
+      "zoom": 3.5,
+      "speed": 1.4,
+      "sub": "He's exhausted. So am I."
     }
   ],
   "endCard": {
-    "slogan": "Nobody left in the city. Almost."
+    "style": "overlay",
+    "duration": 2
   }
 }

@@ -2,46 +2,68 @@
   "scenes": {
     "jeu": "../scenes/reveil.json"
   },
+  "hooks": [
+    "Everyone left this city. Except me.",
+    "When this alarm rings, you have 20 seconds."
+  ],
   "segments": [
     {
-      "from": "signes",
-      "to": "labo-0.5",
-      "speed": 1.8,
-      "fadeIn": 0.6,
-      "sub": "I wake up. I remember nothing."
+      "from": "chaleur-3",
+      "to": "chaleur+1.5",
+      "crop": "screen",
+      "hook": {
+        "text": "",
+        "to": 3
+      }
     },
     {
-      "from": "labo-0.5",
-      "to": "terminal",
+      "card": "Earlier…",
+      "duration": 0.7
+    },
+    {
+      "from": "labo",
+      "to": "capsule+3.5",
+      "crop": "follow",
       "speed": 1.5,
-      "sub": "The capsules are sealed."
+      "flash": true,
+      "sub": "I woke up in a lab. No memory."
     },
     {
       "from": "terminal",
       "to": "casier",
-      "speed": 1.3,
-      "sub": "4,211 / 4,212."
+      "crop": "follow",
+      "zoom": 2.5,
+      "speed": 1.5,
+      "subs": [
+        {
+          "text": "TRANSFER: COMPLETE.\n4,211 / 4,212.",
+          "to": 3.4,
+          "color": "orange"
+        },
+        {
+          "text": "4,211 left. Why not me?",
+          "from": 3.4
+        }
+      ]
     },
     {
-      "from": "sortie",
-      "to": "dehors+3",
-      "speed": 1.5,
-      "sub": "Outside, the sky is orange."
+      "from": "dehors-0.7",
+      "to": "dehors+2.2",
+      "crop": "follow",
+      "speed": 1.2,
+      "flash": true,
+      "sub": "Outside, no one."
     },
     {
       "from": "vague",
-      "to": "end-2",
-      "speed": 3,
-      "sub": "Then the heat comes."
-    },
-    {
-      "from": "end-2",
-      "to": "end",
-      "fadeOut": 0.4,
-      "sub": "Then the heat comes."
+      "to": "chaleur",
+      "crop": "screen",
+      "speed": 4,
+      "sub": "Then the alarm."
     }
   ],
   "endCard": {
-    "slogan": "A dead city. A sky on fire. One survivor."
+    "style": "overlay",
+    "duration": 2
   }
 }

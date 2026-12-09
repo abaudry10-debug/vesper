@@ -1,30 +1,89 @@
 {
   "scenes": {
     "avant": "../scenes/premier-commit.json",
-    "apres": "../scenes/aujourdhui.json"
+    "reveil": "../scenes/reveil.json",
+    "pixel": "../scenes/pixel.json"
   },
+  "hooks": [
+    "35 days ago, my game looked like this.",
+    "I've been making this game alone for 35 days."
+  ],
   "segments": [
     {
       "source": "avant",
-      "from": "marche-2",
-      "to": "end",
-      "speed": 1.2,
-      "fadeIn": 0.4,
+      "from": "marche-0.5",
+      "to": "marche+2.8",
       "label": "DAY 1",
-      "sub": "My first commit.",
-      "subY": 330
+      "subY": 1700,
+      "hook": {
+        "text": "",
+        "y": 420,
+        "to": 3.3
+      }
     },
     {
-      "source": "apres",
-      "from": "marche-2",
-      "to": "end",
-      "speed": 1.2,
+      "source": "reveil",
+      "from": "sortie+1.2",
+      "to": "dehors+0.8",
+      "crop": "follow",
+      "zoom": 3,
+      "speed": 1.5,
+      "flash": true,
       "label": "TODAY",
-      "sub": "Five weeks later.",
-      "subY": 330
+      "sub": "A whole city."
+    },
+    {
+      "source": "reveil",
+      "from": "chaleur-2.5",
+      "to": "chaleur+0.5",
+      "crop": "screen",
+      "flash": true,
+      "label": "TODAY",
+      "sub": "Heat waves."
+    },
+    {
+      "source": "pixel",
+      "from": "reveille",
+      "to": "reveille+2.2",
+      "crop": "follow",
+      "zoom": 4,
+      "flash": true,
+      "label": "TODAY",
+      "sub": "A robot dog."
+    },
+    {
+      "source": "pixel",
+      "from": "chute-0.3",
+      "to": "chute+2.4",
+      "crop": "follow",
+      "zoom": 3,
+      "flash": true,
+      "label": "TODAY",
+      "sub": "Who can save you."
+    },
+    {
+      "split": [
+        {
+          "source": "avant",
+          "from": "marche",
+          "to": "marche+5",
+          "label": "DAY 1"
+        },
+        {
+          "source": "pixel",
+          "from": "suit",
+          "to": "suit+5",
+          "crop": "follow",
+          "zoom": 2.5,
+          "label": "TODAY"
+        }
+      ],
+      "flash": true
     }
   ],
   "endCard": {
-    "slogan": "A pixel-art game, made one commit at a time."
+    "style": "overlay",
+    "duration": 1.6,
+    "y": 1380
   }
 }

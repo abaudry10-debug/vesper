@@ -10,19 +10,22 @@ Rien ici ne part dans le jeu publié : le dossier `tools/clips` n'est pas copié
 ```sh
 npm run build                                       # le jeu d'aujourd'hui, dans dist/
 node tools/clips/edit.mjs tools/clips/clips/reveil.json
-# → tools/clips/out/reveil.mp4
+# → tools/clips/out/reveil-a.mp4 et reveil-b.mp4 (une vidéo par accroche)
 ```
 
 `edit.mjs` filme les scènes qui ne l'ont pas encore été, puis monte le clip. Ajoutez `--fresh` pour tout refilmer
-(après une modification du jeu ou de la scène), `--keep` pour garder les morceaux intermédiaires.
+(après une modification du jeu ou de la scène), `--keep` pour garder les morceaux intermédiaires, `--sans-son` pour
+une copie de plus sans piste son (`…-sans-son.mp4`, pour poser un son tendance depuis TikTok ou Instagram).
 
 Les trois clips d'exemple :
 
 | Clip | Ce qu'on voit |
 | --- | --- |
-| `clips/reveil.json` | Le réveil : l'intro, les capsules, le terminal « 4,211 / 4,212 », la sortie, la vague de chaleur. |
-| `clips/pixel.json` | Pixel éteint, on branche la batterie, Pixel suit le héros. |
-| `clips/avant-apres.json` | Le premier commit (`dbe4a74`) contre aujourd'hui. |
+| `clips/reveil.json` | S'ouvre sur l'alerte « Take cover! », retour en arrière : le réveil, le terminal « 4,211 / 4,212 », la sortie, puis l'alerte à nouveau (la fin rejoint le début : la vidéo boucle). |
+| `clips/pixel.json` | S'ouvre sur le héros qui s'effondre en pleine chaleur, retour en arrière : Pixel éteint, la batterie, Pixel qui se réveille, la vague, Pixel qui traîne le héros à l'abri. |
+| `clips/avant-apres.json` | Le premier commit (`dbe4a74`) pendant 3 s, puis des plans rapides d'aujourd'hui, et l'écran partagé pour finir. |
+
+Chaque clip a deux accroches (`"hooks"`) : publiez les deux versions et gardez celle qui retient le mieux.
 
 Aucun ne montre la fin (la capsule 07, Azura) : gardez cette règle pour les clips suivants.
 
@@ -146,16 +149,32 @@ Une scène est une suite d'actions de joueur. Exemple (`scenes/pixel.json`, racc
 Pour trouver les cases : `--verbose` donne la position du héros après chaque étape, et
 `window.__capture.state()` à tout moment depuis la console. Le son du jeu (WebAudio) est enregistré avec l'image quand la version du jeu en a.
 
+## Ce qui fait un bon clip
+
+- **La première seconde décide.** Ouvrez sur le moment le plus fort (l'alerte, la chute), avec l'accroche en gros,
+  puis un carton « Earlier… » et l'histoire. Jamais d'écran noir ni de dialogue au début.
+- **Une accroche qui pose une question**, pas une description : « Everyone left this city. Except me. » plutôt que
+  « I wake up in a lab. »
+- **Coupez toutes les 1,5 à 3 s**, accélérez les attentes (`speed` 3 ou 4), marquez les coupes (`flash`).
+- **Cadrez serré** (`"crop": "follow"`) : sur un téléphone, le héros doit se voir. Gardez `"screen"` quand
+  l'interface compte (le compte à rebours de la chaleur).
+- **15 à 25 s**, une fin courte posée sur l'image (`"style": "overlay"`), et si possible une fin qui rejoint le début.
+- **Rien de la fin du jeu** : ni la capsule 07, ni Azura.
+
 ## Écrire un clip
 
 ```json
 {
   "scenes": { "jeu": "../scenes/pixel.json" },
   "segments": [
-    { "from": "approche", "to": "batterie", "crop": "hero", "speed": 1.3, "fadeIn": 0.4, "sub": "A robot dog. Switched off." },
-    { "from": "batterie", "to": "end", "crop": "screen", "fadeOut": 0.4, "sub": "Meet Pixel." }
+  "hooks": ["My robot dog just saved my life.", "In this city, the sun kills. He knows."],
+  "segments": [
+    { "from": "chute-0.9", "to": "chute+2.6", "crop": "follow", "zoom": 4, "hook": { "text": "", "to": 3.5 } },
+    { "card": "A few minutes earlier…", "duration": 0.8 },
+    { "from": "approche", "to": "eteint+1", "crop": "follow", "zoom": 4, "speed": 1.3, "flash": true, "sub": "I found him switched off." },
+    { "from": "vague-3", "to": "chute", "crop": "follow", "speed": 4, "sub": "Then the heat came. No shade." }
   ],
-  "endCard": { "slogan": "Nobody left in the city. Almost." }
+  "endCard": { "style": "overlay", "duration": 2 }
 }
 ```
 
@@ -163,7 +182,8 @@ Pour trouver les cases : `--verbose` donne la position du héros après chaque �
 | --- | --- |
 | `scenes` | Les scènes utilisées, par nom (chemins relatifs au clip). Filmées dans `out/<clip>-<nom>/`. |
 | `segments` | Les morceaux, dans l'ordre. |
-| `endCard` | `{ title, slogan, handle, duration }` : « A » orange en pixels, VESPER, le slogan, @afterglowstudiodev (3 s). `false` pour s'en passer. |
+| `hooks` | Plusieurs accroches : une vidéo par accroche (`<clip>-a.mp4`, `<clip>-b.mp4`…). Chacune remplace le texte du premier `hook` des morceaux. |
+| `endCard` | `{ title, slogan, handle, duration }` : « A » orange en pixels, VESPER, le slogan, @afterglowstudiodev, sur une carte à part (3 s). Avec `"style": "overlay"`, la même chose en bandeau sur les dernières secondes du dernier morceau (`duration` 2, `y` 1340) : la vidéo ne s'arrête pas. `false` pour s'en passer. |
 | `output` | Le fichier produit (défaut : `tools/clips/out/<clip>.mp4`). |
 | `audio`, `volume`, `audioShift` | `false` pour couper le son ; volume ; décalage du son en secondes si besoin. |
 | `font` | Une police pour les textes. |
@@ -173,11 +193,24 @@ Pour trouver les cases : `--verbose` donne la position du héros après chaque �
 | `source` | La scène (la première si absent). |
 | `from`, `to` | Secondes ou repères : `"terminal"`, `"terminal+1.5"`, `"end-2"`. |
 | `speed` | Vitesse (2 = deux fois plus vite, le son suit). |
-| `crop` | `"screen"` (tout l'écran de jeu ×2, par défaut), `"hero"` (serré sur le héros, `zoom` 4 par défaut, `heroMark` pour le repère où prendre sa position, `heroOffset` en px), ou `{ "x", "y", "w", "h" }`. |
+| `crop` | `"screen"` (tout l'écran de jeu ×2, par défaut) ; `"follow"` (un cadre qui suit le héros en glissant, `zoom` 3 par défaut, `smooth` 0,8 s de lissage) ; `"hero"` (serré et fixe, `zoom` 4, `heroMark` pour le repère où prendre la position) ; ou `{ "x", "y", "w", "h" }`. `heroOffset` (px) décale le cadre vers le bas. |
+| `hook` | L'accroche : gros texte en haut, de 0 à 2,5 s (`{ "text", "to", "y", "size" }`). |
 | `sub` | Un sous-titre : texte clair sur bande `#140B22`. `subs: [{ "text", "from", "to" }]` pour plusieurs (secondes du morceau). `subY` (1480) et `subSize` (56) pour le placer. |
 | `label` | Un titre orange en haut (ex. `"DAY 1"`, `"TODAY"`). |
+| `flash` | Un éclair blanc à l'entrée du morceau (`true`, ou une durée). |
+| `hold` | Fige la dernière image (s). |
 | `fadeIn`, `fadeOut` | Fondus (s), image et son. |
 | `audio`, `volume` | Couper ou régler le son de ce morceau. |
+
+Deux morceaux particuliers :
+
+- **Un carton** : `{ "card": "Earlier…", "duration": 0.7 }`, un texte seul sur fond violet (`"color": "white"` pour un
+  fond blanc, `"textColor": "orange"`).
+- **Un écran partagé** : `{ "split": [prise du haut, prise du bas], "flash": true }`, chaque prise avec ses
+  `source`, `from`, `to`, `crop`, `label`. Le son vient de la prise du bas (`"audioFrom": 0` pour celle du haut).
+
+Le cadre `follow` s'appuie sur la position du héros que `run-scene.mjs` note dix fois par seconde (`track` dans
+`capture.json`) : refilmez avec `--fresh` une scène filmée avant cet ajout.
 
 ## Filmer une ancienne version
 

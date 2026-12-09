@@ -119,6 +119,9 @@
       "timeout": 30000
     },
     {
+      "mark": "chaleur"
+    },
+    {
       "wait": 2500
     },
     {

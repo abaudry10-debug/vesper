@@ -67,6 +67,9 @@
       "readMs": 1200
     },
     {
+      "mark": "reveille"
+    },
+    {
       "wait": 800
     },
     {
@@ -77,7 +80,45 @@
       "pause": 30
     },
     {
-      "wait": 2000
+      "wait": 1500
+    },
+    {
+      "mark": "alerte"
+    },
+    {
+      "call": "startHeat",
+      "args": [
+        "cycle",
+        1
+      ]
+    },
+    {
+      "waitFor": "window.__capture.state().heat === 'wave'",
+      "timeout": 40000
+    },
+    {
+      "mark": "vague"
+    },
+    {
+      "waitFor": "!!window.__capture.game().rescue",
+      "timeout": 40000
+    },
+    {
+      "mark": "chute"
+    },
+    {
+      "waitFor": "window.__capture.dialogOpen()",
+      "timeout": 40000
+    },
+    {
+      "mark": "abri"
+    },
+    {
+      "dialog": "end",
+      "readMs": 1300
+    },
+    {
+      "wait": 1200
     },
     {
       "mark": "end"

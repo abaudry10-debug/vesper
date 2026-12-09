@@ -224,6 +224,16 @@ async function main() {
     else if (step.eval) await page.evaluate(step.eval);
     else console.log(`  étape inconnue : ${label}`);
   }
+  // la position du héros à l’écran, dix fois par seconde : edit.mjs s’en sert pour un cadre qui le suit
+  const track = [];
+  let tracking = hasApi;
+  const poller = (async () => {
+    while (tracking) {
+      const r = await cap('heroRect').catch(() => null);
+      if (r) track.push([Number(now().toFixed(3)), Math.round(r.x), Math.round(r.y), Math.round(r.w), Math.round(r.h)]);
+      await sleep(100);
+    }
+  })();
   for (const step of scene.steps ?? []) {
     const label = JSON.stringify(step);
     try {
@@ -239,6 +249,8 @@ async function main() {
     }
   }
   marks.end = marks.end ?? now();
+  tracking = false;
+  await poller;
   await sleep(scene.tail ?? 500);
 
   // ---------- on range ----------
@@ -260,7 +272,7 @@ async function main() {
     writeFileSync(join(outDir, 'audio.webm'), Buffer.from(audio.data, 'base64'));
     audioOffset = (audio.start - t0) / 1000; // où le son commence, dans la vidéo
   }
-  const info = { scene: name, viewport: [vw, vh], screen, marks, hero: heroAt, audio: audio?.data ? 'audio.webm' : null, audioOffset, errors };
+  const info = { scene: name, viewport: [vw, vh], screen, marks, hero: heroAt, track, audio: audio?.data ? 'audio.webm' : null, audioOffset, errors };
   writeFileSync(join(outDir, 'capture.json'), JSON.stringify(info, null, 2));
   console.log(`→ ${outDir} (vidéo${audio?.data ? ' + son' : ', sans son'})${errors.length ? ' — erreurs : ' + errors.join(' | ') : ''}`);
 }

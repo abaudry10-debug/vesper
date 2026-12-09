@@ -19,8 +19,8 @@ const fr = {
     chapters: 'Chapitres',
     inProgress: 'Partie en cours',
     day: (n: number) => `Jour ${n}`,
-    price: '0,99 €',
-    buyChapter2: (price: string) => `Acheter le chapitre 2 · ${price}`,
+    buyChapter2: (price: string | null) => (price ? `Acheter le chapitre 2 · ${price}` : 'Acheter le chapitre 2'),
+    buySoon: 'Chapitre 2 · bientôt',
   },
 
   chapterInfo: {
@@ -41,6 +41,10 @@ const fr = {
     overwriteChoices: ['Écraser et recommencer', 'Annuler'],
     buy: (price: string) => `Acheter le chapitre 2, « Azura », pour ${price} ?\n(L’achat n’est pas encore en place : le chapitre est offert pour l’instant.)`,
     buyChoices: (price: string) => [`Acheter · ${price}`, 'Plus tard'],
+    restore: 'Restaurer les achats',
+    restored: 'Achats restaurés.',
+    restoreNone: 'Aucun achat à restaurer sur ce compte.',
+    soon: 'Bientôt',
   },
 
   pause: {

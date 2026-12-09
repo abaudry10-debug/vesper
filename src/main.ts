@@ -1,7 +1,8 @@
 import { isMuted, playTheme, resumeAudio, setMuted, sfx, unlock } from './engine/audio.js';
 import { ch, setChapter } from './engine/chapter.js';
 import { Game, view } from './engine/game.js';
-import { AZURA, CHAPTERS, captureZoom, installTools } from './profile/index.js';
+import { AZURA, CHAPTERS, PURCHASES, captureZoom, installTools } from './profile/index.js';
+import { AZURA_PRODUCT } from './engine/purchases.js';
 import { chapterDone } from './engine/legacy.js';
 import { onPress, releaseAll, setupInput } from './engine/input.js';
 import { relayoutTitleScene, setTitleScene, startTitleScene, stopTitleScene, playTitleIntro, skipTitleIntro, titleIntroPlaying } from './engine/title.js';
@@ -114,7 +115,6 @@ CHAPTERS.forEach((c, i) => {
     get tag() { return UI().chapterInfo[id].tag; },
   };
 });
-const PRICE = () => UI().title.price;
 /** Du texte sur plusieurs lignes (\n), sans HTML. */
 function setLines(el: HTMLElement, text: string) {
   el.textContent = '';
@@ -139,7 +139,9 @@ const store = {
     }
   },
 };
-const owned = () => store.get('vesper.owned.azura') === '1';
+// Les achats : tout passe par PURCHASES (src/engine/purchases.ts), jamais par une clé ou un prix écrits ici.
+const shop = () => PURCHASES?.state(AZURA_PRODUCT) ?? 'unavailable';
+const owned = () => shop() === 'purchased';
 const selected = (): Chap => CHAPTERS.find((c) => c.id === store.get('vesper.selected')) ?? vesper;
 function saveOf(c: Chap): { flags: string[] } | null {
   try {
@@ -165,11 +167,16 @@ function refreshTitle() {
   setLines($('title-tag'), INFO[c.id].tag);
   const locked = az && !owned();
   const sv = saveOf(c);
-  ($('btn-buy') as HTMLButtonElement).hidden = !locked;
+  const buy = $('btn-buy') as HTMLButtonElement;
+  buy.hidden = !locked;
   ($('btn-play') as HTMLButtonElement).hidden = locked;
   ($('btn-new') as HTMLButtonElement).hidden = locked || !sv;
   $('btn-play-label').textContent = sv ? UI().title.continue : UI().title.start;
-  if (locked) $('btn-buy').textContent = UI().title.buyChapter2(PRICE());
+  if (locked) {
+    const st = shop();
+    buy.disabled = st !== 'purchasable';
+    buy.textContent = st === 'unavailable' ? UI().title.buySoon : UI().title.buyChapter2(PURCHASES!.price(AZURA_PRODUCT));
+  }
   $('btn-play-sub').textContent = sv ? progressText(c) : '';
 }
 
@@ -262,17 +269,12 @@ $('btn-new').addEventListener('click', () => {
   ui.confirm(UI().chapters.overwrite(INFO[c.id].name), () => play(true), undefined, UI().chapters.overwriteChoices);
 });
 $('btn-buy').addEventListener('click', () => {
+  if (!PURCHASES || shop() !== 'purchasable') return;
   sfx.select();
-  ui.confirm(
-    UI().chapters.buy(PRICE()),
-    () => {
-      store.set('vesper.owned.azura', '1');
-      sfx.success();
-      refreshTitle();
-    },
-    undefined,
-    UI().chapters.buyChoices(PRICE()),
-  );
+  void PURCHASES.buy(AZURA_PRODUCT).then((ok) => {
+    if (ok) sfx.success();
+    refreshTitle();
+  });
 });
 
 // ---------- la fenêtre des chapitres : un gros bouton par chapitre ----------
@@ -316,7 +318,7 @@ function renderChapters() {
     const b = document.createElement('button');
     b.className = `chap-pick${az ? ' azura' : ''}${selected().id === c.id ? ' on' : ''}`;
     const T = UI().chapters;
-    const state = sv ? T.inProgress(progressText(c)) : done ? T.done : az && !owned() ? T.locked : T.notStarted;
+    const state = sv ? T.inProgress(progressText(c)) : done ? T.done : az && !owned() ? (shop() === 'unavailable' ? T.soon : T.locked) : T.notStarted;
     b.innerHTML = `<canvas class="chap-thumb" width="48" height="30"></canvas>
       <span class="chap-txt"><span class="chap-num">${INFO[c.id].num}</span><span class="chap-name">${INFO[c.id].name}</span><span class="chap-state">${state}</span></span>
       ${az ? (owned() ? `<span class="owned-tag">${T.owned}</span>` : LOCK()) : ''}`;
@@ -329,9 +331,26 @@ function renderChapters() {
     });
     list.appendChild(b);
   }
+  // « Restaurer les achats » : exigé par l'App Store pour tout achat non consommable
+  const shopNow = PURCHASES;
+  if (shopNow && shop() !== 'unavailable') {
+    const r = document.createElement('button');
+    r.className = 'menu small restore-btn';
+    r.textContent = UI().chapters.restore;
+    r.addEventListener('click', () => {
+      sfx.select();
+      r.disabled = true;
+      void shopNow.restore().then((n) => {
+        ui.toast(n ? UI().chapters.restored : UI().chapters.restoreNone);
+        renderChapters();
+        refreshTitle();
+      });
+    });
+    list.appendChild(r);
+  }
 }
-// l'outil de dev peut changer l'état d'achat : l'accueil et la fenêtre des chapitres suivent
-window.addEventListener('vesper:achats', () => {
+// un achat, une restauration, le prix arrivé de la boutique, l'outil de dev : l'accueil et la fenêtre des chapitres suivent
+PURCHASES?.onChange(() => {
   if (!title.hidden) refreshTitle();
   if (!$('chapters').hidden) renderChapters();
 });

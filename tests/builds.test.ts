@@ -22,6 +22,7 @@ export const DEV_MARKERS = [
   'Pixel réveillé', // préréglages du menu dev
   'Lancer la fin',
   '.dev-panel', // le style du menu dev
+  'vesper.owned.azura', // le faux magasin (src/purchases/fake.ts)
 ];
 
 export function built(profile: 'demo' | 'app'): { files: string[]; text: string } {
@@ -102,4 +103,11 @@ test('build:demo ne contient ni Azura, ni la fin du chapitre 1, ni la suite', ()
 test('build:demo garde sa propre sauvegarde', () => {
   const { text } = built('demo');
   assert.ok(text.includes('vesper-demo-save-v1'));
+});
+
+test('le prix n’est écrit qu’à un seul endroit (le faux magasin) ; la boutique donne le vrai', () => {
+  const files = walk(join(ROOT, 'src')).filter((f) => /\.ts$/.test(f));
+  const withPrice = files.filter((f) => /\b0[.,]99\b/.test(readFileSync(f, 'utf8'))).map((f) => f.slice(ROOT.length));
+  assert.deepEqual(withPrice, ['src/purchases/fake.ts']);
+  for (const profile of ['demo', 'app'] as const) assert.ok(!/\b0[.,]99\b/.test(built(profile).text), `build:${profile} contient un prix`);
 });

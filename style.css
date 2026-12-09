@@ -1843,3 +1843,10 @@ details.thread > summary.has-new .count { color: var(--accent-dark); }
   opacity: 0.75;
   cursor: default;
 }
+
+/* « Restaurer les achats », sous la liste des chapitres */
+.restore-btn {
+  display: block;
+  margin: 10px auto 0;
+  opacity: 0.8;
+}

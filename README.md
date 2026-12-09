@@ -105,6 +105,21 @@ node scripts/build.mjs demo-test && node tools/demo-check.mjs
 
 (`dist-demo-test/` est la démo plus le mode capture pour la piloter ; jamais publiée.)
 
+### Les achats (chapitre 2)
+
+Tout passe par une seule interface, `src/engine/purchases.ts` : l'état du produit (`purchasable`, `purchased`,
+`pending`, `unavailable`), son prix, `buy()`, `restore()`, `onChange()`. L'identifiant du produit
+(`AZURA_PRODUCT`) est le même que dans App Store Connect. Chaque build branche la sienne (`PURCHASES` dans `src/profile/`) :
+
+| Build | Implémentation |
+| --- | --- |
+| `build:dev` | `src/purchases/fake.ts` : faux magasin (localStorage), interrupteur « Achats » dans le menu dev. |
+| `build:app` | `src/purchases/storekit.ts` : l'emplacement de StoreKit, **pas encore activé** (bouton « Chapitre 2 · bientôt »). Les étapes pour l'activer sont en tête du fichier. |
+| `build:demo` | aucune : la démo ne vend rien. |
+
+Le prix n'est écrit qu'à un endroit (le faux magasin) ; sur l'App Store, c'est StoreKit qui le donne, dans la
+devise du joueur. Le bouton « Restaurer les achats » (exigé par Apple) est sous la liste des chapitres.
+
 ### Langues (français, anglais)
 
 Tout le texte affiché vient de dictionnaires, un dossier `lang/` par partie du jeu :

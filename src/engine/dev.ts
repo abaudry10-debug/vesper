@@ -1,6 +1,7 @@
 // Mode développeur, caché : ?dev dans l'adresse, ou cinq touchers rapides sur le titre.
 // Un petit bouton « DEV » ouvre un panneau : se téléporter, prendre un objet, sauter
 // à une étape de l'histoire, déclencher une vague, revoir un souvenir, lancer la fin.
+import { fakeOwned, setFakeOwned } from '../purchases/fake.js';
 import type { JourneyPart } from './chapter.js';
 import { ch } from './chapter.js';
 import type { Game } from './game.js';
@@ -208,24 +209,12 @@ export function setupDev(getGame: () => Game, inGame: () => boolean, restarts: D
 
     // les achats : voir le jeu comme quelqu'un qui n'a pas encore acheté le chapitre 2
     const shop = section('Achats');
-    const ownedNow = () => {
-      try {
-        return localStorage.getItem('vesper.owned.azura') === '1';
-      } catch {
-        return false;
-      }
-    };
-    const toggle = el('button', `Chapitre 2 : ${ownedNow() ? 'acheté ✓' : 'pas acheté'}`);
+    const label = () => `Chapitre 2 : ${fakeOwned() ? 'acheté ✓' : 'pas acheté'}`;
+    const toggle = el('button', label());
     toggle.addEventListener('click', () => {
-      try {
-        if (ownedNow()) localStorage.removeItem('vesper.owned.azura');
-        else localStorage.setItem('vesper.owned.azura', '1');
-      } catch {
-        /* rien */
-      }
-      toggle.textContent = `Chapitre 2 : ${ownedNow() ? 'acheté ✓' : 'pas acheté'}`;
-      window.dispatchEvent(new Event('vesper:achats'));
-      ui.toast(ownedNow() ? 'Chapitre 2 : acheté' : 'Chapitre 2 : pas encore acheté');
+      setFakeOwned(!fakeOwned()); // le faux magasin prévient l'accueil (onChange)
+      toggle.textContent = label();
+      ui.toast(fakeOwned() ? 'Chapitre 2 : acheté' : 'Chapitre 2 : pas encore acheté');
     });
     shop.append(toggle);
 

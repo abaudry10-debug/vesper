@@ -13,6 +13,8 @@ import { vesper } from '../chapters/vesper/index.js';
 import { VESPER_DEV } from '../chapters/vesper/devtools.js';
 import { azura } from '../chapters/azura/index.js';
 import { JOURNEY_AZ } from '../chapters/azura/parcours.js';
+import type { Purchases } from '../engine/purchases.js';
+import { fakePurchases } from '../purchases/fake.js';
 
 // les raccourcis du menu dev, branchés sur les chapitres
 vesper.dev = VESPER_DEV;
@@ -23,6 +25,9 @@ export const BUILD: 'dev' | 'demo' | 'app' = 'dev';
 /** Les chapitres de ce build, le chapitre 1 en premier ; Azura, ou null s'il n'y est pas. */
 export const CHAPTERS: Chapter[] = [vesper, azura];
 export const AZURA: Chapter | null = azura;
+
+/** Les achats intégrés : ici le faux magasin (voir src/engine/purchases.ts) ; null s'il n'y a rien à vendre. */
+export const PURCHASES: Purchases | null = fakePurchases;
 
 /** Ce que main.ts confie aux outils. */
 export interface ToolsHost {

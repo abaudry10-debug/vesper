@@ -18,8 +18,8 @@ const en: EngineText = {
     chapters: 'Chapters',
     inProgress: 'Game in progress',
     day: (n: number) => `Day ${n}`,
-    price: '€0.99',
-    buyChapter2: (price: string) => `Buy chapter 2 · ${price}`,
+    buyChapter2: (price: string | null) => (price ? `Buy chapter 2 · ${price}` : 'Buy chapter 2'),
+    buySoon: 'Chapter 2 · coming soon',
   },
 
   chapterInfo: {
@@ -40,6 +40,10 @@ const en: EngineText = {
     overwriteChoices: ['Erase and start over', 'Cancel'],
     buy: (price: string) => `Buy chapter 2, “Azura”, for ${price}?\n(Purchases aren’t set up yet: the chapter is free for now.)`,
     buyChoices: (price: string) => [`Buy · ${price}`, 'Later'],
+    restore: 'Restore purchases',
+    restored: 'Purchases restored.',
+    restoreNone: 'No purchases to restore on this account.',
+    soon: 'Coming soon',
   },
 
   pause: {

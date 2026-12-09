@@ -100,6 +100,85 @@ const fr = {
     hint: 'Touche pour continuer',
   },
 
+  game: {
+    memoNoPixel: ['Une carte mémoire abîmée. Le connecteur a une forme étrange…', 'On dirait une prise faite pour un robot.'],
+    memoDark: ['Pixel recule, les oreilles plaquées, et gémit.', 'Il a peur du noir : il refuse d’ouvrir sa trappe ici. Il faudra lire la carte à la lumière.'],
+    memoHeat: ['Pas maintenant : la chaleur affole Pixel.'],
+    memoNext: ['Pixel cligne des yeux… sa trappe se rouvre. Une autre carte.'],
+    nutNoPixel: ['Tu fais sauter l’écrou dans ta main. Personne pour courir après…'],
+    nutDark: ['Pixel se colle à tes jambes. Pas question de courir dans le noir.'],
+    nutNoRoom: ['Pas assez de place pour lancer l’écrou par ici.'],
+    tooHot: ['Il fait trop chaud… Je dois rentrer au labo, vite !'],
+    rescuedFirst: ['…', 'J’ai perdu connaissance. Il faisait si chaud…', 'Pixel m’a traîné jusqu’ici, à l’abri.', 'Il est à bout de forces. Son œil vacille.'],
+  },
+
+  heat: {
+    warn: (s: number) => `⚠ Abrite-toi ! ${s} s`,
+    warnInside: 'Une sirène, dehors… Reste à l’abri.',
+    wave: '☀ VAGUE DE CHALEUR !',
+    waveInside: 'À l’abri. La vague passe dehors.',
+    rising: 'Indice de chaleur en hausse…',
+  },
+
+  sonde: {
+    name: 'SONDE',
+    levels: ['Aucune source aux environs', 'Signal faible', 'Signal proche', 'Tout près !'],
+  },
+
+  radio: {
+    title: 'RÉCEPTEUR',
+    hint: 'Tourne la molette pour chercher un signal',
+    close: 'Ranger le récepteur',
+    locked: 'Signal détecté !',
+    something: 'Quelque chose…',
+    crackle: 'Grésillements',
+    noise: 'Bruit',
+  },
+
+  switches: {
+    title: 'DÉRIVATION',
+    sub: 'Centrale Hélios — circuits principaux',
+    close: 'Laisser le tableau',
+    allOff: 'Les cinq circuits sont coupés.',
+    progress: (n: number, total: number) => `${n} circuit${n > 1 ? 's' : ''} sur ${total} relevé${n > 1 ? 's' : ''}.`,
+    powering: 'Mise sous tension…',
+    ok: 'Tous les circuits sont rétablis.',
+    tripped: 'Clac ! Le tableau disjoncte. Tout est retombé.',
+  },
+
+  terminal: {
+    header: 'SPATIOPORT DE VESPER — ARCHIVES v2.07',
+    protected: 'DOSSIER PROTÉGÉ.',
+    user: 'UTILISATEUR : I.VARN',
+    accessCode: 'CODE D’ACCÈS :',
+    password: 'MOT DE PASSE :',
+    passwordHint: 'Indice : « la mission qui n’a trouvé que de la glace »',
+    open: '[ OUVRIR ]',
+    login: '[ CONNEXION ]',
+    backBtn: '[ RETOUR ]',
+    quit: '[ QUITTER ]',
+    welcome: 'Bienvenue, Dr Varn.',
+    exploded: 'VUE ÉCLATÉE :',
+    wrongCode: 'CODE INCORRECT.',
+    wrongPassword: 'MOT DE PASSE INCORRECT.',
+    empty: '/ [VIDE]',
+    code: '/ [CODE]',
+    logout: 'DÉCONNEXION',
+    back: '◀ RETOUR',
+  },
+
+  /** Les écrans du chapitre 1 dessinés par le moteur : carte des orbites, grille de décodage, fin. */
+  vesper: {
+    orbitTitle: 'Carte des orbites',
+    orbitSun: 'Notre soleil',
+    orbitStar: 'L’étoile errante',
+    orbitNext: 'Prochain passage',
+    orbitPeriod: (years: string) => `Période de l’étoile errante : ${years} ans`,
+    codebookTitle: 'Grille de décodage',
+    codebookNote: '« Balise de synchronisation — mission Aurore. Chaque groupe de trois bips (· court, – long) code un chiffre. »',
+    finale: ['Transfert du sujet 07.', 'Population transférée vers Azura :', '4 212 / 4 212', '— FIN —'],
+  },
+
   achievement: 'Succès débloqué',
 };
 

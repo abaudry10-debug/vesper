@@ -152,7 +152,7 @@
         <canvas id="game"></canvas>
         <div id="place"></div>
         <div id="toast"></div>
-        <div id="detector" hidden><span class="name">SONDE</span><span class="bars"></span><span class="label"></span></div>
+        <div id="detector" hidden><span class="name" data-t="sonde.name">SONDE</span><span class="bars"></span><span class="label"></span></div>
         <div id="dialog" hidden>
           <p id="dialog-text"></p>
           <span id="dialog-more" hidden>▼</span>
@@ -226,18 +226,18 @@
       <!-- récepteur radio -->
       <section id="radio" class="overlay" hidden>
         <div class="keypad-box radio-box">
-          <h2>RÉCEPTEUR</h2>
-          <p>Tourne la molette pour chercher un signal</p>
+          <h2 data-t="radio.title">RÉCEPTEUR</h2>
+          <p data-t="radio.hint">Tourne la molette pour chercher un signal</p>
           <div class="radio-screen"><span id="radio-freq">40,0</span><small>MHz</small></div>
           <div id="radio-meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <p id="radio-status">Bruit</p>
+          <p id="radio-status" data-t="radio.noise">Bruit</p>
           <div class="radio-knobs">
             <button data-tune="-1" class="menu">◀◀</button>
             <button data-tune="-0.1" class="menu">◀</button>
             <button data-tune="0.1" class="menu">▶</button>
             <button data-tune="1" class="menu">▶▶</button>
           </div>
-          <button id="radio-close" class="menu">Ranger le récepteur</button>
+          <button id="radio-close" class="menu" data-t="radio.close">Ranger le récepteur</button>
         </div>
       </section>
 
@@ -255,11 +255,11 @@
       <!-- tableau d'interrupteurs -->
       <section id="switches" class="overlay" hidden>
         <div id="switches-box" class="keypad-box">
-          <h2>DÉRIVATION</h2>
-          <p>Centrale Hélios — circuits principaux</p>
+          <h2 data-t="switches.title">DÉRIVATION</h2>
+          <p data-t="switches.sub">Centrale Hélios — circuits principaux</p>
           <div id="switches-grid"></div>
           <p id="switches-status"></p>
-          <button id="switches-close" class="menu">Laisser le tableau</button>
+          <button id="switches-close" class="menu" data-t="switches.close">Laisser le tableau</button>
         </div>
       </section>
 

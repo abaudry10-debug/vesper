@@ -4,6 +4,8 @@
 
 import { dogSprite, type DogLook } from '../../engine/sprites.js';
 import { MH, MW, type Memory } from '../../engine/content.js';
+import { localized } from '../../engine/i18n.js';
+import { V } from './lang/index.js';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -290,10 +292,10 @@ function cable(c: Ctx, x0: number, y0: number, x1: number, y1: number, t: number
 // ---------- les six souvenirs ----------
 export const MEMORIES: Memory[] = [
   {
-    title: 'Le premier allumage',
+    title: '',
     tableaux: [
       {
-        caption: '« Maman, il va marcher ? »',
+        caption: '',
         dur: 4.2,
         draw: (c, t) => {
           workshop(c);
@@ -304,7 +306,7 @@ export const MEMORIES: Memory[] = [
         },
       },
       {
-        caption: '« Doucement… Voilà. »',
+        caption: '',
         dur: 3.6,
         draw: (c, t) => {
           workshop(c);
@@ -316,7 +318,7 @@ export const MEMORIES: Memory[] = [
         },
       },
       {
-        caption: '« Bonjour, toi. Je vais t’appeler… Pixel ! »',
+        caption: '',
         dur: 4.6,
         draw: (c, t) => {
           workshop(c);
@@ -329,10 +331,10 @@ export const MEMORIES: Memory[] = [
     ],
   },
   {
-    title: 'La première sortie',
+    title: '',
     tableaux: [
       {
-        caption: '« Viens, Pixel ! Le soleil est doux, aujourd’hui. »',
+        caption: '',
         dur: 4,
         draw: (c, t) => {
           oldStreet(c, t);
@@ -342,7 +344,7 @@ export const MEMORIES: Memory[] = [
         },
       },
       {
-        caption: '« Attrape ! »',
+        caption: '',
         dur: 3.4,
         draw: (c, t) => {
           oldStreet(c, t + 4);
@@ -356,7 +358,7 @@ export const MEMORIES: Memory[] = [
         },
       },
       {
-        caption: '« C’est ton jouet, maintenant. Rien qu’à toi. »',
+        caption: '',
         dur: 4.4,
         draw: (c, t) => {
           oldStreet(c, t + 8);
@@ -368,10 +370,10 @@ export const MEMORIES: Memory[] = [
     ],
   },
   {
-    title: 'Le laboratoire',
+    title: '',
     tableaux: [
       {
-        caption: '« Maman travaille ici, sur les batteries. »',
+        caption: '',
         dur: 4,
         draw: (c, t) => {
           labScene(c, t);
@@ -381,7 +383,7 @@ export const MEMORIES: Memory[] = [
         },
       },
       {
-        caption: '« Ta batterie est unique, Pixel. La seule BS-1 qui marche vraiment. »',
+        caption: '',
         dur: 4.8,
         draw: (c, t) => {
           labScene(c, t);
@@ -395,7 +397,7 @@ export const MEMORIES: Memory[] = [
         },
       },
       {
-        caption: '« Et ces boîtes en verre, c’est pour dormir longtemps ? »',
+        caption: '',
         dur: 4.4,
         draw: (c, t) => {
           labScene(c, t);
@@ -407,10 +409,10 @@ export const MEMORIES: Memory[] = [
     ],
   },
   {
-    title: 'La première vague',
+    title: '',
     tableaux: [
       {
-        caption: '« J’ai peur, Pixel… »',
+        caption: '',
         dur: 4.6,
         draw: (c, t) => {
           redRoom(c, t);
@@ -419,7 +421,7 @@ export const MEMORIES: Memory[] = [
         },
       },
       {
-        caption: '« On partira ensemble. Promis. »',
+        caption: '',
         dur: 4.6,
         draw: (c, t) => {
           redRoom(c, t);
@@ -431,10 +433,10 @@ export const MEMORIES: Memory[] = [
     ],
   },
   {
-    title: 'Le jour du départ',
+    title: '',
     tableaux: [
       {
-        caption: '« Les adultes disent que tu ne peux pas venir avec nous… »',
+        caption: '',
         dur: 5.2,
         draw: (c, t) => {
           capsuleHall(c);
@@ -445,7 +447,7 @@ export const MEMORIES: Memory[] = [
         },
       },
       {
-        caption: '« Attends-moi ici, d’accord ? »',
+        caption: '',
         dur: 5.6,
         draw: (c, t) => {
           capsuleHall(c);
@@ -456,7 +458,7 @@ export const MEMORIES: Memory[] = [
         },
       },
       {
-        caption: '…',
+        caption: '',
         dur: 5,
         draw: (c, t) => {
           capsuleHall(c);
@@ -471,10 +473,10 @@ export const MEMORIES: Memory[] = [
     ],
   },
   {
-    title: 'La dernière charge',
+    title: '',
     tableaux: [
       {
-        caption: 'Batterie : 4 %. Le panneau solaire est fendu…',
+        caption: '',
         dur: 4.6,
         draw: (c, t) => {
           emptyCity(c, t);
@@ -486,7 +488,7 @@ export const MEMORIES: Memory[] = [
         },
       },
       {
-        caption: 'Une prise. De l’énergie, enfin…',
+        caption: '',
         dur: 4.4,
         draw: (c, t) => {
           archiveRoom(c, t, 0, false);
@@ -497,7 +499,7 @@ export const MEMORIES: Memory[] = [
         },
       },
       {
-        caption: 'TRANSFERT : MISSION_AURORE → appareil inconnu…',
+        caption: '',
         dur: 5.2,
         draw: (c, t) => {
           const p = Math.min(1, t / 4.2);
@@ -513,7 +515,7 @@ export const MEMORIES: Memory[] = [
         },
       },
       {
-        caption: 'Dossier MISSION_AURORE : VIDE. Tout est en lui.',
+        caption: '',
         dur: 5,
         draw: (c, t) => {
           archiveRoom(c, t, 1, true);
@@ -524,3 +526,9 @@ export const MEMORIES: Memory[] = [
     ],
   },
 ];
+
+// les titres et sous-titres suivent la langue (lang/) : le souvenir n, son tableau i
+MEMORIES.forEach((m, n) => {
+  localized(m, () => ({ title: V().memories[n].title }));
+  m.tableaux.forEach((tb, i) => localized(tb, () => ({ caption: V().memories[n].captions[i] })));
+});

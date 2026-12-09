@@ -25,7 +25,9 @@ export const vesper: Chapter = {
   memories: MEMORIES,
   archives: ARCHIVES,
   archiveCode: ARCHIVE_CODE,
-  switches: { labels: SWITCHES, order: RESTART_ORDER },
+  get switches() {
+    return { labels: SWITCHES(), order: RESTART_ORDER() };
+  },
   get intro() {
     return INTRO();
   },

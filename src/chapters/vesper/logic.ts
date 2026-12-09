@@ -9,6 +9,7 @@ import { T, dogAsleep } from '../../engine/sprites.js';
 import * as ui from '../../engine/ui.js';
 import { charAt } from '../../engine/world.js';
 import { FINALE, RADIO_FREQ, SCRIPTS, SIGNAL_KEY } from './story.js';
+import { L } from './lang/index.js';
 
 /** État de la séquence finale, propre à chaque partie. */
 interface EndState {
@@ -25,13 +26,13 @@ function st(g: Game): EndState {
 // ---------- le transporteur (capsule 07) ----------
 function podInteract(g: Game) {
   const f = g.flags;
-  if (!f.has('heliosOn')) return ui.say(['La capsule 07 est éteinte. Pour un transfert, il faudrait énormément d’énergie… Hélios ?']);
+  if (!f.has('heliosOn')) return ui.say(L().podOff);
   if (!f.has('podAssembled')) {
-    const parts: [string, string][] = [['matrice', 'la Matrice vierge'], ['noyau', 'le Noyau de transfert'], ['antenne', 'l’antenne de synchronisation']];
+    const parts: [string, string][] = [['matrice', L().partMatrice], ['noyau', L().partNoyau], ['antenne', L().partAntenne]];
     const missing = parts.filter(([id]) => !g.items.has(id)).map(([, name]) => name);
-    if (missing.length) return ui.say(['D’après les plans, il me manque encore :', `${missing.join(', ')}.`]);
+    if (missing.length) return ui.say([L().podMissing, `${missing.join(', ')}.`]);
     ui.say(
-      ['Tu poses la Matrice vierge dans son logement.', 'Tu insères le Noyau de transfert. Il s’illumine.', 'Tu fixes l’antenne de synchronisation sur le capot.', 'La capsule 07 s’éveille dans un bourdonnement.'],
+      L().podAssemble,
       () => {
         for (const id of ['matrice', 'noyau', 'antenne']) g.items.delete(id);
         f.add('podAssembled');
@@ -42,22 +43,22 @@ function podInteract(g: Game) {
     return;
   }
   if (!f.has('podTuned')) {
-    if (!g.items.has('capteur')) return ui.say(['L’antenne doit être accordée sur la balise d’Azura. Il me faudrait le récepteur.']);
-    ui.say(['L’antenne doit être accordée sur la balise d’Azura.', '« SAISIR LA FRÉQUENCE DE LA BALISE ».'], () => {
+    if (!g.items.has('capteur')) return ui.say(L().tuneNoReceiver);
+    ui.say(L().tuneAsk, () => {
       releaseAll();
       ui.openKeypad(
         'FRÉQUENCE',
         (code) => {
           if (code !== String(Math.round(RADIO_FREQ * 10)).padStart(3, '0')) {
             sfx.wrong();
-            return ui.say(['« AUCUNE BALISE SUR CETTE FRÉQUENCE. »']);
+            return ui.say(L().tuneWrong);
           }
           f.add('podTuned');
           sfx.success();
           g.save();
-          ui.say(['« BALISE D’AZURA ACQUISE. »', 'L’antenne capte le signal. Synchronisation possible.']);
+          ui.say(L().tuneOk);
         },
-        'Fréquence en MHz',
+        L().tuneKeypadSub,
         3,
         1,
       );
@@ -65,32 +66,28 @@ function podInteract(g: Game) {
     return;
   }
   if (!f.has('podKeyed')) {
-    ui.say(['« SAISIR LA CLÉ DE SYNCHRONISATION ».'], () =>
+    ui.say(L().keyAsk, () =>
       ui.openKeypad(
-        'CLÉ DE SYNCHRONISATION',
+        L().keyKeypadTitle,
         (code) => {
           if (code !== SIGNAL_KEY) {
             sfx.wrong();
-            return ui.say(['« CLÉ REFUSÉE. »', 'La clé est cachée dans le signal d’Azura…']);
+            return ui.say(L().keyWrong);
           }
           f.add('podKeyed');
           f.add('podNeedsPrime');
           sfx.success();
           g.save();
-          ui.say(['« CLÉ ACCEPTÉE. »', '« TRANSFERT PRÊT. »', '« AMORCE : SOURCE ISOLÉE REQUISE — TYPE BS-1. »']);
+          ui.say(L().keyOk);
         },
-        'Clé à 4 chiffres',
+        L().keyKeypadSub,
       ),
     );
     return;
   }
   const lines = f.has('primeHint')
-    ? ['« AMORCE : SOURCE ISOLÉE REQUISE — TYPE BS-1. »', 'Pixel vient s’asseoir à côté de toi, au pied de la capsule.']
-    : [
-        '« AMORCE : SOURCE ISOLÉE REQUISE — TYPE BS-1. »',
-        'Une BS-1… Il n’en existe qu’une.',
-        'Pixel vient s’asseoir à côté de toi, au pied de la capsule. Il ne bouge plus. Il te regarde.',
-      ];
+    ? L().primeAsk
+    : L().primeAskFirst;
   f.add('primeHint');
   ui.say(lines, () => pixelWaitAtPod(g));
 }
@@ -122,7 +119,7 @@ function pixelWaitAtPod(g: Game) {
 /** La dernière décision : débrancher la batterie de Pixel… ou une dernière balade. */
 function askPrime(g: Game) {
   ui.confirm(
-    'Pixel te regarde, assis au pied de la capsule.',
+    L().askPrime,
     () => finale(g),
     () => {
       g.count('lastWalk');
@@ -130,9 +127,9 @@ function askPrime(g: Game) {
       sfx.pixelHappy();
       const hx = g.pixel!.x * T + 8, hy = g.pixel!.y * T + 2;
       for (let i = 0; i < 2; i++) g.fx.push({ kind: 'heart', x: hx - 2 + i * 4, y: hy, vx: (i - 0.5) * 4, vy: -14, life: 1.3, max: 1.3 });
-      ui.say(['Pixel bondit sur ses pattes, la queue battante.', 'Allez… encore une balade, tous les deux.']);
+      ui.say(L().stayWalk);
     },
-    ['Débrancher la batterie de Pixel', 'Encore une dernière balade'],
+    L().primeChoices,
   );
 }
 
@@ -141,12 +138,7 @@ export function finale(g: Game) {
   releaseAll();
   g.heroCrouch = 999;
   ui.say(
-    [
-      'Tu t’agenouilles près de Pixel.',
-      'Il s’assoit de lui-même, et tend son dos.',
-      'Tu débranches doucement la batterie BS-1.',
-      'Ses yeux bleus faiblissent… puis s’éteignent.',
-    ],
+    L().primeUnplug,
     () => {
       g.flags.delete('pixelOn');
       g.flags.add('pixelSleep');
@@ -193,7 +185,7 @@ function updateEnding(g: Game, dt: number) {
     g.dir = 'up';
     g.heroCrouch = 1.2;
     sfx.door();
-    ui.say(['Tu glisses la batterie dans le logement de l’amorce.', 'La capsule s’éclaire et ronronne.'], () => {
+    ui.say(L().primeInsert, () => {
       // le héros entre dans la capsule
       const pod = g.map.objects.find((o) => o.id === 'capsule07');
       e.stage = 'enter';
@@ -213,7 +205,7 @@ function updateEnding(g: Game, dt: number) {
   }
   if (e.stage === 'glow' && e.t > 1.8) {
     st(g).seq = null;
-    ui.say(['Tu t’allonges dans la capsule 07. Pixel est couché à son pied.', ...FINALE], async () => {
+    ui.say([L().podLieDown, ...FINALE()], async () => {
       await ui.playFinale(dogAsleep(), () => { g.blackout = true; });
       g.locked = false;
       g.recordLegacy();
@@ -227,12 +219,7 @@ export function onSignal(g: Game) {
   g.flags.add('signalFound');
   sfx.success();
   ui.say(
-    [
-      '… Là ! Sur 47,2, un signal se détache du bruit.',
-      'Une suite de bips, toujours la même :\n–··   ··–   –––   ·–·',
-      'Régulier, insistant. Il vient de très loin, de la planète d’Aurore.',
-      'Ce n’est pas du silence… mais je n’y comprends rien. Le message est indéchiffrable.',
-    ],
+    L().signalFound,
     () => g.addClue('mis7'),
   );
   g.save();
@@ -290,35 +277,35 @@ export const hooks: ChapterHooks = {
     }
     if (p && p.x === fx && p.y === fy && !p.walk && !obj) return false; // la caresse passe avant
     if (nearCabin(g) && (!obj || obj.id === 'cabinHatch')) {
-      ui.say(['« Sous le potager, à deux pas à droite du grand arbre »… C’est par ici.', 'La terre est meuble. Avec la pelle, je pourrais creuser.']);
+      ui.say(L().cabinNear);
       return true;
     }
     return false;
   },
 
   describeTile(g, ch) {
-    if (ch === '~') ui.say(['Une eau verte, tiède, qui sent le métal brûlé.', 'Mieux vaut ne pas y toucher.']);
-    else if (ch === 'C') ui.say(['Une épave de voiture, mangée par la rouille. Vide.']);
-    else if (ch === 'T') ui.say(['Un arbre mort, calciné d’un seul côté.']);
-    else if (ch === 'P') ui.say(['Un panneau solaire brisé, à moitié enfoui dans le sable.']);
-    else if (ch === 'v') ui.say(['Des plants desséchés.']);
+    if (ch === '~') ui.say(L().tileWater);
+    else if (ch === 'C') ui.say(L().tileCar);
+    else if (ch === 'T') ui.say(L().tileTree);
+    else if (ch === 'P') ui.say(L().tilePanel);
+    else if (ch === 'v') ui.say(L().tilePlants);
     else if (ch === 'N' && g.map.id === 'vesper') SCRIPTS.shuttle?.(g.api);
-    else if (ch === 'N' && g.map.id === 'quartier') ui.say(['Un arbre immense, bien plus grand que les autres. Mort, lui aussi.']);
-    else if (ch === 'N') ui.say(['Une tour solaire. Son capteur doré fixe encore le ciel.']);
+    else if (ch === 'N' && g.map.id === 'quartier') ui.say(L().tileBigTree);
+    else if (ch === 'N') ui.say(L().tileSolarTower);
   },
 
   useItem(g, id) {
     if (id === 'sonde') {
       if (g.flags.has('sondeOn')) {
         g.flags.delete('sondeOn');
-        ui.toast('Sonde éteinte');
+        ui.toast(L().sondeOff);
       } else if (g.flags.has('batteryFound')) {
         // la seule source qu'elle cherchait est trouvée : elle ne capte plus rien
-        ui.say(['Tu allumes la Sonde… Plus aucune source d’énergie à capter.', 'Tu l’éteins.']);
+        ui.say(L().sondeEmpty);
         return true;
       } else {
         g.flags.add('sondeOn');
-        ui.toast('Sonde allumée');
+        ui.toast(L().sondeOn);
       }
       sfx.select();
       g.save();
@@ -328,9 +315,9 @@ export const hooks: ChapterHooks = {
       if (g.map.id === 'sommet') {
         releaseAll();
         ui.openRadio(RADIO_FREQ, () => onSignal(g));
-      } else if (g.map.dark) ui.say(['Sous terre, le récepteur ne capte que du silence.']);
-      else if (g.map.id === 'colline') ui.say(['Des grésillements, très faibles. Il faudrait prendre de la hauteur… la tour radio ?']);
-      else ui.say(['Des grésillements. Rien d’autre. Il faudrait un point très haut.']);
+      } else if (g.map.dark) ui.say(L().radioUnderground);
+      else if (g.map.id === 'colline') ui.say(L().radioHill);
+      else ui.say(L().radioLow);
       return true;
     }
     if (id === 'battery') {
@@ -338,11 +325,11 @@ export const hooks: ChapterHooks = {
         (o) => o.id === 'pixelOff' && !g.flags.has('pixelOn') && Math.max(Math.abs(o.x - g.x), Math.abs(o.y - g.y)) <= 1,
       );
       if (!target) {
-        ui.say(['Il faudrait la brancher sur quelque chose qui manque d’énergie.']);
+        ui.say(L().batteryNoTarget);
         return true;
       }
       ui.say(
-        ['Tu branches la batterie BS-1 sur le dos de Pixel.', 'Un ronronnement… ses yeux s’allument d’un bleu vif.', 'Pixel se lève, s’étire, et vient se coller à tes jambes.'],
+        L().batteryPixel,
         () => {
           g.items.delete('battery');
           g.flags.add('pixelOn');
@@ -353,7 +340,7 @@ export const hooks: ChapterHooks = {
           // s'il y a déjà ses cartes mémoire dans le sac, Pixel les réclame tout de suite, l'une après l'autre
           const held = [1, 2, 3, 4, 5, 6].filter((n) => g.items.has(`memo${n}`)).length;
           if (held) {
-            ui.say([held > 1 ? 'Pixel renifle ton sac. Ses cartes mémoire ! Une petite trappe clignote sur son flanc…' : 'Pixel renifle ton sac. Une petite trappe clignote sur son flanc…'], () => g.plugAllMemories());
+            ui.say([held > 1 ? L().pixelSniffMany : L().pixelSniffOne], () => g.plugAllMemories());
           }
         },
       );
@@ -364,7 +351,7 @@ export const hooks: ChapterHooks = {
 
   dig(g) {
     if (g.map.id === 'quartier' && !g.flags.has('memo2Found') && Math.max(Math.abs(g.x - 9), Math.abs(g.y - 9)) <= 1) {
-      ui.say(['Tu creuses à côté de la boîte aux lettres…', 'Un petit trésor enterré : une carte mémoire, enveloppée dans un chiffon.'], () => {
+      ui.say(L().digMailbox, () => {
         g.flags.add('memo2Found');
         g.api.item('memo2');
         g.save();
@@ -372,7 +359,7 @@ export const hooks: ChapterHooks = {
       return;
     }
     if (nearCabin(g)) {
-      ui.say(['Tu plantes la pelle dans la terre du potager…', 'Elle heurte du bois. Une trappe !'], () => {
+      ui.say(L().digCabin, () => {
         sfx.door();
         g.flags.add('knowsCabin');
         g.save();
@@ -380,23 +367,23 @@ export const hooks: ChapterHooks = {
       return;
     }
     const ch = charAt(g.map, g.x, g.y);
-    if (ch !== 'S') return ui.say(['Le sol est trop dur ici. Il faudrait du sable.']);
+    if (ch !== 'S') return ui.say(L().digHard);
     const key = `dug:${g.map.id}:${g.x},${g.y}`;
-    if (g.flags.has(key)) return ui.say(['J’ai déjà creusé ici.']);
+    if (g.flags.has(key)) return ui.say(L().digAgain);
     g.flags.add(key);
     sfx.page();
     const src = nearestSource(g);
     const found = src && src.d <= 1 && g.flags.has('sondeOn') && g.flags.has('knowsBattery');
     if (found) {
-      ui.say(['Tu creuses… La pelle heurte quelque chose de dur.', 'Une batterie solaire, enveloppée dans une bâche : le prototype BS-1 !'], () => {
+      ui.say(L().digBattery, () => {
         g.flags.add('batteryFound');
         g.api.item('battery');
         g.flags.delete('sondeOn'); // sa mission est accomplie
-        ui.toast('Sonde éteinte');
+        ui.toast(L().sondeOff);
         g.save();
       });
     } else {
-      ui.say(['Tu creuses… rien que du sable.', g.flags.has('sondeOn') ? 'La Sonde n’indique rien de précis ici.' : 'Creuser au hasard ne mènera nulle part.']);
+      ui.say([L().digNothing, g.flags.has('sondeOn') ? L().digNothingSonde : L().digNothingBlind]);
       g.save();
     }
   },
@@ -405,16 +392,16 @@ export const hooks: ChapterHooks = {
     const f = g.flags;
     if (mapId === 'vesper' && f.has('pondDry') && !f.has('pondSeen')) {
       f.add('pondSeen');
-      ui.say(['Le lac toxique… il s’est évaporé pendant la vague.', 'Il ne reste qu’une vase craquelée. On peut passer à pied jusqu’à l’abri de chantier.']);
+      ui.say(L().pondDry);
     }
     if (mapId === 'maisonLea' && g.pixel && !f.has('pixelHome')) {
       f.add('pixelHome');
       sfx.pixelHappy();
-      ui.say(['Pixel file droit vers un vieux panier, dans un coin.', 'Il le renifle, tourne trois fois sur lui-même… Sa queue ne s’arrête plus.']);
+      ui.say(L().pixelBasketHome);
     }
     if (mapId === 'vesper' && !f.has('firstOutside')) {
       f.add('firstOutside');
-      ui.say(['Le ciel… il est orange.', 'La ville est en ruine. Il n’y a personne.', 'Il faut que je comprenne ce qui s’est passé ici.']);
+      ui.say(L().firstOutside);
     }
   },
 
@@ -467,7 +454,7 @@ export const hooks: ChapterHooks = {
       g.flags.add('pondDry');
       if (g.map.id === 'vesper' && g.map.outdoor) {
         g.flags.add('pondSeen');
-        ui.say(['La vague est passée… Le lac toxique s’est évaporé !', 'Il ne reste qu’une vase craquelée. On peut passer à pied jusqu’à l’abri de chantier.']);
+        ui.say(L().pondDryWave);
       }
     }
   },

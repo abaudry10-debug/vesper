@@ -6,6 +6,9 @@ import type { ArchiveFolder, Question } from './content.js';
 import { iconCanvas } from './sprites.js';
 import { MH, MW } from './content.js';
 import { UI } from './lang/index.js';
+import { num } from './i18n.js';
+/** Les textes de l'ordinateur des archives (chapitre 1). */
+const TT = () => UI().terminal;
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -339,7 +342,7 @@ export function renderBag(items: string[], onUse: (id: string) => void, sondeOn:
 }
 
 // ---------- jauge de la Sonde ----------
-const LEVELS = ['Aucune source aux environs', 'Signal faible', 'Signal proche', 'Tout près !'];
+const LEVELS = () => UI().sonde.levels;
 let lastDetector = '';
 export function setDetector(on: boolean, level: number) {
   const key = on ? String(level) : 'off';
@@ -350,7 +353,7 @@ export function setDetector(on: boolean, level: number) {
   if (!on) return;
   el.dataset.level = String(level);
   el.querySelector('.bars')!.innerHTML = [1, 2, 3].map((i) => `<i class="${i <= level ? 'on' : ''}"></i>`).join('');
-  el.querySelector('.label')!.textContent = LEVELS[level];
+  el.querySelector('.label')!.textContent = LEVELS()[level];
 }
 
 export function setJournal(open: boolean) {
@@ -504,11 +507,12 @@ function clarityOf(f: number) {
 }
 
 function renderRadio() {
-  $('radio-freq').textContent = freq.toFixed(1).replace('.', ',');
+  $('radio-freq').textContent = num(freq, 1);
   const clarity = clarityOf(freq);
   $('radio-meter').querySelectorAll('i').forEach((el, i) => el.classList.toggle('on', clarity > i / 8));
   const lockedNow = Math.abs(freq - target) < 0.05;
-  $('radio-status').textContent = lockedNow ? 'Signal détecté !' : clarity > 0.6 ? 'Quelque chose…' : clarity > 0.2 ? 'Grésillements' : 'Bruit';
+  const R = UI().radio;
+  $('radio-status').textContent = lockedNow ? R.locked : clarity > 0.6 ? R.something : clarity > 0.2 ? R.crackle : R.noise;
   $('radio').classList.toggle('locked', lockedNow);
   setStatic(lockedNow ? 1 : clarity * 0.7);
   if (lockedNow && !locked) {
@@ -606,12 +610,13 @@ export function orbitChart(): HTMLElement {
   wrap.appendChild(cv);
   const legend = document.createElement('div');
   legend.className = 'orbit-legend';
+  const O = UI().vesper;
   legend.innerHTML =
-    '<span><i style="background:#ffe08a"></i>Notre soleil</span>' +
+    `<span><i style="background:#ffe08a"></i>${O.orbitSun}</span>` +
     '<span><i style="background:#6fb8ff"></i>Vesper</span>' +
-    '<span><i style="background:#ff5a2d"></i>L’étoile errante</span>' +
-    '<span><i style="background:#ff2a2a"></i>Prochain passage</span>' +
-    '<span class="orbit-period">Période de l’étoile errante : 1 184 ans</span>';
+    `<span><i style="background:#ff5a2d"></i>${O.orbitStar}</span>` +
+    `<span><i style="background:#ff2a2a"></i>${O.orbitNext}</span>` +
+    `<span class="orbit-period">${O.orbitPeriod(num(1184))}</span>`;
   wrap.appendChild(legend);
   const c = cv.getContext('2d')!;
   const px = (x: number, y: number, col: string, w = 1, h = 1) => {
@@ -660,12 +665,13 @@ export function codebookTable(): HTMLElement {
     ['···', '0'], ['··–', '1'], ['·–·', '2'], ['·––', '3'], ['–··', '4'], ['–·–', '5'], ['––·', '6'], ['–––', '7'],
   ];
   el.innerHTML =
-    '<p>« Balise de synchronisation — mission Aurore. Chaque groupe de trois bips (· court, – long) code un chiffre. »</p>' +
+    `<p>${UI().vesper.codebookNote}</p>` +
     '<table>' + rows.map(([a, b]) => `<tr><td class="sym">${a}</td><td>${b}</td></tr>`).join('') + '</table>';
   return el;
 }
 
 // ---------- tableau d'interrupteurs (salle des turbines) ----------
+const W = () => UI().switches;
 export function openSwitches(labels: string[], order: string[], onSuccess: () => void) {
   const grid = $('switches-grid');
   grid.innerHTML = '';
@@ -687,22 +693,22 @@ export function openSwitches(labels: string[], order: string[], onSuccess: () =>
         seq.pop();
         b.classList.remove('on');
         sfx.key();
-        status(seq.length ? `${seq.length} circuit${seq.length > 1 ? 's' : ''} sur ${order.length} relevé${seq.length > 1 ? 's' : ''}.` : 'Les cinq circuits sont coupés.');
+        status(seq.length ? W().progress(seq.length, order.length) : W().allOff);
         return;
       }
       b.classList.add('on');
       sfx.key();
       seq.push(label);
       if (seq.length < order.length) {
-        status(`${seq.length} circuit${seq.length > 1 ? 's' : ''} sur ${order.length} relevé${seq.length > 1 ? 's' : ''}.`);
+        status(W().progress(seq.length, order.length));
         return;
       }
       busy = true;
-      status('Mise sous tension…');
+      status(W().powering);
       const ok = seq.every((l, i) => l === order[i]);
       window.setTimeout(() => {
         if (ok) {
-          status('Tous les circuits sont rétablis.');
+          status(W().ok);
           window.setTimeout(() => {
             $('switches').hidden = true;
             onSuccess();
@@ -711,7 +717,7 @@ export function openSwitches(labels: string[], order: string[], onSuccess: () =>
         }
         sfx.wrong();
         $('switches-box').classList.add('tripped');
-        status('Clac ! Le tableau disjoncte. Tout est retombé.');
+        status(W().tripped);
         window.setTimeout(() => {
           $('switches-box').classList.remove('tripped');
           buttons.forEach((x) => x.classList.remove('on'));
@@ -723,7 +729,7 @@ export function openSwitches(labels: string[], order: string[], onSuccess: () =>
     buttons.push(b);
     grid.appendChild(b);
   }
-  status('Les cinq circuits sont coupés.');
+  status(W().allOff);
   $('switches').hidden = false;
 }
 
@@ -960,14 +966,15 @@ export async function playFinale(pixelSprite: HTMLCanvasElement, onBlack?: () =>
 
   // les textes de fin, posés sur le noir
   const lines = async () => {
+    const F = UI().vesper;
     await wait(26.6 * 1000);
-    text.textContent = 'Transfert du sujet 07.';
+    text.textContent = F.finale[0];
     await wait(1600);
-    text.textContent = 'Transfert du sujet 07.\n\nPopulation transférée vers Azura\u00a0:';
+    text.textContent = F.finale.slice(0, 2).join('\n\n');
     await wait(1400);
-    text.textContent = 'Transfert du sujet 07.\n\nPopulation transférée vers Azura\u00a0:\n4\u00a0212 / 4\u00a0212';
+    text.textContent = F.finale.slice(0, 2).join('\n\n') + '\n' + F.finale[2];
     await wait(2600);
-    text.textContent = 'Transfert du sujet 07.\n\nPopulation transférée vers Azura\u00a0:\n4\u00a0212 / 4\u00a0212\n\n— FIN —';
+    text.textContent = F.finale.slice(0, 2).join('\n\n') + '\n' + F.finale[2] + '\n\n' + F.finale[3];
     text.className = 'with-end';
   };
   void lines();
@@ -1044,9 +1051,9 @@ export function closeTerminal() {
 const needsCode = (f: ArchiveFolder) => !!f.code && !term!.unlocked.has(f.id);
 const termItems = (): string[] =>
   termState === 'menu'
-    ? [...term!.folders.map((f) => f.name + (f.locked ? '/ [VIDE]' : needsCode(f) ? '/ [CODE]' : '/')), 'DÉCONNEXION']
+    ? [...term!.folders.map((f) => f.name + (f.locked ? TT().empty : needsCode(f) ? TT().code : '/')), TT().logout]
     : termState === 'file'
-      ? ['◀ RETOUR']
+      ? [TT().back]
       : [];
 
 function line(text: string, cls = '') {
@@ -1061,16 +1068,16 @@ function renderTerm() {
   cancelAnimationFrame(termNoise!);
   const scr = $('term-screen');
   scr.innerHTML = '';
-  scr.appendChild(line('SPATIOPORT DE VESPER — ARCHIVES v2.07', 'dim'));
+  scr.appendChild(line(TT().header, 'dim'));
   if (termState === 'login' || termState === 'fcode') {
     const fc = termState === 'fcode';
     if (fc) {
       scr.appendChild(line('> open /missions/' + termFile!.name, 'dim'));
-      scr.appendChild(line('DOSSIER PROTÉGÉ.'));
-    } else scr.appendChild(line('UTILISATEUR : I.VARN'));
+      scr.appendChild(line(TT().protected));
+    } else scr.appendChild(line(TT().user));
     const row = document.createElement('div');
     row.className = 'term-pass';
-    row.appendChild(line(fc ? 'CODE D’ACCÈS :' : 'MOT DE PASSE :'));
+    row.appendChild(line(fc ? TT().accessCode : TT().password));
     termDigits.forEach((d, i) => {
       const cell = document.createElement('div');
       cell.className = 'term-digit' + (i === termCursor ? ' sel' : '');
@@ -1081,22 +1088,22 @@ function renderTerm() {
       row.appendChild(cell);
     });
     scr.appendChild(row);
-    scr.appendChild(line(fc ? termFile!.codeHint ?? '' : 'Indice : « la mission qui n’a trouvé que de la glace »', 'dim'));
+    scr.appendChild(line(fc ? termFile!.codeHint ?? '' : TT().passwordHint, 'dim'));
     if (termMsg) scr.appendChild(line(termMsg, 'warn'));
     const actions = document.createElement('div');
     actions.className = 'term-actions';
     const ok = document.createElement('button');
     ok.className = 'term-btn';
-    ok.textContent = fc ? '[ OUVRIR ]' : '[ CONNEXION ]';
+    ok.textContent = fc ? TT().open : TT().login;
     ok.addEventListener('click', () => termInput('a'));
     const quit = document.createElement('button');
     quit.className = 'term-btn';
-    quit.textContent = fc ? '[ RETOUR ]' : '[ QUITTER ]';
+    quit.textContent = fc ? TT().backBtn : TT().quit;
     quit.addEventListener('click', () => termInput('b'));
     actions.append(ok, quit);
     scr.appendChild(actions);
   } else if (termState === 'menu') {
-    scr.appendChild(line('Bienvenue, Dr Varn.'));
+    scr.appendChild(line(TT().welcome));
     scr.appendChild(line('> ls /missions', 'dim'));
   } else if (termFile) {
     scr.appendChild(line('> open /missions/' + termFile.name, 'dim'));
@@ -1109,7 +1116,7 @@ function renderTerm() {
       scr.appendChild(cv);
       drawArchivePhoto(termFile.id, cv);
       if (big) {
-        scr.appendChild(line('VUE ÉCLATÉE :', 'dim'));
+        scr.appendChild(line(TT().exploded, 'dim'));
         const ex = document.createElement('canvas');
         ex.width = 101;
         ex.height = 30;
@@ -1165,7 +1172,7 @@ export function termInput(b: string) {
         termSel = 0;
       } else {
         sfx.wrong();
-        termMsg = fc ? 'CODE INCORRECT.' : 'MOT DE PASSE INCORRECT.';
+        termMsg = fc ? TT().wrongCode : TT().wrongPassword;
       }
       return renderTerm();
     }

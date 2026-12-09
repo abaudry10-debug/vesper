@@ -569,9 +569,9 @@ export class Game {
 
   plugMemory(n: number, onDone?: () => void) {
     const p = this.pixel;
-    if (!p) return ui.say(['Une carte mémoire abîmée. Le connecteur a une forme étrange…', 'On dirait une prise faite pour un robot.']);
-    if (this.map.dark) return ui.say(['Pixel recule, les oreilles plaquées, et gémit.', 'Il a peur du noir : il refuse d’ouvrir sa trappe ici. Il faudra lire la carte à la lumière.']);
-    if (this.map.outdoor && (this.heatPhase === 'warn' || this.heatPhase === 'wave')) return ui.say(['Pas maintenant : la chaleur affole Pixel.']);
+    if (!p) return ui.say(UI().game.memoNoPixel);
+    if (this.map.dark) return ui.say(UI().game.memoDark);
+    if (this.map.outdoor && (this.heatPhase === 'warn' || this.heatPhase === 'wave')) return ui.say(UI().game.memoHeat);
     this.locked = true;
     releaseAll();
     p.walk = null;
@@ -609,7 +609,7 @@ export class Game {
     if (next === undefined || !this.pixel) return onDone?.();
     this.plugMemory(next, () => {
       if (!held().length) return onDone?.();
-      window.setTimeout(() => ui.say(['Pixel cligne des yeux… sa trappe se rouvre. Une autre carte.'], () => this.plugAllMemories(onDone)), 1300);
+      window.setTimeout(() => ui.say(UI().game.memoNext, () => this.plugAllMemories(onDone)), 1300);
     });
   }
 
@@ -648,15 +648,15 @@ export class Game {
 
   throwNut() {
     const p = this.pixel;
-    if (!p) return ui.say(['Tu fais sauter l’écrou dans ta main. Personne pour courir après…']);
-    if (this.map.dark) return ui.say(['Pixel se colle à tes jambes. Pas question de courir dans le noir.']);
+    if (!p) return ui.say(UI().game.nutNoPixel);
+    if (this.map.dark) return ui.say(UI().game.nutDark);
     const [dx, dy] = DELTA[this.dir];
     let n = 0;
     for (let i = 1; i <= 4; i++) {
       if (!this.pixelFree(this.x + dx * i, this.y + dy * i)) break;
       n = i;
     }
-    if (n < 2) return ui.say(['Pas assez de place pour lancer l’écrou par ici.']);
+    if (n < 2) return ui.say(UI().game.nutNoRoom);
     const tx = this.x + dx * n, ty = this.y + dy * n;
     this.items.delete('ecrou');
     this.locked = true;
@@ -1247,7 +1247,7 @@ export class Game {
       this.heatGauge = Math.min(this.heatGauge, 0.93);
       if (this.heatKind === 'wave1' && this.heatGauge > 0.7 && !this.heatSaid && !frozen) {
         this.heatSaid = true;
-        ui.say(['Il fait trop chaud… Je dois rentrer au labo, vite !']);
+        ui.say(UI().game.tooHot);
       }
     }
     if (this.heatGauge >= 1 && this.pixel && !this.rescue && !frozen) this.startRescue();
@@ -1308,11 +1308,11 @@ export class Game {
     if (this.rescue || this.wake) return ui.setHeatBanner(null);
     if (this.heatPhase === 'warn') {
       const left = Math.ceil(HEAT_WARN - this.heatT);
-      return outside ? ui.setHeatBanner(`⚠ Abrite-toi ! ${left} s`, 'warn') : ui.setHeatBanner('Une sirène, dehors… Reste à l’abri.', 'safe');
+      return outside ? ui.setHeatBanner(UI().heat.warn(left), 'warn') : ui.setHeatBanner(UI().heat.warnInside, 'safe');
     }
-    if (this.heatPhase === 'wave') return outside ? ui.setHeatBanner('☀ VAGUE DE CHALEUR !', 'wave') : ui.setHeatBanner('À l’abri. La vague passe dehors.', 'safe');
+    if (this.heatPhase === 'wave') return outside ? ui.setHeatBanner(UI().heat.wave, 'wave') : ui.setHeatBanner(UI().heat.waveInside, 'safe');
     if (this.heatPhase === 'none' && this.flags.has('heatForecast') && this.flags.has('heliosOn') && this.cycleTimer < 28 && outside) {
-      return ui.setHeatBanner('Indice de chaleur en hausse…', 'info');
+      return ui.setHeatBanner(UI().heat.rising, 'info');
     }
     ui.setHeatBanner(null);
   }
@@ -1433,7 +1433,7 @@ export class Game {
       if (w.first) {
         w.stood = 0; // en attente du dialogue
         ui.say(
-          ['…', 'J’ai perdu connaissance. Il faisait si chaud…', 'Pixel m’a traîné jusqu’ici, à l’abri.', 'Il est à bout de forces. Son œil vacille.'],
+          UI().game.rescuedFirst,
           () => { this.wake!.stood = this.wake!.t; this.locked = false; },
         );
       } else {
@@ -1622,8 +1622,8 @@ export class Game {
           },
           onClose: then,
         });
-      else if (kind === 'orbit') ui.openViewer('Carte des orbites', ui.orbitChart(), then);
-      else ui.openViewer('Grille de décodage', ui.codebookTable(), then);
+      else if (kind === 'orbit') ui.openViewer(UI().vesper.orbitTitle, ui.orbitChart(), then);
+      else ui.openViewer(UI().vesper.codebookTitle, ui.codebookTable(), then);
     },
   };
 

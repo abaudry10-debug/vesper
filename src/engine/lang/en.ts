@@ -99,6 +99,84 @@ const en: EngineText = {
     hint: 'Tap to continue',
   },
 
+  game: {
+    memoNoPixel: ['A damaged memory card. The connector has a strange shape…', 'It looks like a plug made for a robot.'],
+    memoDark: ['Pixel backs away, ears flat, whimpering.', 'He’s afraid of the dark: he won’t open his hatch here. You’ll have to read the card in the light.'],
+    memoHeat: ['Not now: the heat is scaring Pixel.'],
+    memoNext: ['Pixel blinks… his hatch opens again. Another card.'],
+    nutNoPixel: ['You toss the nut in your hand. Nobody to chase it…'],
+    nutDark: ['Pixel presses against your legs. No running around in the dark.'],
+    nutNoRoom: ['Not enough room to throw the nut here.'],
+    tooHot: ['It’s too hot… I have to get back to the lab, fast!'],
+    rescuedFirst: ['…', 'I passed out. It was so hot…', 'Pixel dragged me here, to shelter.', 'He’s exhausted. His eye flickers.'],
+  },
+
+  heat: {
+    warn: (s: number) => `⚠ Take cover! ${s}s`,
+    warnInside: 'A siren, outside… Stay under cover.',
+    wave: '☀ HEAT WAVE!',
+    waveInside: 'Under cover. The wave rolls by outside.',
+    rising: 'Heat index rising…',
+  },
+
+  sonde: {
+    name: 'PROBE',
+    levels: ['No source nearby', 'Weak signal', 'Signal close', 'Very close!'],
+  },
+
+  radio: {
+    title: 'RECEIVER',
+    hint: 'Turn the dial to search for a signal',
+    close: 'Put the receiver away',
+    locked: 'Signal found!',
+    something: 'Something…',
+    crackle: 'Crackling',
+    noise: 'Static',
+  },
+
+  switches: {
+    title: 'BYPASS',
+    sub: 'Helios plant — main circuits',
+    close: 'Leave the panel',
+    allOff: 'All five circuits are off.',
+    progress: (n: number, total: number) => `${n} of ${total} circuit${n === 1 ? '' : 's'} up.`,
+    powering: 'Powering up…',
+    ok: 'All circuits restored.',
+    tripped: 'Clack! The panel trips. Everything goes dead.',
+  },
+
+  terminal: {
+    header: 'VESPER SPACEPORT — ARCHIVES v2.07',
+    protected: 'PROTECTED FILE.',
+    user: 'USER: I.VARN',
+    accessCode: 'ACCESS CODE:',
+    password: 'PASSWORD:',
+    passwordHint: 'Hint: “the mission that found nothing but ice”',
+    open: '[ OPEN ]',
+    login: '[ LOG IN ]',
+    backBtn: '[ BACK ]',
+    quit: '[ QUIT ]',
+    welcome: 'Welcome, Dr Varn.',
+    exploded: 'EXPLODED VIEW:',
+    wrongCode: 'WRONG CODE.',
+    wrongPassword: 'WRONG PASSWORD.',
+    empty: '/ [EMPTY]',
+    code: '/ [CODE]',
+    logout: 'LOG OUT',
+    back: '◀ BACK',
+  },
+
+  vesper: {
+    orbitTitle: 'Orbit chart',
+    orbitSun: 'Our sun',
+    orbitStar: 'The wandering star',
+    orbitNext: 'Next pass',
+    orbitPeriod: (years: string) => `Wandering star’s period: ${years} years`,
+    codebookTitle: 'Decoding grid',
+    codebookNote: '“Synchronization beacon — Aurora mission. Each group of three beeps (· short, – long) stands for one digit.”',
+    finale: ['Transferring subject 07.', 'Population transferred to Azura:', '4,212 / 4,212', '— THE END —'],
+  },
+
   achievement: 'Achievement unlocked',
 };
 

@@ -1,13 +1,26 @@
 // Chapitre 1 (Vesper) : tous ses textes, en français (la référence). en.ts a exactement la même forme.
-// Les scripts (story.ts) piochent ici leurs répliques : un tableau = une bulle par ligne.
+// Les scripts (story.ts) piochent leurs répliques dans `s`, la logique (logic.ts) dans `logic` :
+// un tableau = une bulle par ligne. Les clés _2, _3… sont les autres répliques du même script.
 
 const fr = {
   title: 'Vesper',
-
   places: {
     lab: 'Laboratoire Lazare',
+    vesper: 'Ruines de Vesper',
+    quartier: 'Quartier des Tilleuls',
+    research: 'Centre de recherche',
+    centrale: 'Centrale solaire Hélios',
+    maisonLea: 'Chez Betti',
+    cabane: 'La cabane secrète',
+    metro: 'Métro — ligne 2',
+    colline: 'Colline de l’observatoire',
+    sommet: 'Sommet de la tour radio',
+    turbines: 'Salle des turbines',
+    observatoire: 'Observatoire',
+    spatioportInt: 'Spatioport — hangar',
+    chantier: 'Abri de chantier',
+    culture: 'Laboratoire de culture',
   },
-
   threads: {
     self: 'Qui suis-je ?',
     capsules: 'Les capsules',
@@ -17,19 +30,323 @@ const fr = {
     pixel: 'Les souvenirs de Pixel',
     leads: 'Pour avancer',
   },
-
   clues: {
     self1: { title: 'Capsule 07', text: 'Sur ma capsule, une plaque : « SUJET 07 ». Pas de nom, juste ce numéro.' },
-    self2: { title: 'Le terminal', text: '« TRANSFERT COLLECTIF : TERMINÉ. 4 211 / 4 212. » Transfert de quoi ? Vers où ? Et pourquoi pas moi ?' },
-    self3: { title: 'Photo d’équipe', text: 'L’équipe du programme Lazare. Au centre, une femme au badge « Dr I. Varn ». Au dos : « Merci à tous les volontaires. »' },
-    cap1: { title: 'Le registre', text: 'Des centaines de noms, chacun suivi d’une coche : « transféré ». Le dernier, « Sujet 07 », n’a pas de coche.' },
-    cap2: { title: 'Capsules givrées', text: 'Les autres capsules sont scellées. Sous le givre, on devine des formes immobiles.' },
+    self2: {
+      title: 'Le terminal',
+      text: '« TRANSFERT COLLECTIF : TERMINÉ. 4\u00a0211 / 4\u00a0212. » Transfert de quoi ? Vers où ? Et pourquoi pas moi ?',
+    },
+    self3: {
+      title: 'Photo d’équipe',
+      text: 'L’équipe du programme Lazare. Au centre, une femme au badge « Dr I. Varn ». Au dos : « Merci à tous les volontaires. »',
+    },
+    cap1: {
+      title: 'Le registre',
+      text: 'Des centaines de noms, chacun suivi d’une coche : « transféré ». Le dernier, « Sujet 07 », n’a pas de coche.',
+    },
+    cap2: {
+      title: 'Capsules givrées',
+      text: 'Les autres capsules sont scellées. Sous le givre, on devine des formes immobiles.',
+    },
+    cap3: { title: 'Le robot', text: '« … DERNIER APPEL… TOUS LES CITOYENS… AUX CAPSULES… AVANT LA GRANDE CHALEUR… »' },
+    cap4: {
+      title: 'Une lettre jamais envoyée',
+      text: '« Ils disent que nos corps resteront ici, endormis. Que ce n’est pas grave, puisque nous serons là-bas. Mais là-bas, c’est où ? »',
+    },
+    cap5: {
+      title: 'La note du Dr Varn',
+      text: '« L’esprit part. Le corps reste dans sa capsule, à l’abri de la chaleur. Il ne se réveillera pas. Il ne devrait pas. » — I. Varn',
+    },
+    heat1: {
+      title: 'Le thermomètre',
+      text: 'L’aiguille d’un thermomètre public est tordue contre la butée, au-delà du dernier chiffre.',
+    },
+    heat2: { title: 'L’affiche', text: '« Restez à l’ombre après la troisième cloche. » La troisième cloche de quoi ?' },
+    heat3: { title: 'Le potager', text: 'Des plants brûlés, tous du même côté : celui qui fait face au ciel.' },
+    heat4: {
+      title: 'Le bouclier solaire',
+      text: 'Rapport : le bouclier solaire protège 3 % de la surface. L’étendre à toute la planète est impossible. Conclusion : « l’orbite ne se corrigera pas d’elle-même ».',
+    },
+    mis1: {
+      title: 'La plaque des missions',
+      text: '« À ceux qui sont partis chercher un ciel plus doux. » AURORE 2207 · HÉLIADE 0911 · KAIROS 4416 · ONDINE 1530.',
+    },
+    mis2: {
+      title: 'Le journal d’une mère',
+      text: '« Mon Théo a été le tout premier à partir. Sa mission portait le nom de l’aube. Il a envoyé un seul message : là-bas, le ciel est bleu. »',
+    },
+    mis3: { title: 'Vols annulés', text: 'Au-dessus des portes soudées du spatioport : « DÉPARTS — TOUS VOLS ANNULÉS ».' },
+    mis4: { title: 'Un ticket', text: 'Un ticket de navette tamponné « ANNULÉ ». La destination est effacée.' },
+    mis5: {
+      title: 'Capacité des navettes',
+      text: 'Une place pour 400 habitants. 212 ans de voyage. Dans la marge, au crayon : « Il faut trouver autre chose. »',
+    },
+    lead1: {
+      title: 'La vitrine vide',
+      text: '« Sonde Lumen — détecteur de sources d’énergie. » Un mot scotché : « Prêtée au labo 2. Bureau du fond. — M. »',
+    },
+    lead2: {
+      title: 'Le prototype BS-1',
+      text: 'Une batterie solaire expérimentale, conçue pour « amorcer les pods mobiles », perdue pendant l’évacuation de la centrale Hélios. « Sûrement enfouie sous le sable, quelque part près des ruines. »',
+    },
+    lead3: {
+      title: 'Pixel',
+      text: 'Un chien robot éteint. Sur son collier : « PIXEL ». Le petit panneau solaire sur son dos est fendu.',
+    },
+    lead4: {
+      title: 'Le radioamateur',
+      text: '« J’ai oublié mon récepteur dans la rame de la ligne 2. Il doit être aux objets trouvés de la station Marée. »',
+    },
+    lea1: {
+      title: 'Les dessins de Betti',
+      text: 'Une cabane sous la terre, au pied d’un très grand arbre, avec une lampe et Pixel. Sur un autre dessin : Papa et Maman couchés dans des boîtes de verre, sous des étoiles.',
+    },
+    lea2: {
+      title: 'Le journal de Betti',
+      text: '« Ma cabane secrète est sous le potager, à deux pas à droite du grand arbre. Papa m’a prêté sa lampe. Personne ne peut la voir ! »',
+    },
+    lea3: {
+      title: 'Le dernier mot de Betti',
+      text: '« Demain on dort tous dans les capsules. Maman dit qu’on se réveillera ailleurs, sous un ciel bleu. Pixel ne peut pas venir. Pardon Pixel. »',
+    },
+    cap6: {
+      title: 'L’affiche du métro',
+      text: '« Programme LAZARE. Votre esprit voyage. Votre corps se repose. » Un visage paisible, les yeux fermés.',
+    },
+    cap7: {
+      title: 'Le caisson de maintenance',
+      text: '« LAZARE — noyau de transfert de rechange, pour pod mobile. » Un pod mobile… on pourrait donc en construire un ailleurs qu’au laboratoire ?',
+    },
+    heat5: {
+      title: 'Le relevé de l’observatoire',
+      text: 'Chaque année, Vesper se rapproche de son étoile. Une courbe descend jusqu’à une ligne rouge : « seuil de survie ». La date est entourée trois fois.',
+    },
+    mis6: {
+      title: 'Le dernier contact',
+      text: '« Mission Aurore : monde habitable confirmé. Dernier contact sur 47,2. Ensuite, plus rien. »',
+    },
+    mis7: {
+      title: 'Un signal',
+      text: 'Au sommet de la tour radio, sur 47,2 : un signal venu de la planète d’Aurore. Une suite de bips qui se répète : –··  ··–  –––  ·–·  Indéchiffrable… pour l’instant.',
+    },
+    heat6: {
+      title: 'La carte des orbites',
+      text: 'Une seconde étoile, brûlante, suit une orbite immense et très allongée. Une fois par cycle, elle frôle l’orbite de Vesper. Période de l’étoile errante : 1\u00a0184 ans. Son prochain passage est marqué en rouge : tout près de nous, et bientôt.',
+    },
+    heat7: {
+      title: 'Le journal de l’observatoire',
+      text: '« L’étoile errante revient. Ce passage-ci sera plus proche que tous les autres. Plus rien ne survivra en surface. Le programme LAZARE est notre seule chance. »',
+    },
+    mis8: {
+      title: 'Le tableau des missions',
+      text: 'HÉLIADE : aucun monde viable. KAIROS : perdue. ONDINE : monde gelé. AURORE : monde habitable confirmé, baptisé Azura.',
+    },
+    cap10: {
+      title: 'Les cuves d’essai',
+      text: 'Des cuves semblables à nos capsules, remplies d’un liquide ambré. « Essai 14 : forme stable. Aucune activité cérébrale. Normal : personne n’y est encore entré. »',
+    },
+    cap11: {
+      title: 'Le tableau blanc',
+      text: 'Un schéma : une capsule à gauche, une cuve à droite, une flèche entre les deux. « ESPRIT → ». Dessous, entouré deux fois : « Même mémoire. Même visage. »',
+    },
+    cap12: {
+      title: 'Les caisses d’Aurore',
+      text: '« AURORE — matériel de culture — 4 212 unités. » Les caisses sont parties avec la mission. Il ne reste ici que les cuves d’essai.',
+    },
+    cap13: {
+      title: 'La lettre de Nina',
+      text: '« Maman, on part demain avec le programme. Tu crois que j’aurai encore mes taches de rousseur, là-bas ? »',
+    },
+    mis10: {
+      title: 'Les archives du spatioport',
+      text: 'Les dossiers des missions : Héliade a trouvé un monde de roche fondue, Kairos s’est perdue dans une tempête, Ondine n’a trouvé que de la glace.',
+    },
+    mis11: {
+      title: 'Le dossier Azura',
+      text: 'Le dossier de la mission Aurore est vide. Dernière opération, bien après le grand départ : un transfert intégral vers un appareil inconnu, « PX-07 », branché sur le port de maintenance.',
+    },
+    lead7: {
+      title: 'Le post-it du télescope',
+      text: '« Dossier LAZARE, ordinateur du spatioport. Code d’accès : la période de l’étoile errante, en années. »',
+    },
+    leadBoite: {
+      title: 'Le dessin du coffre à jouets',
+      text: 'Un dessin de Betti, au fond de son coffre à jouets : Pixel qui creuse à côté de la boîte aux lettres, avec un trésor qui brille. Il faudrait creuser au pied de la boîte aux lettres de la maison Moreau.',
+    },
+    memo1: {
+      title: 'Souvenir 1 — Le premier allumage',
+      text: 'L’atelier. La maman de Betti penchée sur Pixel. Son œil s’allume pour la première fois. « Bonjour, toi. Je vais t’appeler… Pixel ! »',
+    },
+    memo2: {
+      title: 'Souvenir 2 — La première sortie',
+      text: 'Un ciel encore bleu. Betti lance un écrou, Pixel le rapporte. « C’est ton jouet, maintenant. Rien qu’à toi. »',
+    },
+    memo3: {
+      title: 'Souvenir 3 — Le laboratoire',
+      text: 'La maman de Betti travaille sur les batteries. « Ta batterie est unique, Pixel. La seule BS-1 qui marche vraiment. »',
+    },
+    memo4: {
+      title: 'Souvenir 4 — La première vague',
+      text: 'La sirène. Betti et Pixel cachés sous la table, la lumière rouge à la fenêtre. « On partira ensemble. Promis. »',
+    },
+    memo5: {
+      title: 'Souvenir 5 — Le jour du départ',
+      text: '« Les adultes disent que tu ne peux pas venir avec nous… Attends-moi ici, d’accord ? »',
+    },
+    memo6: {
+      title: 'Souvenir 6 — La dernière charge',
+      text: 'Bien après le départ. Son panneau solaire fendu, sa batterie presque vide, Pixel s’est branché sur l’ordinateur du spatioport pour se recharger… et a aspiré, d’un coup, tout le dossier de la mission Aurore. Le dossier Azura est vide parce que tout est en lui.',
+    },
+    mis9: {
+      title: 'La grille de décodage',
+      text: 'La grille de la mission Aurore associe chaque groupe de trois bips à un chiffre : ··· 0 · ··– 1 · ·–· 2 · ·–– 3 · –·· 4 · –·– 5 · ––· 6 · ––– 7.',
+    },
+    cap9: {
+      title: 'Le journal du Dr Varn',
+      text: '« Les navettes ne suffiront jamais. Ce ne sont pas nos corps qui partiront. Sur Azura, la mission Aurore prépare de quoi nous accueillir. 4 212 habitants, 4 212 capsules. Tout le monde part. »',
+    },
+    lead5: {
+      title: 'Le carnet du technicien',
+      text: '« Arrêt d’urgence à la troisième cloche : j’ai coupé la pompe, puis l’onduleur, puis la ventilation, puis la turbine, et enfin le régulateur. » — R. Ilunga',
+    },
+    lead6: {
+      title: 'Les plans du pod mobile',
+      text: '1. Matrice vierge. 2. Noyau de transfert. 3. Antenne de synchronisation, accordée sur la balise d’Azura. 4. Clé de synchronisation. 5. Amorce : source isolée, type BS-1.',
+    },
   },
-
+  questions: {
+    'q-heat': {
+      ask: 'Pourquoi tout semble-t-il brûlé ?',
+      answer: 'La planète se rapproche de son étoile. Le bouclier solaire ne pouvait protéger qu’une infime partie de la surface.',
+    },
+    'q-first': {
+      ask: 'Quelle mission est partie la première ?',
+      answer: 'Aurore, « le nom de l’aube ». Son code, 2207, ouvre le centre de recherche.',
+    },
+    'q-depart': {
+      ask: 'Pourquoi tous les départs ont-ils été annulés ?',
+      answer: 'Les navettes ne pouvaient emmener qu’un habitant sur 400, pour plus de deux siècles de voyage.',
+    },
+    'q-capsules': {
+      ask: 'Que contiennent vraiment les capsules ?',
+      answer: 'Les corps des habitants. Leur esprit est parti ailleurs. Le mien, non.',
+    },
+    'q-signal': {
+      ask: 'Que dit le signal ?',
+      answer: 'Ses quatre groupes de bips se traduisent avec la grille de la mission Aurore : c’est une clé à quatre chiffres.',
+    },
+    'q-culture': {
+      ask: 'Que faisait-on pousser dans ces cuves ?',
+      answer: 'Des corps neufs, un pour chacun. La mission Aurore en a emporté de quoi en faire 4 212 sur Azura.',
+    },
+    'q-power': {
+      ask: 'Comment redémarrer Hélios ?',
+      answer: 'En reprenant la procédure d’arrêt du technicien dans l’ordre inverse.',
+    },
+    'q-cabin': {
+      ask: 'Où est la cabane de Betti ?',
+      answer: 'Sous le potager, à deux pas à droite du grand arbre, cachée sous une trappe. La lampe de son père y était.',
+    },
+    'q-pixel': { ask: 'Comment réveiller Pixel ?', answer: 'Avec la batterie solaire BS-1 déterrée près de la centrale Hélios.' },
+  },
   items: {
     badge: { name: 'Badge Lazare', text: 'Badge d’accès du laboratoire. La photo est effacée.' },
+    sonde: { name: 'Sonde Lumen', text: 'Détecte les sources d’énergie proches. Utilise-la pour l’allumer ou l’éteindre.' },
+    pelle: { name: 'Pelle', text: 'Une pelle de jardin, solide. Utilise-la pour creuser là où tu te tiens.' },
+    battery: {
+      name: 'Batterie BS-1',
+      text: 'Prototype de batterie solaire, encore chargée. Il faudrait la brancher sur quelque chose.',
+    },
+    combinaison: {
+      name: 'Combinaison réfléchissante',
+      text: 'Tu la portes sur toi. Elle ralentit la chaleur des vagues… sans en protéger complètement.',
+    },
+    memo1: { name: 'Carte mémoire n°1', text: 'Une carte mémoire abîmée, tombée du flanc de Pixel.' },
+    memo2: { name: 'Carte mémoire n°2', text: 'Une carte mémoire abîmée, enterrée comme un trésor.' },
+    memo3: { name: 'Carte mémoire n°3', text: 'Une carte mémoire abîmée, trouvée sur un quai du métro.' },
+    memo4: { name: 'Carte mémoire n°4', text: 'Une carte mémoire abîmée, rapportée par Pixel de sous une voiture.' },
+    memo5: { name: 'Carte mémoire n°5', text: 'Une carte mémoire abîmée, cachée dans la boîte à musique de Betti.' },
+    memo6: {
+      name: 'Carte mémoire n°6',
+      text: 'Une carte mémoire abîmée, encore tiède, trouvée au pied de l’ordinateur des archives du spatioport.',
+    },
+    ecrou: { name: 'Écrou mâchouillé', text: 'Le jouet préféré de Pixel. Lance-le devant toi : il ira le chercher.' },
+    matrice: { name: 'Matrice vierge', text: 'Une puce de rechange, vide. Elle sert à copier un esprit pour l’envoyer.' },
+    lampe: { name: 'Lampe torche', text: 'La lampe du père de Betti. Elle s’allume d’elle-même dans le noir.' },
+    capteur: {
+      name: 'Récepteur radio',
+      text: 'Le récepteur du radioamateur. Il capte les ondes, à condition d’être assez haut.',
+    },
+    noyau: { name: 'Noyau de transfert', text: 'Un cylindre lumineux, « pour pod mobile ». Une pièce pour voyager ?' },
+    antenne: {
+      name: 'Antenne de synchronisation',
+      text: 'Démontée de la navette écrasée. Elle doit être accordée sur la balise d’Azura.',
+    },
   },
-
+  archives: {
+    plans: {
+      name: 'LAZARE_POD_MOBILE',
+      codeHint: 'Code détenu par l’observatoire de la colline.',
+      lines: [
+        'PROGRAMME LAZARE — POD MOBILE (plan v4)',
+        'Une navette : 12 passagers, et l’énergie de toute la ville pendant un an.',
+        'Population : 4 212. Les corps ne partiront pas.',
+        'Seuls les esprits voyageront.',
+        '1. MATRICE VIERGE : copie l’esprit du dormeur.',
+        '2. NOYAU DE TRANSFERT : alimente la copie.',
+        '3. ANTENNE : à accorder sur la balise d’Azura (voir relevé radio).',
+        '4. CLÉ DE SYNCHRONISATION : extraite du signal d’Azura.',
+        '5. AMORCE : source isolée, type BS-1.',
+        'Sur Azura, la mission Aurore cultive un double de chaque habitant.',
+        'La capsule copie l’esprit du dormeur et l’envoie vers son double.',
+        'L’ancien corps reste ici, endormi, à l’abri de la chaleur.',
+      ],
+    },
+    heliade: {
+      name: 'MISSION_HELIADE',
+      lines: [
+        'DESTINATION : HÉLIADE b',
+        'VOYAGE : 61 ANS',
+        'SURFACE : roche vitrifiée, 410 °C le jour.',
+        'ATMOSPHÈRE : soufre.',
+        'VERDICT : NON VIABLE.',
+        'Dernier message : « Il fait encore plus chaud qu’à la maison. »',
+      ],
+    },
+    kairos: {
+      name: 'MISSION_KAIROS',
+      lines: [
+        'DESTINATION : lunes de la géante KAIROS',
+        'VOYAGE : 74 ANS',
+        'Contact perdu à l’approche des anneaux.',
+        'Image ci-dessus : dernière transmission reçue.',
+        'VERDICT : MISSION PERDUE.',
+      ],
+    },
+    ondine: {
+      name: 'MISSION_ONDINE',
+      lines: [
+        'DESTINATION : ONDINE',
+        'VOYAGE : 58 ANS',
+        'SURFACE : océan gelé, 3 km de glace. –140 °C.',
+        'Les sondes de forage n’ont jamais atteint l’eau.',
+        'VERDICT : NON VIABLE.',
+      ],
+    },
+    azura: {
+      name: 'MISSION_AURORE',
+      lines: [
+        'DOSSIER VIDE.',
+        'Dernière opération : TRANSFERT INTÉGRAL vers un appareil inconnu (port de maintenance). Identifiant : PX-07.',
+        'Date : bien après le grand départ. Alimentation tirée pendant le transfert : 100 %.',
+        'Il ne reste rien à lire ici.',
+      ],
+    },
+  },
+  achievements: {
+    nut10: { title: 'Bon chien !', text: 'Lancer 10 fois l’écrou à Pixel.' },
+  },
+  switches: { turbine: 'Turbine', pompe: 'Pompe', regulateur: 'Régulateur', onduleur: 'Onduleur', ventilation: 'Ventilation' },
   intro: [
     '…',
     'Système LAZARE : réveil du sujet 07.',
@@ -42,13 +359,66 @@ const fr = {
     'Je ne me souviens de rien. Pas même de mon nom.',
     '(Touche A pour examiner ce qui t’entoure. Ton journal garde la trace de tout ce que tu découvres.)',
   ],
-
+  finale: [
+    'Système LAZARE : transfert du sujet 07.',
+    'Constantes vitales : stables.',
+    'Mémoire : prête.',
+    'Destination : Azura.',
+    'Bonne chance.',
+  ],
+  memories: [
+    {
+      title: 'Le premier allumage',
+      captions: ['« Maman, il va marcher ? »', '« Doucement… Voilà. »', '« Bonjour, toi. Je vais t’appeler… Pixel ! »'],
+    },
+    {
+      title: 'La première sortie',
+      captions: [
+        '« Viens, Pixel ! Le soleil est doux, aujourd’hui. »',
+        '« Attrape ! »',
+        '« C’est ton jouet, maintenant. Rien qu’à toi. »',
+      ],
+    },
+    {
+      title: 'Le laboratoire',
+      captions: [
+        '« Maman travaille ici, sur les batteries. »',
+        '« Ta batterie est unique, Pixel. La seule BS-1 qui marche vraiment. »',
+        '« Et ces boîtes en verre, c’est pour dormir longtemps ? »',
+      ],
+    },
+    { title: 'La première vague', captions: ['« J’ai peur, Pixel… »', '« On partira ensemble. Promis. »'] },
+    {
+      title: 'Le jour du départ',
+      captions: ['« Les adultes disent que tu ne peux pas venir avec nous… »', '« Attends-moi ici, d’accord ? »', '…'],
+    },
+    {
+      title: 'La dernière charge',
+      captions: [
+        'Batterie : 4 %. Le panneau solaire est fendu…',
+        'Une prise. De l’énergie, enfin…',
+        'TRANSFERT : MISSION_AURORE → appareil inconnu…',
+        'Dossier MISSION_AURORE : VIDE. Tout est en lui.',
+      ],
+    },
+  ],
   s: {
-    // ----- laboratoire -----
     capsule07: ['Ma capsule. Le verre est encore tiède.', 'Une plaque : « SUJET 07 ». Pas de nom, juste ce numéro.'],
-    capsuleFrost: ['Une capsule scellée, couverte de givre.', 'À l’intérieur… une forme immobile. Elle ne respire pas. Ou si lentement…'],
-    terminal: ['Le terminal grésille.', '« TRANSFERT COLLECTIF : TERMINÉ. »', '« 4 211 / 4 212. »', 'Transfert ? De quoi ? Et pourquoi pas moi ?'],
-    register: ['Un registre ouvert sur un pupitre.', 'Des centaines de noms, chacun suivi d’une petite coche : « transféré ».', 'Le dernier, « Sujet 07 », n’a pas de coche.'],
+    capsuleFrost: [
+      'Une capsule scellée, couverte de givre.',
+      'À l’intérieur… une forme immobile. Elle ne respire pas. Ou si lentement…',
+    ],
+    terminal: [
+      'Le terminal grésille.',
+      '« TRANSFERT COLLECTIF : TERMINÉ. »',
+      '« 4\u00a0211 / 4\u00a0212. »',
+      'Transfert ? De quoi ? Et pourquoi pas moi ?',
+    ],
+    register: [
+      'Un registre ouvert sur un pupitre.',
+      'Des centaines de noms, chacun suivi d’une petite coche : « transféré ».',
+      'Le dernier, « Sujet 07 », n’a pas de coche.',
+    ],
     deadTerminal: ['Écran éteint. Ses câbles ont fondu dans la chaleur.'],
     lockerEmpty: ['Le casier est vide maintenant.'],
     locker: [
@@ -64,6 +434,411 @@ const fr = {
       'Une affiche d’alerte, jaune et noire :',
       '« VAGUES DE CHALEUR — À la sirène, abritez-vous immédiatement dans un bâtiment. »',
       '« Ne restez jamais au soleil pendant une vague. L’ombre des murs ne suffit pas longtemps. »',
+    ],
+    signToQuartier: ['Un panneau tordu : « ← Quartier résidentiel ».'],
+    signToCentrale: ['Un panneau couvert de sable : « ↓ Centrale solaire Hélios ».'],
+    signToVesper: ['Un panneau délavé : « Centre-ville de Vesper ».'],
+    signVesper: ['Un panneau rouillé : « Bienvenue à Vesper. Ensemble, plus loin. »'],
+    thermometer: ['Un thermomètre public.', 'L’aiguille est tordue contre la butée, au-delà du dernier chiffre.'],
+    posterShade: ['Une affiche délavée : « Restez à l’ombre après la troisième cloche. »', 'La troisième cloche de quoi ?'],
+    robot: [
+      'Un robot de patrouille, renversé. Son œil rouge s’allume.',
+      '« … DERNIER APPEL… TOUS LES CITOYENS… AUX CAPSULES… AVANT LA GRANDE CHALEUR… »',
+      'Puis plus rien.',
+    ],
+    missionPlaque: [
+      'Une plaque de bronze sur la place.',
+      '« À ceux qui sont partis chercher un ciel plus doux. »',
+      'AURORE — 2207. HÉLIADE — 0911. KAIROS — 4416. ONDINE — 1530.',
+    ],
+    pixelOff: ['Pixel attend, immobile.', 'La batterie BS-1 aurait la bonne prise. Utilise-la depuis ton sac, tout près de lui.'],
+    pixelOff_2: [
+      'Un chien robot, couché dans la poussière. Éteint.',
+      'Sur son collier : « PIXEL ».',
+      'Le petit panneau solaire sur son dos est fendu. Plus aucune énergie.',
+    ],
+    noteLea: [
+      'Un mot coincé sous une pierre :',
+      '« Si quelqu’un trouve Pixel, prenez soin de lui. Il a juste besoin de soleil. — Betti »',
+    ],
+    crate: ['Une caisse vide. Quelqu’un est passé avant moi.'],
+    metro: ['L’escalier du métro. Avec la lampe, je peux descendre.'],
+    metro_2: ['Un escalier descend vers le métro.', 'En bas, le noir complet. Il me faudrait une lampe.'],
+    spatioport: ['Le courant est revenu : les portes du hangar se sont rouvertes.'],
+    spatioport_2: [
+      'Le hangar des navettes du spatioport. Les portes motorisées sont bloquées, sans courant.',
+      'Au-dessus, un panneau : « DÉPARTS — TOUS VOLS ANNULÉS ».',
+    ],
+    researchDoor: ['La porte du centre de recherche est ouverte.'],
+    researchDoor_2: ['CENTRE DE RECHERCHE DE VESPER.', 'Un clavier : « Accès réservé. Saisir un code de mission. »'],
+    researchDoor_3: 'CENTRE DE RECHERCHE',
+    researchDoor_4: ['Bip. « Mission Aurore reconnue. Bienvenue. »', 'La porte coulisse.'],
+    researchDoor_5: ['Bzzt. « Code de mission inconnu. »'],
+    leaHouse: ['La porte de la maison Moreau est ouverte.'],
+    leaHouse_2: [
+      'Maison Moreau. La porte est coincée, comme gonflée par la chaleur.',
+      'En bas, une chatière. Bien trop petite pour moi.',
+    ],
+    leaHouse_3: ['Pixel renifle la chatière… et s’y faufile d’un bond.'],
+    leaHouse_4: ['Un cliquetis à l’intérieur. Pixel a tiré le verrou !'],
+    leaMailbox: [
+      'Une boîte aux lettres : « Famille Moreau — Betti, Sam et Pixel ».',
+      'À son pied, la terre a été retournée, il y a longtemps… Comme sur le dessin de Betti.',
+    ],
+    leaMailbox_2: ['Une boîte aux lettres : « Famille Moreau — Betti, Sam et Pixel ». Pixel a son nom sur la boîte.'],
+    motherJournal: [
+      'Un carnet posé sur un banc, devant une maison.',
+      '« Mon Théo a été le tout premier à partir. »',
+      '« Sa mission portait le nom de l’aube. »',
+      '« Il a envoyé un seul message : là-bas, le ciel est bleu. »',
+    ],
+    pilotHouse: ['Sur la porte, une étoile peinte à la main et un prénom : « Théo ».'],
+    radioNotes: [
+      'Des notes griffonnées, sous une antenne tordue :',
+      '« J’ai oublié mon récepteur dans la rame de la ligne 2. Il doit être aux objets trouvés de la station Marée. »',
+    ],
+    radioHouse: ['Une maison hérissée d’antennes. Fermée à double tour.'],
+    ticket: ['Un ticket de navette, abandonné à l’arrêt.', 'Tamponné « ANNULÉ ». La destination est effacée.'],
+    letter: [
+      'Une lettre glissée sous une porte, jamais envoyée.',
+      '« Ils disent que nos corps resteront ici, endormis. »',
+      '« Que ce n’est pas grave, puisque nous serons là-bas. Mais là-bas, c’est où ? »',
+    ],
+    garden: ['Un potager clôturé. Les plants sont brûlés, tous du même côté.', 'Celui qui fait face au ciel.'],
+    shed: ['L’abri de jardin. Il ne reste que des pots fendus.'],
+    shed_2: ['L’abri de jardin. La porte ne tient plus que par une charnière.', 'Tu trouves une pelle, encore solide.'],
+    thermometer2: ['Encore un thermomètre bloqué au maximum. Tous les thermomètres de la ville le sont.'],
+    tank: ['Les débris du château d’eau effondré.', 'Des plaques de tôle de toutes les couleurs. Rien d’autre.'],
+    cabinHatch: ['La trappe de la cabane de Betti. Une échelle descend sous la terre.'],
+    vitrine: [
+      'Une vitrine vide. L’étiquette : « Sonde Lumen — détecteur de sources d’énergie. »',
+      'Un mot scotché : « Prêtée au labo 2. Bureau du fond. — M. »',
+    ],
+    hallTerminal: ['« Programme LAZARE — rappel : tous les volontaires doivent rejoindre leur capsule avant la troisième cloche. »'],
+    lab2Desk: ['Un bureau encombré de câbles.'],
+    lab2Desk_2: ['Un bureau encombré de câbles et de papiers. Rien d’utile à première vue.'],
+    lab2Desk_3: ['« Bureau du fond »… Tu fouilles sous les câbles.', 'Un boîtier avec une petite antenne : la Sonde Lumen !'],
+    lab2Terminal: [
+      'Journal du labo 2 :',
+      '« Le prototype de batterie solaire BS-1 a été perdu pendant l’évacuation de la centrale Hélios. »',
+      '« Sûrement enfoui sous le sable, quelque part près des ruines. Sans détecteur, inutile de chercher. »',
+      '« Dommage : la BS-1 était conçue pour amorcer les pods mobiles. »',
+    ],
+    archiveShelf: ['Un classeur d’inventaire, ouvert :', '« Sonde Lumen (1 exemplaire) — exposée dans la vitrine du hall. »'],
+    archiveTerminal: [
+      'Rapport : projet de bouclier solaire.',
+      '« Surface protégée : 3 %. Étendre le bouclier à toute la planète est impossible. »',
+      '« Conclusion : l’orbite ne se corrigera pas d’elle-même. »',
+    ],
+    archiveBook: [
+      'Un rapport relié : « Capacité des navettes ».',
+      '« Une place pour 400 habitants. Durée du voyage : 212 ans. »',
+      'Dans la marge, au crayon : « Il faut trouver autre chose. »',
+    ],
+    vent: ['Le conduit d’aération, grand ouvert.'],
+    vent_2: ['Un conduit d’aération. Beaucoup trop étroit pour moi.', 'De l’autre côté, une pièce scellée.'],
+    vent_3: ['Tu montres le conduit à Pixel. Il s’y faufile sans hésiter.'],
+    vent_4: ['Des bruits métalliques… un déclic.', 'La porte de la salle scellée s’ouvre !'],
+    sealedDoor: [
+      '« SALLE DE TRANSFERT B — ACCÈS SCELLÉ. »',
+      'Aucun clavier, aucune poignée. Elle s’ouvre forcément de l’intérieur.',
+    ],
+    pedestal: ['Le socle est vide.'],
+    pedestal_2: [
+      'Sur un socle, une puce étiquetée : « Matrice — rechange — vierge ».',
+      'Une puce de rechange, vide. Elle sert à copier un esprit pour l’envoyer.',
+    ],
+    varnNote: [
+      'Une note manuscrite, signée I. Varn :',
+      '« L’esprit part. Le corps reste dans sa capsule, à l’abri de la chaleur. »',
+      '« Il ne se réveillera pas. Il ne devrait pas. »',
+    ],
+    leaBed: ['Un petit lit, soigneusement fait. Une peluche de chien robot sur l’oreiller.'],
+    leaDrawings: [
+      'Des dessins d’enfant punaisés au mur.',
+      'Une cabane sous la terre, au pied d’un très grand arbre, avec une lampe et Pixel.',
+      'Un autre : Papa et Maman couchés dans des boîtes de verre, sous des étoiles.',
+    ],
+    leaDiary: [
+      'Un cahier à spirale, une page cornée :',
+      '« Ma cabane secrète est sous le potager, à deux pas à droite du grand arbre. »',
+      '« Papa m’a prêté sa lampe. Personne ne peut la voir ! »',
+    ],
+    chantierSign: ['« CHANTIER — Abri des ouvriers. » La passerelle a fondu, mais le lac s’est évaporé. On peut passer à pied.'],
+    chantierSign_2: [
+      '« CHANTIER — Abri des ouvriers. Accès par la passerelle. »',
+      'La passerelle a fondu. L’abri est au milieu de l’eau toxique, inaccessible.',
+    ],
+    suitLocker: ['Le casier est vide.'],
+    suitLocker_2: [
+      'Un casier d’ouvrier. À l’intérieur, une combinaison argentée, intacte.',
+      'Tu l’enfiles. Elle est légère et renvoie la lumière.',
+    ],
+    workerNote: [
+      'Une note d’ouvrier, scotchée au mur :',
+      '« Les combinaisons réfléchissantes tiennent un moment au soleil, pas plus. Pendant une vague, filez quand même à l’abri. »',
+      '« Et quand l’étoile sera tout près, plus rien ne tiendra. »',
+    ],
+    chantierCrate: ['Des caisses de matériel : casques, gants fondus, une thermos vide.'],
+    pixelBasket: ['Le panier de Pixel. Le coussin garde encore sa forme.'],
+    pixelBasket_2: [
+      'Un vieux panier en osier, un coussin râpé.',
+      'Sur le rebord, une petite plaque dorée : « PIXEL ».',
+      'C’était donc ici, chez lui.',
+      'Au fond du panier, un écrou tout mâchouillé.',
+    ],
+    leaToys: [
+      'Un coffre à jouets. Des robots en plastique, une fusée, une boîte de piles vides.',
+      'Au fond, un dessin d’enfant : Pixel qui creuse à côté de la boîte aux lettres, avec un trésor qui brille.',
+    ],
+    memoCard1: [
+      'Par terre, juste à côté du chien robot, une petite carte mémoire.',
+      'Elle a dû tomber de son flanc. Le connecteur est abîmé.',
+    ],
+    memoCard6: [
+      'Coincée sous l’ordinateur des archives, une carte mémoire, le connecteur noirci.',
+      'Juste au-dessus, le port de maintenance porte des traces de griffes… et de petites pattes dans la poussière.',
+    ],
+    memoCard3: ['Sur le quai, une carte mémoire, couverte de poussière.', 'Pixel la renifle longuement.'],
+    shinyCar: ['Une vieille voiture. Plus rien ne brille dessous.'],
+    shinyCar_2: ['Quelque chose brille sous la voiture…', 'Ta main ne passe pas. Il faudrait quelqu’un de plus petit.'],
+    shinyCar_3: ['Quelque chose brille sous la voiture… Pixel remue la queue et se faufile dessous !'],
+    shinyCar_4: ['Pixel ressort, une carte mémoire dans la gueule.'],
+    musicBox: ['La boîte à musique de Betti joue sa berceuse.'],
+    musicBox_2: ['Une boîte à musique. Tu remontes la petite clé : la berceuse de Betti.', 'Sous le mécanisme, une carte mémoire.'],
+    lampBox: ['La caisse est vide.'],
+    lampBox_2: ['Sur une caisse, une lampe torche rouge.', 'Tu la prends. Elle s’allume en clignotant, puis tient bon.'],
+    leaLastNote: [
+      'Un mot plié en quatre, épinglé au mur.',
+      '« Demain on dort tous dans les capsules. »',
+      '« Maman dit qu’on se réveillera ailleurs, sous un ciel bleu. »',
+      '« Pixel ne peut pas venir. Pardon Pixel. »',
+    ],
+    lazarePoster: ['Une affiche, éclairée par ta lampe :', '« Programme LAZARE. Votre esprit voyage. Votre corps se repose. »'],
+    networkMap: ['Le plan de la ligne 2 : Centre — Marée — Colline de l’observatoire.'],
+    mareeSign: ['« Station Marée ». Le carrelage est couvert de sel, comme si la mer était passée par là.'],
+    lostFound: ['Le bureau des objets trouvés. Des parapluies, une poussette, un vieux casque.'],
+    lostFound_2: [
+      'Le bureau des objets trouvés.',
+      'Une étiquette sur une étagère : « Ligne 2 — récepteur radio — à rendre à M. Okafor ».',
+      'Tu prends le récepteur.',
+    ],
+    metroTicket: ['Un ticket : « Station Marée → Spatioport. Aller simple. »'],
+    caisson: ['Le caisson est vide.'],
+    caisson_2: [
+      'Un caisson de maintenance, scellé au sol du dépôt.',
+      '« LAZARE — noyau de transfert de rechange, pour pod mobile. »',
+      'Tu ouvres le caisson. Le noyau luit doucement.',
+    ],
+    obsDoor: ['La porte de l’observatoire est dégagée.'],
+    obsDoor_2: ['La porte de l’observatoire est bloquée par des gravats.'],
+    obsDoor_3: ['Des gravats bloquent la porte. Avec la pelle, tu les dégages un à un.', 'La porte de l’observatoire s’ouvre.'],
+    telescope: [
+      'Le grand télescope est pointé vers le bas du ciel, sur une étoile énorme et rougeoyante.',
+      'Un post-it est collé sur l’oculaire :',
+      '« Dossier LAZARE, ordinateur du spatioport. Code d’accès : la période de l’étoile errante, en années. »',
+    ],
+    obsJournal: [
+      'Le journal de l’observatoire, dernière page :',
+      '« L’étoile errante revient. Ce passage-ci sera plus proche que tous les autres. »',
+      '« Les vagues de chaleur se rapprochent. L’indice monte toujours une demi-minute avant chacune : je le surveille pour avoir le temps de m’abriter. »',
+      '« Plus rien ne survivra en surface. Le programme LAZARE est notre seule chance. »',
+      'Tu sais maintenant lire l’indice de chaleur : tu sentiras venir les prochaines vagues.',
+    ],
+    missionBoard: [
+      'Le tableau des missions, encore allumé :',
+      'HÉLIADE : aucun monde viable. KAIROS : perdue. ONDINE : monde gelé.',
+      'AURORE : monde habitable confirmé, baptisé « Azura ».',
+    ],
+    varnDesk: [
+      'Le bureau du Dr Ilse Varn. Son journal est ouvert.',
+      '« Les navettes ne suffiront jamais. Ce ne sont pas nos corps qui partiront. »',
+      '« Sur Azura, la mission Aurore prépare de quoi nous accueillir. »',
+      '« 4 212 habitants, 4 212 capsules. Tout le monde part. »',
+    ],
+    archivePlans: ['Un pod mobile… La capsule 07 pourrait servir de base.'],
+    frecklesLetter: [
+      'Une lettre glissée sous une porte, jamais ramassée.',
+      '« Maman, on part demain avec le programme. »',
+      '« Tu crois que j’aurai encore mes taches de rousseur, là-bas ? » — Nina',
+    ],
+    tankFull: [
+      'Une cuve pleine d’un liquide ambré, tiède.',
+      'Au fond, une forme recroquevillée, trop floue pour être reconnue.',
+      'Étiquette : « Essai 12 — croissance accélérée. »',
+    ],
+    tankEmpty: [
+      'Une cuve qui ressemble beaucoup à ta capsule.',
+      'Étiquette : « Essai 14 — forme stable. Aucune activité cérébrale. »',
+      'Et, à la main : « Normal : personne n’y est encore entré. »',
+    ],
+    tankBroken: ['Une cuve fendue, sèche depuis longtemps.', 'Étiquette : « Essai 3 — abandonné. »'],
+    cultureBoard: [
+      'Un tableau blanc. Une capsule à gauche, une cuve à droite, une flèche entre les deux.',
+      'Au-dessus de la flèche : « ESPRIT → ».',
+      'Dessous, entouré deux fois : « Même mémoire. Même visage. »',
+    ],
+    cultureCrates: [
+      'Des caisses vides, ouvertes. Sur le couvercle : « AURORE — matériel de culture — 4 212 unités ».',
+      'Le reste est parti avec la mission.',
+    ],
+    cultureDesk: [
+      'Un cahier de mesures, rempli d’une écriture serrée.',
+      '« Taille : 1,74 m. Yeux : gris. Petite cicatrice au menton : reproduite. »',
+      'Reproduite… ?',
+    ],
+    hangarNote: ['Un mot scotché sur une navette : « Dernier vol annulé. On nous envoie tous au labo Lazare. » — un pilote'],
+    obsConsole: [
+      'Un pupitre de l’observatoire, encore alimenté par un panneau solaire.',
+      'Une courbe : chaque année, Vesper se rapproche de son étoile.',
+      'La courbe descend jusqu’à une ligne rouge : « seuil de survie ». La date est entourée trois fois.',
+    ],
+    obsLog: [
+      'Un carnet de veille, ouvert à la dernière page :',
+      '« Mission Aurore : monde habitable confirmé. Dernier contact sur 47,2. Ensuite, plus rien. »',
+    ],
+    towerLadder: ['L’échelle de la tour radio. Ça monte haut.'],
+    bigAntenna: [
+      'Le sommet de la tour. L’antenne principale vibre doucement dans le vent chaud.',
+      'Ici, un récepteur pourrait capter quelque chose de très loin.',
+    ],
+    heliosSign: ['« CENTRALE SOLAIRE HÉLIOS — Zone évacuée. »', 'Les dunes ont recouvert la moitié des panneaux.'],
+    heliosDoor: ['La porte de la salle des turbines est ouverte.'],
+    heliosDoor_2: [
+      '« CENTRALE HÉLIOS — SALLE DES TURBINES. »',
+      'Une porte blindée, scellée. Le voyant est mort : il faudrait un peu d’énergie pour le verrou.',
+    ],
+    heliosDoor_3: [
+      'Le verrou est mort, faute d’énergie.',
+      'Pixel s’approche, colle son dos contre le boîtier… et lui prête un peu de l’énergie de sa batterie.',
+    ],
+    heliosDoor_4: ['Le voyant passe au vert. La porte s’ouvre !'],
+    switchPanel: ['Le tableau de dérivation est au vert. Hélios tourne.'],
+    switchPanel_2: [
+      'Les turbines toussent… puis tournent, de plus en plus vite.',
+      'Un grondement remonte du sol. Hélios redémarre !',
+      'Au loin, dans toute la ville, des moteurs se réveillent.',
+    ],
+    restartPlaque: ['Une plaque gravée : « Redémarrage d’urgence : reprendre la procédure d’arrêt, dans l’ordre inverse. »'],
+    turbine: 'La turbine tourne dans un grondement profond.',
+    turbine_2: 'Une turbine immobile, couverte de sable.',
+    techNote: [
+      'Un carnet taché de cambouis : « R. Ilunga, technicien ».',
+      '« Arrêt d’urgence à la troisième cloche. J’ai coupé la pompe, puis l’onduleur, puis la ventilation, puis la turbine, et enfin le régulateur. »',
+      '« Si quelqu’un lit ça un jour : bonne chance. »',
+    ],
+    shuttle: ['La navette écrasée, sans son antenne.'],
+    shuttle_2: [
+      'Le courant est revenu : le panneau motorisé sous le cockpit se rouvre en grinçant.',
+      'Tu démontes l’antenne de synchronisation de la navette.',
+    ],
+    shuttle_3: [
+      'Une navette écrasée sur l’aire d’envol. Son nez est arraché.',
+      'Sur la carlingue : « NAVETTE CIVILE — 120 PASSAGERS ».',
+      'Sous le cockpit, une antenne, coincée derrière un panneau motorisé. Sans courant, impossible de l’ouvrir.',
+    ],
+    controlPanel: ['Un pupitre de commande fondu par la chaleur. Les boutons ont coulé comme de la cire.'],
+  },
+  logic: {
+    podOff: ['La capsule 07 est éteinte. Pour un transfert, il faudrait énormément d’énergie… Hélios ?'],
+    partMatrice: 'la Matrice vierge',
+    partNoyau: 'le Noyau de transfert',
+    partAntenne: 'l’antenne de synchronisation',
+    podMissing: 'D’après les plans, il me manque encore :',
+    podAssemble: [
+      'Tu poses la Matrice vierge dans son logement.',
+      'Tu insères le Noyau de transfert. Il s’illumine.',
+      'Tu fixes l’antenne de synchronisation sur le capot.',
+      'La capsule 07 s’éveille dans un bourdonnement.',
+    ],
+    tuneNoReceiver: ['L’antenne doit être accordée sur la balise d’Azura. Il me faudrait le récepteur.'],
+    tuneAsk: ['L’antenne doit être accordée sur la balise d’Azura.', '« SAISIR LA FRÉQUENCE DE LA BALISE ».'],
+    tuneWrong: ['« AUCUNE BALISE SUR CETTE FRÉQUENCE. »'],
+    tuneOk: ['« BALISE D’AZURA ACQUISE. »', 'L’antenne capte le signal. Synchronisation possible.'],
+    tuneKeypadSub: 'Fréquence en MHz',
+    keyAsk: ['« SAISIR LA CLÉ DE SYNCHRONISATION ».'],
+    keyKeypadTitle: 'CLÉ DE SYNCHRONISATION',
+    keyWrong: ['« CLÉ REFUSÉE. »', 'La clé est cachée dans le signal d’Azura…'],
+    keyOk: ['« CLÉ ACCEPTÉE. »', '« TRANSFERT PRÊT. »', '« AMORCE : SOURCE ISOLÉE REQUISE — TYPE BS-1. »'],
+    keyKeypadSub: 'Clé à 4 chiffres',
+    primeAsk: ['« AMORCE : SOURCE ISOLÉE REQUISE — TYPE BS-1. »', 'Pixel vient s’asseoir à côté de toi, au pied de la capsule.'],
+    primeAskFirst: [
+      '« AMORCE : SOURCE ISOLÉE REQUISE — TYPE BS-1. »',
+      'Une BS-1… Il n’en existe qu’une.',
+      'Pixel vient s’asseoir à côté de toi, au pied de la capsule. Il ne bouge plus. Il te regarde.',
+    ],
+    askPrime: 'Pixel te regarde, assis au pied de la capsule.',
+    stayWalk: ['Pixel bondit sur ses pattes, la queue battante.', 'Allez… encore une balade, tous les deux.'],
+    primeChoices: ['Débrancher la batterie de Pixel', 'Encore une dernière balade'],
+    primeUnplug: [
+      'Tu t’agenouilles près de Pixel.',
+      'Il s’assoit de lui-même, et tend son dos.',
+      'Tu débranches doucement la batterie BS-1.',
+      'Ses yeux bleus faiblissent… puis s’éteignent.',
+    ],
+    primeInsert: ['Tu glisses la batterie dans le logement de l’amorce.', 'La capsule s’éclaire et ronronne.'],
+    podLieDown: 'Tu t’allonges dans la capsule 07. Pixel est couché à son pied.',
+    signalFound: [
+      '… Là ! Sur 47,2, un signal se détache du bruit.',
+      'Une suite de bips, toujours la même :\n–··   ··–   –––   ·–·',
+      'Régulier, insistant. Il vient de très loin, de la planète d’Aurore.',
+      'Ce n’est pas du silence… mais je n’y comprends rien. Le message est indéchiffrable.',
+    ],
+    cabinNear: [
+      '« Sous le potager, à deux pas à droite du grand arbre »… C’est par ici.',
+      'La terre est meuble. Avec la pelle, je pourrais creuser.',
+    ],
+    tileWater: ['Une eau verte, tiède, qui sent le métal brûlé.', 'Mieux vaut ne pas y toucher.'],
+    tileCar: ['Une épave de voiture, mangée par la rouille. Vide.'],
+    tileTree: ['Un arbre mort, calciné d’un seul côté.'],
+    tilePanel: ['Un panneau solaire brisé, à moitié enfoui dans le sable.'],
+    tilePlants: ['Des plants desséchés.'],
+    tileBigTree: ['Un arbre immense, bien plus grand que les autres. Mort, lui aussi.'],
+    tileSolarTower: ['Une tour solaire. Son capteur doré fixe encore le ciel.'],
+    sondeOff: 'Sonde éteinte',
+    sondeEmpty: ['Tu allumes la Sonde… Plus aucune source d’énergie à capter.', 'Tu l’éteins.'],
+    sondeOn: 'Sonde allumée',
+    radioUnderground: ['Sous terre, le récepteur ne capte que du silence.'],
+    radioHill: ['Des grésillements, très faibles. Il faudrait prendre de la hauteur… la tour radio ?'],
+    radioLow: ['Des grésillements. Rien d’autre. Il faudrait un point très haut.'],
+    batteryNoTarget: ['Il faudrait la brancher sur quelque chose qui manque d’énergie.'],
+    batteryPixel: [
+      'Tu branches la batterie BS-1 sur le dos de Pixel.',
+      'Un ronronnement… ses yeux s’allument d’un bleu vif.',
+      'Pixel se lève, s’étire, et vient se coller à tes jambes.',
+    ],
+    pixelSniffMany: 'Pixel renifle ton sac. Ses cartes mémoire ! Une petite trappe clignote sur son flanc…',
+    pixelSniffOne: 'Pixel renifle ton sac. Une petite trappe clignote sur son flanc…',
+    digMailbox: [
+      'Tu creuses à côté de la boîte aux lettres…',
+      'Un petit trésor enterré : une carte mémoire, enveloppée dans un chiffon.',
+    ],
+    digCabin: ['Tu plantes la pelle dans la terre du potager…', 'Elle heurte du bois. Une trappe !'],
+    digHard: ['Le sol est trop dur ici. Il faudrait du sable.'],
+    digAgain: ['J’ai déjà creusé ici.'],
+    digBattery: [
+      'Tu creuses… La pelle heurte quelque chose de dur.',
+      'Une batterie solaire, enveloppée dans une bâche : le prototype BS-1 !',
+    ],
+    digNothing: 'Tu creuses… rien que du sable.',
+    digNothingSonde: 'La Sonde n’indique rien de précis ici.',
+    digNothingBlind: 'Creuser au hasard ne mènera nulle part.',
+    pondDry: [
+      'Le lac toxique… il s’est évaporé pendant la vague.',
+      'Il ne reste qu’une vase craquelée. On peut passer à pied jusqu’à l’abri de chantier.',
+    ],
+    pixelBasketHome: [
+      'Pixel file droit vers un vieux panier, dans un coin.',
+      'Il le renifle, tourne trois fois sur lui-même… Sa queue ne s’arrête plus.',
+    ],
+    firstOutside: [
+      'Le ciel… il est orange.',
+      'La ville est en ruine. Il n’y a personne.',
+      'Il faut que je comprenne ce qui s’est passé ici.',
+    ],
+    pondDryWave: [
+      'La vague est passée… Le lac toxique s’est évaporé !',
+      'Il ne reste qu’une vase craquelée. On peut passer à pied jusqu’à l’abri de chantier.',
     ],
   },
 };

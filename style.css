@@ -1774,3 +1774,5 @@ details.thread > summary.has-new .count { color: var(--accent-dark); }
   border: none;
   letter-spacing: 0.06em;
 }
+/* en anglais, la virgule des fréquences devient un point (47.2) */
+:lang(en) .digit.comma::after { content: '.'; }

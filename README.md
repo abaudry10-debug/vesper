@@ -80,6 +80,31 @@ mode dev, dans `style.css`, est entre `/* @dev */` et `/* @end-dev */` et retir�
 
 Chaque push sur `main` lance les tests, compile et publie sur GitHub Pages.
 
+#### La démo web
+
+Elle s'arrête après la première vague de chaleur avec Pixel (le lac s'évapore) : écran « À suivre… »,
+bouton App Store (« Bientôt sur l'App Store » tant que le lien n'est pas rempli), comptes @afterglowstudiodev.
+Le lien App Store et les réseaux : `LINKS` dans `src/chapters/vesper/demo.ts`. Le point de coupure aussi
+(`DEMO_MAPS`, les drapeaux et objets d'après la coupure).
+
+Le reste n'est pas verrouillé, il est **absent** du fichier produit : `scripts/demo-prune.mjs` réécrit les
+sources à la compilation (seulement les cartes de la démo, les scripts, indices, objets et souvenirs qu'on y
+trouve ; les tests de drapeaux d'après la coupure deviennent `false` et esbuild retire ces branches) et les
+dictionnaires (seuls les textes que le code de la démo lit). La fin du chapitre 1 est remplacée par
+`ending.demo.ts`. Rien d'Azura n'y entre. `tests/builds.test.ts` cherche dans le build tout le texte de la fin,
+des dossiers, des souvenirs d'après la coupure, des lieux absents et du chapitre 2.
+
+La démo a sa propre sauvegarde (`vesper-demo-save-v1`) : elle ne touche jamais celle du jeu complet.
+
+Pour vérifier la démo dans un navigateur (chaque objet de chaque carte, dans plusieurs états de la partie,
+en français et en anglais, puis la partie jusqu'à l'écran de fin) :
+
+```
+node scripts/build.mjs demo-test && node tools/demo-check.mjs
+```
+
+(`dist-demo-test/` est la démo plus le mode capture pour la piloter ; jamais publiée.)
+
 ### Langues (français, anglais)
 
 Tout le texte affiché vient de dictionnaires, un dossier `lang/` par partie du jeu :

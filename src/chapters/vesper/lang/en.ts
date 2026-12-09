@@ -701,6 +701,16 @@ const en: VesperText = {
     ],
     controlPanel: ['A control console melted by the heat. The buttons ran like wax.'],
   },
+  // the web demo (build:demo): the end screen, and Betti's house staying shut
+  demo: {
+    notNow: ['Pixel whines and tugs at your sleeve.', 'Not now: the heat is coming.'],
+    endTitle: 'To be continued…',
+    endText: 'Continue the story on the App Store.',
+    endSoon: 'Coming soon on the App Store',
+    endStore: 'Continue on the App Store',
+    follow: 'Follow the development',
+    back: 'Back to title',
+  },
   logic: {
     podOff: ['Capsule 07 is dark. A transfer would take a huge amount of power… Helios?'],
     partMatrice: 'the blank matrix',

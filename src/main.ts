@@ -1,9 +1,7 @@
-import { vesper } from './chapters/vesper/index.js';
 import { isMuted, playTheme, resumeAudio, setMuted, sfx, unlock } from './engine/audio.js';
 import { ch, setChapter } from './engine/chapter.js';
 import { Game, view } from './engine/game.js';
-import { captureZoom, installTools } from './profile/index.js';
-import { azura } from './chapters/azura/index.js';
+import { AZURA, CHAPTERS, captureZoom, installTools } from './profile/index.js';
 import { chapterDone } from './engine/legacy.js';
 import { onPress, releaseAll, setupInput } from './engine/input.js';
 import { relayoutTitleScene, setTitleScene, startTitleScene, stopTitleScene, playTitleIntro, skipTitleIntro, titleIntroPlaying } from './engine/title.js';
@@ -13,6 +11,10 @@ import { UI, applyStaticText } from './engine/lang/index.js';
 import en from './engine/lang/en.js';
 import fr from './engine/lang/fr.js';
 
+// les chapitres de ce build (src/profile/) : le chapitre 1, et Azura sauf dans la démo
+const vesper = CHAPTERS[0];
+const azura = AZURA;
+const isAzura = (c: { id: string }) => !!azura && c.id === azura.id;
 setChapter(vesper);
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -102,7 +104,6 @@ refreshLangLabels();
 // un gros bouton par chapitre, pour changer. Azura est payant : tant qu'il n'est pas acheté, on propose
 // de l'acheter (achat simulé pour l'instant).
 const title = $('title');
-const CHAPTERS = [vesper, azura];
 type Chap = typeof vesper;
 const INFO: Record<string, { readonly num: string; readonly name: string; readonly tag: string }> = {};
 CHAPTERS.forEach((c, i) => {
@@ -151,13 +152,13 @@ function saveOf(c: Chap): { flags: string[] } | null {
 function progressText(c: Chap): string {
   const sv = saveOf(c);
   if (!sv) return '';
-  if (c.id === azura.id) return UI().title.day([5, 4, 3, 2].find((n) => sv.flags?.includes(`jour${n}`)) ?? 1);
+  if (isAzura(c)) return UI().title.day([5, 4, 3, 2].find((n) => sv.flags?.includes(`jour${n}`)) ?? 1);
   return UI().title.inProgress;
 }
 
 function refreshTitle() {
   const c = selected();
-  const az = c.id === azura.id;
+  const az = isAzura(c);
   title.classList.toggle('theme-azura', az);
   setTitleScene(az ? 'azura' : 'vesper');
   $('title-chap').textContent = `${INFO[c.id].num} · ${INFO[c.id].name}`;
@@ -168,7 +169,7 @@ function refreshTitle() {
   ($('btn-play') as HTMLButtonElement).hidden = locked;
   ($('btn-new') as HTMLButtonElement).hidden = locked || !sv;
   $('btn-play-label').textContent = sv ? UI().title.continue : UI().title.start;
-  $('btn-buy').textContent = UI().title.buyChapter2(PRICE());
+  if (locked) $('btn-buy').textContent = UI().title.buyChapter2(PRICE());
   $('btn-play-sub').textContent = sv ? progressText(c) : '';
 }
 
@@ -185,7 +186,7 @@ function wireGame() {
   game.onFinished = () => {
     const finished = ch().id;
     Game.clearSave();
-    if (finished === vesper.id) bridgeToAzura();
+    if (finished === vesper.id && azura) bridgeToAzura();
     else showTitle();
   };
 }
@@ -193,6 +194,7 @@ function wireGame() {
 /** Le passage du chapitre 1 au 2 : la caméra descend du fond de l'espace jusqu'à l'accueil d'Azura,
  *  puis les textes et les boutons apparaissent. L'accueil reste ensuite sur Azura par défaut. */
 function bridgeToAzura() {
+  if (!azura) return;
   store.set('vesper.selected', azura.id);
   showTitle();
   playTheme('azuraJoie');
@@ -236,7 +238,7 @@ function play(fresh: boolean) {
     else if (Game.hasSave()) continueGame();
     else startNew();
   };
-  if (c.id === azura.id && !chapterDone(vesper.id) && !saveOf(azura)) {
+  if (azura && isAzura(c) && !chapterDone(vesper.id) && !saveOf(azura)) {
     return ui.confirm(
       UI().chapters.azuraFirst,
       () => {
@@ -308,7 +310,7 @@ function renderChapters() {
   const list = $('chapters-list');
   list.innerHTML = '';
   for (const c of CHAPTERS) {
-    const az = c.id === azura.id;
+    const az = isAzura(c);
     const sv = saveOf(c);
     const done = chapterDone(c.id);
     const b = document.createElement('button');
@@ -333,6 +335,8 @@ window.addEventListener('vesper:achats', () => {
   if (!title.hidden) refreshTitle();
   if (!$('chapters').hidden) renderChapters();
 });
+// La démo n'a qu'un chapitre : pas de liste à montrer.
+$('btn-chapters').hidden = CHAPTERS.length < 2;
 $('btn-chapters').addEventListener('click', () => {
   sfx.select();
   renderChapters();

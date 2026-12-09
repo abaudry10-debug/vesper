@@ -739,6 +739,16 @@ const fr = {
     ],
     controlPanel: ['Un pupitre de commande fondu par la chaleur. Les boutons ont coulé comme de la cire.'],
   },
+  // la démo web (build:demo) : l'écran de fin, et la maison de Betti qui reste fermée
+  demo: {
+    notNow: ['Pixel gémit et tire sur ta manche.', 'Pas maintenant : la chaleur arrive.'],
+    endTitle: 'À suivre…',
+    endText: 'La suite de l’histoire vous attend sur l’App Store.',
+    endSoon: 'Bientôt sur l’App Store',
+    endStore: 'Continuer sur l’App Store',
+    follow: 'Suivez le développement',
+    back: 'Retour à l’accueil',
+  },
   logic: {
     podOff: ['La capsule 07 est éteinte. Pour un transfert, il faudrait énormément d’énergie… Hélios ?'],
     partMatrice: 'la Matrice vierge',

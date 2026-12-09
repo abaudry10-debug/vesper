@@ -107,7 +107,7 @@
             retry: 'Tap the screen to try again', loading: 'Loading',
           },
         }[lang];
-        var lines = az ? LINES.az : LINES.v;
+        var lines = (az && LINES.az) || LINES.v; // (la démo n'a que celles du chapitre 1)
         b.querySelector('.retry').textContent = LINES.retry;
         b.setAttribute('aria-label', LINES.loading);
         b.querySelector('.line').textContent = lines[Math.floor(Math.random() * lines.length)];

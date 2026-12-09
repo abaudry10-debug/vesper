@@ -8,3 +8,5 @@ export const V = texts({ fr, en });
 export const S = () => V().s;
 /** Les répliques de la logique du chapitre (capsule 07, Sonde, pelle…). */
 export const L = () => V().logic;
+/** Les textes de la démo web (écran de fin…). */
+export const D = () => V().demo;

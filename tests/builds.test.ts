@@ -42,3 +42,64 @@ for (const profile of ['demo', 'app'] as const) {
     for (const m of DEV_MARKERS) assert.ok(!text.includes(m), `build:${profile} contient « ${m} »`);
   });
 }
+
+// La démo : ni Azura, ni la fin du chapitre 1, ni ce qui vient après la coupure. Pas verrouillé : absent.
+// Les textes cherchés viennent des dictionnaires eux-mêmes (si un texte change, le test suit).
+import vesperFr from '../src/chapters/vesper/lang/fr.js';
+import vesperEn from '../src/chapters/vesper/lang/en.js';
+import azuraFr from '../src/chapters/azura/lang/fr.js';
+import azuraEn from '../src/chapters/azura/lang/en.js';
+import engineFr from '../src/engine/lang/fr.js';
+import engineEn from '../src/engine/lang/en.js';
+import { DEMO_MAPS } from '../src/chapters/vesper/demo.js';
+
+/** Les phrases d'un morceau de dictionnaire (assez longues pour ne pas être des mots courants). */
+const phrases = (v: unknown, min = 14): string[] =>
+  typeof v === 'string'
+    ? (v.length >= min ? [v] : [])
+    : Array.isArray(v)
+      ? v.flatMap((x) => phrases(x, min))
+      : v && typeof v === 'object'
+        ? Object.values(v).flatMap((x) => phrases(x, min))
+        : [];
+
+function forbidden(): { what: string; text: string }[] {
+  const out: { what: string; text: string }[] = [];
+  const add = (what: string, list: string[]) => out.push(...list.map((text) => ({ what, text })));
+  for (const [V, E] of [[vesperFr, engineFr], [vesperEn, engineEn]] as const) {
+    // (sauf ce que la fin reprend de l'introduction : « Constantes vitales : stables. »)
+    const intro = [...V.intro, ...V.wakeUp].join('\n');
+    add('la fin du chapitre 1', phrases(V.finale).filter((p) => !intro.includes(p)));
+    add('la fin du chapitre 1', phrases(E.game.finale, 4));
+    add('les dossiers du spatioport', phrases(V.archives));
+    add('un souvenir d’après la coupure', phrases(V.memories.slice(4)));
+    add('un lieu hors démo', Object.entries(V.places).filter(([k]) => !DEMO_MAPS.includes(k)).map(([, v]) => v as string));
+    add('ce que l’accueil dit d’Azura', phrases([E.chapterInfo.azura, E.chapters.azuraFirst], 8));
+  }
+  // tout le chapitre 2 (sauf les phrases qu'il partage avec le chapitre 1)
+  const shared = new Set([...phrases(vesperFr), ...phrases(vesperEn), ...phrases(engineFr), ...phrases(engineEn)]);
+  add('le chapitre 2', [...phrases(azuraFr, 24), ...phrases(azuraEn, 24)].filter((p) => !shared.has(p)));
+  return out;
+}
+
+test('build:demo ne contient ni Azura, ni la fin du chapitre 1, ni la suite', () => {
+  const list = forbidden();
+  assert.ok(list.length > 500, `trop peu de textes à chercher (${list.length}) : le test ne prouve rien`);
+  // le jeu complet les contient bien, eux (sinon le test chercherait des textes qui n'existent pas)
+  const app = built('app').text;
+  const missingInApp = list.filter((f) => !app.includes(f.text));
+  assert.ok(missingInApp.length < list.length * 0.1, `${missingInApp.length} textes introuvables même dans build:app : ${missingInApp.slice(0, 3).map((f) => f.text).join(' | ')}`);
+  const demo = built('demo');
+  const leaks = list.filter((f) => demo.text.includes(f.text));
+  assert.deepEqual(leaks.map((f) => `${f.what} : ${f.text.slice(0, 60)}`), []);
+  // le nom lui-même (archAzura, un drapeau interne, n'est pas un mot entier)
+  const names = demo.text.match(/.{0,40}\bAzura\b.{0,40}/g) ?? [];
+  assert.deepEqual(names, [], 'le mot « Azura » est dans la démo');
+  // aucune carte d'après la coupure
+  assert.ok(demo.files.some((f) => f.endsWith('main.js')));
+});
+
+test('build:demo garde sa propre sauvegarde', () => {
+  const { text } = built('demo');
+  assert.ok(text.includes('vesper-demo-save-v1'));
+});

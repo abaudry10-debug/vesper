@@ -20,6 +20,10 @@ azura.dev = { presets: [], journey: JOURNEY_AZ, actions: [] };
 
 export const BUILD: 'dev' | 'demo' | 'app' = 'dev';
 
+/** Les chapitres de ce build, le chapitre 1 en premier ; Azura, ou null s'il n'y est pas. */
+export const CHAPTERS: Chapter[] = [vesper, azura];
+export const AZURA: Chapter | null = azura;
+
 /** Ce que main.ts confie aux outils. */
 export interface ToolsHost {
   game: () => Game;

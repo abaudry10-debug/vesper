@@ -1786,3 +1786,60 @@ details.thread > summary.has-new .count { color: var(--accent-dark); }
 .capture .dev-btn { display: none !important; }
 .capture-nopad #controls { visibility: hidden; }
 /* @end-dev */
+
+/* ---------- la fin de la démo web (build:demo) : « À suivre… », le lien App Store, les réseaux ---------- */
+.demo-end {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: calc(var(--safe-top) + 24px) 24px calc(var(--safe-bottom) + 24px);
+  background: radial-gradient(ellipse at 50% 30%, #3a1a2e 0%, #140b22 70%);
+  color: #f2e9dc;
+  font-family: var(--font);
+  text-align: center;
+}
+.demo-end h2 {
+  margin: 0;
+  font-size: 52px;
+  font-weight: normal;
+  letter-spacing: 2px;
+  color: var(--accent);
+}
+.demo-end p {
+  margin: 0 0 6px;
+  font-size: 24px;
+  max-width: 340px;
+}
+.demo-end .menu {
+  width: 100%;
+  max-width: 320px;
+  text-align: center;
+  text-decoration: none;
+}
+.demo-end .menu:disabled {
+  opacity: 0.85;
+}
+.demo-end .demo-follow {
+  margin-top: 12px;
+  font-size: 20px;
+  color: var(--teal);
+}
+.demo-end .demo-links {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+.demo-end .demo-links a {
+  color: #f2e9dc;
+  font-size: 20px;
+}
+
+.demo-end button:disabled {
+  opacity: 0.75;
+  cursor: default;
+}

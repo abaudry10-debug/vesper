@@ -1,7 +1,7 @@
 // Les outils du mode développeur pour le chapitre 1 : raccourcis vers des moments de la partie.
 // Seul le profil build:dev (src/profile/index.ts) importe ce fichier : il n'existe pas dans la démo ni dans l'appli.
 import type { Chapter } from '../../engine/chapter.js';
-import { finale } from './logic.js';
+import { finale } from './ending.js';
 
 export const VESPER_DEV: NonNullable<Chapter['dev']> = {
   presets: [

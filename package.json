@@ -9,6 +9,7 @@
     "build:dev": "tsc && node scripts/copy-static.mjs",
     "build:demo": "node scripts/build.mjs demo",
     "build:app": "node scripts/build.mjs app",
+    "publish:demo": "node scripts/publish-demo.mjs",
     "dev": "tsc --watch",
     "serve": "npx http-server dist -p 8080 -c-1",
     "test": "node --import ./tests/register.mjs --test tests/*.test.ts"

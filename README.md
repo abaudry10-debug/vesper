@@ -68,7 +68,7 @@ npm run serve   # joue sur http://localhost:8080
 | Commande | Dossier | Pour qui | Contient |
 | --- | --- | --- | --- |
 | `npm run build:dev` (= `npm run build`) | `dist/` | toi | Tout le jeu, mode développeur (`?dev`, 5 touchers sur le titre), mode capture (`?capture`, outils de clips), Azura jouable. Compilation tsc, comme avant. |
-| `npm run build:demo` | `dist-demo/` | la démo web publique | Le début du chapitre 1, sans outils. |
+| `npm run build:demo` | `dist-demo/` | la démo web publique | Le début du chapitre 1, sans outils. `npm run publish:demo` la prépare pour `vesper-app`. |
 | `npm run build:app` | `dist-app/` | l'appli App Store (Capacitor) | Le jeu complet, sans outils. |
 
 `build:demo` et `build:app` passent par `scripts/build.mjs` (esbuild, un seul fichier JavaScript). Ce qui
@@ -104,6 +104,40 @@ node scripts/build.mjs demo-test && node tools/demo-check.mjs
 ```
 
 (`dist-demo-test/` est la démo plus le mode capture pour la piloter ; jamais publiée.)
+
+### Publier la démo (dépôt public vesper-app)
+
+La démo est publiée depuis un dépôt **public** à part, `vesper-app`, qui ne contient que le build de la démo.
+Ce dépôt-ci (le jeu complet, Azura, les sources) peut alors devenir privé.
+
+```
+npm run publish:demo            # construit la démo, la vérifie, et remplit ../vesper-app
+cd ../vesper-app && git add -A && git commit -m "Démo" && git push
+```
+
+La première fois : créer sur GitHub le dépôt public `vesper-app` (vide), lancer `npm run publish:demo`
+(il prépare le dossier et affiche les commandes, `git remote add` compris), pousser, puis dans le dépôt
+`vesper-app` : Settings → Pages → « Deploy from a branch », branche `main`, dossier `/ (root)`.
+La démo est alors à l'adresse **https://abaudry10-debug.github.io/vesper-app/** (une à deux minutes après le push).
+
+Le script ne remplace que le contenu de ce dossier (il garde `.git/` et un éventuel `CNAME`) et refuse un
+dossier qui n'est pas le sien.
+
+**L'adresse actuelle** (`https://abaudry10-debug.github.io/vesper/`) continue de marcher : chaque push sur
+`main` y publie le build dev, comme avant. Pour basculer :
+1. publier `vesper-app` et vérifier la démo à sa nouvelle adresse ;
+2. mettre ce lien dans les bios ;
+3. passer `vesper` en privé (Settings → General → Danger Zone → Change visibility). Avec un compte GitHub
+   gratuit, Pages ne publie pas un dépôt privé : l'ancienne adresse s'arrête alors (avec GitHub Pro, elle
+   reste). Pour tester le jeu complet ensuite : `npm run build && npm run serve`.
+
+Les deux adresses sont sur le même domaine (`abaudry10-debug.github.io`), donc partagent le stockage du
+navigateur : c'est pour ça que la démo a sa propre sauvegarde.
+
+**Secrets.** Aucun dans le dépôt, son historique ou les builds (vérifié). `.gitignore` écarte les `.env`,
+les clés et certificats Apple (`*.p12`, `*.p8`, `*.cer`, `*.mobileprovision`…), les keystores et les
+dossiers natifs `ios/` et `android/`. Les clés de signature iOS iront dans les secrets GitHub Actions,
+jamais dans un fichier. Seule adresse visible dans les builds : le contact de `privacy.html`, voulu.
 
 ### Les achats (chapitre 2)
 

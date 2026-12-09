@@ -11,3 +11,23 @@ tools/clips/old/
 dist-demo/
 dist-app/
 dist-demo-test/
+
+# secrets : jamais dans le dépôt (clés d'API, certificats et profils Apple, keystores)
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.pem
+*.key
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
+*.keystore
+*.jks
+AuthKey_*.p8
+GoogleService-Info.plist
+google-services.json
+fastlane/report.xml
+fastlane/*.json

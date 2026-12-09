@@ -1,0 +1,33 @@
+{
+  "scenes": {
+    "jeu": "../scenes/pixel.json"
+  },
+  "hooks": [
+    "I draw every pixel in code.",
+    "This robot dog is made of 0 image files."
+  ],
+  "segments": [
+    {
+      "draw": { "sprite": "dogRight", "alive": ["dogRight", "dogRightWalk", "dogRightHappy"], "draw": 4.5, "hold": 1.6 },
+      "hook": { "text": "", "to": 3.2 },
+      "subs": [
+        { "text": "No image files.", "from": 0.3, "to": 2.6 },
+        { "text": "Every pixel is *code.*", "from": 2.6, "to": 4.6 }
+      ],
+      "react": { "at": 4.6, "kind": "heart", "dur": 1.2 }
+    },
+    {
+      "source": "jeu",
+      "from": "reveille",
+      "to": "suit+2.5",
+      "crop": "follow",
+      "zoom": 5,
+      "punch": { "at": "reveille+0.15", "zoom": 1.35, "dur": 0.6 },
+      "sub": "And then he comes *alive.*"
+    }
+  ],
+  "endCard": {
+    "slogan": "Made alone. One pixel at a time.",
+    "duration": 2.2
+  }
+}

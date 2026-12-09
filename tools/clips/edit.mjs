@@ -17,6 +17,8 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FRAME, LOOP, backgroundVideo, bezelPng, bubblePng, drawVideo, spritePng } from './style.mjs';
+import { sprites as loadSprites } from './sprites.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
@@ -43,6 +45,9 @@ const clip = JSON.parse(readFileSync(clipFile, 'utf8'));
 const name = clip.name ?? basename(clipFile, '.json');
 const output = resolve(clip.output ? resolve(clipDir, clip.output) : join(HERE, 'out', `${name}.mp4`));
 const work = join(HERE, 'out', `.${name}-work`);
+// le style : "frame" (défaut) pose le jeu dans un écran rétro sur un fond animé ; "full" : le jeu plein cadre
+const FR = (clip.style ?? 'frame') === 'frame';
+const SCREEN = FR ? FRAME.screen : { x: 0, y: 0, w: W, h: H };
 
 function run(cmd, a, quiet = true) {
   const r = spawnSync(cmd, a, { stdio: quiet ? ['ignore', 'ignore', 'pipe'] : 'inherit', encoding: 'utf8' });
@@ -83,6 +88,10 @@ for (const [key, file] of Object.entries(clip.scenes ?? {})) {
   }
   scenes[key] = { key, dir: out, info: JSON.parse(readFileSync(join(out, 'capture.json'), 'utf8')) };
 }
+const videoOf = (src) => src.video ?? join(src.dir, 'video.webm');
+// les sprites du jeu (la mascotte, le format « Pixel par pixel »)
+const needSprites = (FR && clip.mascot !== false) || (clip.segments ?? []).some((s) => s.draw);
+const SPRITES = needSprites ? await loadSprites() : {};
 
 /** Un temps : un nombre de secondes, ou un repère (« porte », « porte+1.5 », « end-2 »). */
 function time(src, t) {
@@ -206,7 +215,7 @@ function sfx(kind, t, vol = 1) {
 const between = (a, b) => (a !== undefined ? `:enable='between(t,${a.toFixed(3)},${b.toFixed(3)})'` : '');
 
 /** Une bande violette pleine largeur avec du texte centré, entre `a` et `b` secondes. */
-function band(text, { y, size, color = CREAM, font = FONT, a, b, max }) {
+function band(text, { y, size, color = CREAM, font = FONT, a, b, max, x0 = 0, bw = W, zx = 0, zy = 0 }) {
   // une capitale est plus large qu'une minuscule : on compte large pour les textes en majuscules
   const caps = (String(text).match(/[A-Z]/g) ?? []).length / Math.max(1, String(text).replace(/\s/g, '').length);
   const lines = balanced(text, max ?? Math.floor((SAFE.right - SAFE.left - 40) / (size * (caps > 0.5 ? 0.74 : 0.6))));
@@ -214,10 +223,11 @@ function band(text, { y, size, color = CREAM, font = FONT, a, b, max }) {
   const top = Math.round(y - (lines.length * lh) / 2 - pad);
   const en = between(a, b);
   const tw = Math.max(...lines.map((l) => l.length)) * size * (caps > 0.5 ? 0.74 : 0.6);
-  zone(String(text).replace(/\n/g, ' '), { x0: W / 2 - tw / 2, x1: W / 2 + tw / 2, y0: top + pad, y1: top + pad + lines.length * lh }, a ?? 0, b ?? a ?? 0);
-  const f = [`drawbox=x=0:y=${top}:w=iw:h=${lines.length * lh + 2 * pad}:color=${BAND}@0.92:t=fill${en}`];
+  const cx = zx + x0 + bw / 2;
+  zone(String(text).replace(/\n/g, ' '), { x0: cx - tw / 2, x1: cx + tw / 2, y0: zy + top + pad, y1: zy + top + pad + lines.length * lh }, a ?? 0, b ?? a ?? 0);
+  const f = [`drawbox=x=${x0}:y=${top}:w=${bw === W && x0 === 0 ? 'iw' : bw}:h=${lines.length * lh + 2 * pad}:color=${BAND}@0.92:t=fill${en}`];
   lines.forEach((l, i) => {
-    f.push(`drawtext=fontfile='${esc(font)}':textfile='${textFile(l)}':fontsize=${size}:fontcolor=${color}:x=(w-text_w)/2:y=${top + pad + i * lh + Math.round((lh - size) / 2)}${en}`);
+    f.push(`drawtext=fontfile='${esc(font)}':textfile='${textFile(l)}':fontsize=${size}:fontcolor=${color}:x=${x0}+(${bw}-text_w)/2:y=${top + pad + i * lh + Math.round((lh - size) / 2)}${en}`);
   });
   return f;
 }
@@ -255,7 +265,7 @@ function chunks(text, max) {
 
 /** Les sous-titres animés d'un morceau : un fichier .ass, et le filtre qui le pose. */
 function captions(subs, dur, seg) {
-  const size = seg.capSize ?? clip.capSize ?? 120;
+  const size = seg.capSize ?? clip.capSize ?? (FR ? FRAME.capSize : 120);
   const max = Math.floor((SAFE.right - SAFE.left - 80) / (size * CAP_FONT.em));
   const events = [];
   const t = (x) => {
@@ -264,7 +274,7 @@ function captions(subs, dur, seg) {
   };
   for (const sub of subs) {
     const a = sub.from ?? 0, b = Math.min(sub.to ?? dur, dur);
-    const y = sub.y ?? seg.subY ?? clip.capY ?? 1330;
+    const y = sub.y ?? seg.subY ?? clip.capY ?? (FR ? FRAME.capY : 1330);
     const groups = chunks(sub.text, max);
     const words = groups.flatMap((g) => g.lines.flat());
     // un rythme de lecture : un peu plus pour un mot long, une pause après une ponctuation
@@ -327,9 +337,9 @@ ${events.join('\n')}
 }
 
 /** Le « A » d'Afterglow en pixels orange, centré, en haut à y. */
-function pixelA(cell, y, en = '') {
+function pixelA(cell, y, en = '', bw = W) {
   const A = ['..###..', '.##.##.', '##...##', '##...##', '#######', '##...##', '##...##'];
-  const lx = Math.round((W - 7 * cell) / 2);
+  const lx = Math.round((bw - 7 * cell) / 2);
   const f = [];
   A.forEach((row, j) => [...row].forEach((c, i) => c === '#' && f.push(`drawbox=x=${lx + i * cell}:y=${y + j * cell}:w=${cell}:h=${cell}:color=${ORANGE}:t=fill${en}`)));
   return f;
@@ -348,7 +358,7 @@ function atempo(speed) {
 const ENC = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-ac', '2'];
 
 /** Une prise : une scène, de `from` à `to`, à une vitesse, cadrée dans une boîte bw×bh. */
-function take(part, bw, bh, oy = 0) {
+function take(part, bw, bh, oy = 0, labelAt = 'top') {
   const src = scenes[part.source ?? Object.keys(scenes)[0]];
   if (!src) throw new Error(`scène inconnue « ${part.source} »`);
   const from = time(src, part.from ?? 0), to = time(src, part.to ?? 'end');
@@ -387,11 +397,9 @@ function take(part, bw, bh, oy = 0) {
   // l'étiquette (« DAY 1 ») : en haut de l'image ; dans un écran partagé, de part et d'autre du séparateur
   const big = bh > H / 2;
   if (part.label) {
-    const ly = big ? 270 : oy ? 80 : bh - 80;
-    v.push(...band(part.label, { y: ly, size: big ? 72 : 60, color: ORANGE }));
+    const ly = labelAt === 'top' ? (big ? 270 : 56) : bh - 56;
+    v.push(...band(part.label, { y: ly, size: big ? 72 : 56, color: ORANGE, bw, zx: SCREEN.x, zy: oy }));
     const z = ctx.zones[ctx.zones.length - 1];
-    z.y0 += oy;
-    z.y1 += oy;
     // visible tout le morceau (pour l'aperçu, une image du milieu : pas l'éclair de l'entrée)
     Object.assign(z, { a: ctx.t0, b: ctx.t0 + dur, t: ctx.t0 + dur / 2 });
   }
@@ -399,8 +407,9 @@ function take(part, bw, bh, oy = 0) {
 }
 
 /** Le son d'une prise (ou du silence), étiré à sa vitesse. */
+const audioFile = (t, seg) => (t.src.info.audio && clip.audio !== false && seg.audio !== false ? join(t.src.dir, t.src.info.audio) : null);
 function takeAudio(t, idx, seg) {
-  const file = t.src.info.audio && clip.audio !== false && seg.audio !== false ? join(t.src.dir, t.src.info.audio) : null;
+  const file = audioFile(t, seg);
   if (!file) return { file: null, a: ['anullsrc=r=48000:cl=stereo'] };
   // le son a commencé à audioOffset secondes de la vidéo : on le recale, puis on coupe pareil
   const delay = Math.max(0, Math.round((t.src.info.audioOffset ?? 0) * 1000 + (clip.audioShift ?? 0) * 1000));
@@ -418,46 +427,121 @@ function takeAudio(t, idx, seg) {
   return { file, a: [graph, vol] };
 }
 
+const fxList = (v) => (v === true ? [{}] : Array.isArray(v) ? v : v ? [v] : []);
+/** Un temps d'effet : un repère de la scène (« reveille+0.2 ») ou des secondes du morceau. */
+const fxAt = (tk, x) => (typeof x === 'number' ? x : tk ? tk.local(time(tk.src, x)) : 0);
+let fxN = 0;
+const lbl = () => `x${fxN++}`;
+
 /**
- * Les effets d'impact, sur l'image entière (1080×1920), avant les textes :
- *   "punch": [{ "at": repère ou secondes, "zoom": 1.3, "dur": 0.5, "y": 960 }] : un zoom sec, pixels nets ;
- *   "shake": [{ "at", "dur": 0.35, "amp": 14 }] : la caméra tremble et se calme.
- * `at` est un repère de la scène (« reveille+0.2 ») ou des secondes du morceau. Chacun a son bruitage.
- * Renvoie des lignes de filter_complex, de [inp] à [out].
+ * "punch": [{ "at", "zoom": 1.3, "dur": 0.5, "x", "y" }] : un zoom sec sur l'image du jeu (bw×bh), pixels nets.
+ * Renvoie des lignes de filter_complex, de [inp] à un nouveau label.
  */
-function effects(seg, tk, inp, out) {
-  const at = (x) => (typeof x === 'number' ? x : tk ? tk.local(time(tk.src, x)) : 0);
-  const list = (v) => (v === true ? [{}] : Array.isArray(v) ? v : v ? [v] : []);
-  const g = [];
-  let cur = inp, n = 0;
-  const next = () => `fx${ctx.seg}_${n++}`;
-  for (const p of list(seg.punch)) {
-    const a = at(p.at ?? 0), b = a + (p.dur ?? 0.5), z = p.zoom ?? 1.3;
-    const cw = even(W / z), ch = even(H / z);
-    const cy = p.y ?? H / 2, cx = p.x ?? W / 2;
-    const x = Math.round(clamp(cx - cw / 2, 0, W - cw)), y = Math.round(clamp(cy - ch / 2, 0, H - ch));
-    const A = next(), B = next(), Z = next(), o = next();
-    g.push(`[${cur}]split=2[${A}][${B}]`, `[${B}]crop=${cw}:${ch}:${x}:${y},scale=${W}:${H}:flags=neighbor[${Z}]`, `[${A}][${Z}]overlay=0:0:enable='between(t,${a.toFixed(3)},${b.toFixed(3)})'[${o}]`);
+function punchFx(seg, tk, inp, bw, bh, g) {
+  let cur = inp;
+  for (const p of fxList(seg.punch)) {
+    const a = fxAt(tk, p.at ?? 0), b = a + (p.dur ?? 0.5), z = p.zoom ?? 1.3;
+    const cw = even(bw / z), ch = even(bh / z);
+    const cx = p.x ?? bw / 2, cy = p.y ?? bh / 2;
+    const x = Math.round(clamp(cx - cw / 2, 0, bw - cw)), y = Math.round(clamp(cy - ch / 2, 0, bh - ch));
+    const [A, B, Z, o] = [lbl(), lbl(), lbl(), lbl()];
+    g.push(`[${cur}]split=2[${A}][${B}]`, `[${B}]crop=${cw}:${ch}:${x}:${y},scale=${bw}:${bh}:flags=neighbor[${Z}]`, `[${A}][${Z}]overlay=0:0:enable='between(t,${a.toFixed(3)},${b.toFixed(3)})'[${o}]`);
     cur = o;
     if (p.sound !== false) sfx('boom', a, p.volume ?? 1);
   }
-  const shakes = list(seg.shake);
-  if (shakes.length) {
-    const amp = Math.max(...shakes.map((s) => s.amp ?? 14));
-    const term = (f) =>
-      shakes
-        .map((s) => {
-          const a = at(s.at ?? 0), d = s.dur ?? 0.35, A2 = s.amp ?? 14;
-          return `${A2}*${f}(t*${f === 'sin' ? 71 : 53})*between(t,${a.toFixed(3)},${(a + d).toFixed(3)})*(1-(t-${a.toFixed(3)})/${d})`;
-        })
-        .join('+');
-    const o = next();
-    g.push(`[${cur}]pad=${W + 2 * amp}:${H + 2 * amp}:${amp}:${amp}:color=${BAND},crop=${W}:${H}:x='${amp}+${term('sin')}':y='${amp}+${term('cos')}'[${o}]`);
+  return cur;
+}
+
+/** "shake": [{ "at", "dur": 0.35, "amp": 14 }] : tout l'écran tremble et se calme. */
+function shakeFx(seg, tk, inp, g) {
+  const shakes = fxList(seg.shake);
+  if (!shakes.length) return inp;
+  const amp = Math.max(...shakes.map((s) => s.amp ?? 14));
+  const term = (f) =>
+    shakes
+      .map((s) => {
+        const a = fxAt(tk, s.at ?? 0), d = s.dur ?? 0.35, A2 = s.amp ?? 14;
+        return `${A2}*${f}(t*${f === 'sin' ? 71 : 53})*between(t,${a.toFixed(3)},${(a + d).toFixed(3)})*(1-(t-${a.toFixed(3)})/${d})`;
+      })
+      .join('+');
+  const o = lbl();
+  g.push(`[${inp}]pad=${W + 2 * amp}:${H + 2 * amp}:${amp}:${amp}:color=${BAND},crop=${W}:${H}:x='${amp}+${term('sin')}':y='${amp}+${term('cos')}'[${o}]`);
+  for (const sh of shakes) if (sh.sound !== false && !fxList(seg.punch).some((p) => Math.abs(fxAt(tk, p.at ?? 0) - fxAt(tk, sh.at ?? 0)) < 0.1)) sfx('boom', fxAt(tk, sh.at ?? 0), (sh.volume ?? 1) * 0.8);
+  return o;
+}
+
+/** L'entrée en pixels : l'image arrive en gros blocs qui s'affinent (0,2 s). */
+function pixelIn(inp, bw, bh, g, d = 0.2) {
+  const steps = [24, 12, 6];
+  const ls = steps.map(() => [lbl(), lbl()]);
+  const base = lbl();
+  g.push(`[${inp}]split=${steps.length + 1}[${base}]${ls.map(([p]) => `[${p}]`).join('')}`);
+  let cur = base;
+  steps.forEach((k, i) => {
+    const [p, q] = ls[i], o = lbl();
+    g.push(`[${p}]scale=${Math.max(2, Math.round(bw / k))}:${Math.max(2, Math.round(bh / k))}:flags=area,scale=${bw}:${bh}:flags=neighbor[${q}]`);
+    g.push(`[${cur}][${q}]overlay=0:0:enable='between(t,${((i * d) / steps.length).toFixed(3)},${(((i + 1) * d) / steps.length - 0.001).toFixed(3)})'[${o}]`);
     cur = o;
-    for (const sh of shakes) if (sh.sound !== false && !list(seg.punch).some((p) => Math.abs(at(p.at ?? 0) - at(sh.at ?? 0)) < 0.1)) sfx('boom', at(sh.at ?? 0), (sh.volume ?? 1) * 0.8);
+  });
+  return cur;
+}
+
+/**
+ * L'accroche du style écran : la boîte de dialogue du jeu (crème, bord encre), au-dessus de l'écran ;
+ * le texte s'y tape lettre par lettre, avec un petit bip, comme dans le jeu.
+ */
+function dialog(text, a, b) {
+  const box = FRAME.hook, pad = 30;
+  // deux lignes au plus : on réduit la taille si le texte est long
+  let size = 64, lines;
+  for (size of [76, 68, 60, 52]) {
+    lines = balanced(text, Math.floor((box.w - 2 * pad) / (size * CAP_FONT.em)));
+    if (lines.length <= 2) break;
   }
-  g.push(`[${cur}]null[${out}]`);
-  return g;
+  const lh = Math.round(size * 1.08), h = lines.length * lh + 2 * pad - 6;
+  const { x, y, w } = box;
+  const en = between(a, b);
+  const f = [
+    // un rectangle aux coins arrondis : deux rectangles d'encre croisés, le fond, le liseré intérieur
+    `drawbox=x=${x + 4}:y=${y}:w=${w - 8}:h=${h}:color=0x14101C:t=fill${en}`,
+    `drawbox=x=${x}:y=${y + 4}:w=${w}:h=${h - 8}:color=0x14101C:t=fill${en}`,
+    `drawbox=x=${x + 4}:y=${y + 4}:w=${w - 8}:h=${h - 8}:color=0xF3E6C8:t=fill${en}`,
+    `drawbox=x=${x + 8}:y=${y + 8}:w=${w - 16}:h=${h - 16}:color=0xC9B48A:t=4${en}`,
+  ];
+  zone(text, { x0: x, x1: x + w, y0: y, y1: y + h }, a, b);
+  // la frappe : un événement par lettre (environ 32 lettres par seconde)
+  const full = lines.join('\n');
+  const cps = 32, events = [];
+  const ts = (v) => {
+    const cs = Math.max(0, Math.round(v * 100));
+    return `0:${String(Math.floor(cs / 6000) % 60).padStart(2, '0')}:${String(Math.floor(cs / 100) % 60).padStart(2, '0')}.${String(cs % 100).padStart(2, '0')}`;
+  };
+  const shown = [...full];
+  for (let k = 1; k <= shown.length; k++) {
+    const s0 = a + 0.12 + (k - 1) / cps, s1 = k < shown.length ? a + 0.12 + k / cps : b;
+    events.push(`Dialogue: 0,${ts(s0)},${ts(s1)},Dlg,,0,0,0,,{\\an7\\pos(${x + pad},${y + pad - 6})}${shown.slice(0, k).join('').replace(/\n/g, '\\N')}`);
+    if (k % 2 === 1 && shown[k - 1] !== ' ') sfx('type', s0, 0.4);
+  }
+  const file = join(work, `dlg${assN++}.ass`);
+  writeFileSync(
+    file,
+    `[Script Info]
+ScriptType: v4.00+
+PlayResX: ${W}
+PlayResY: ${H}
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Dlg,${CAP_FONT.name},${size},&H002E1A24&,&H002E1A24&,&H00000000&,&H00000000&,0,0,0,0,100,100,1,0,1,0,0,7,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+${events.join('\n')}
+`,
+  );
+  f.push(`ass=filename='${esc(file)}'${CAP_FONT.dir ? `:fontsdir='${esc(CAP_FONT.dir)}'` : ''}`);
+  return f;
 }
 
 /** Les textes et effets posés sur un morceau fini (1080×1920) de durée `dur`. */
@@ -466,7 +550,8 @@ function overlays(seg, dur, outro) {
   // l'accroche : gros texte en haut, dès la première image (2,5 s par défaut)
   const hook = typeof seg.hook === 'string' ? { text: seg.hook } : seg.hook;
   if (hook?.text) {
-    v.push(...band(hook.text, { y: hook.y ?? 400, size: hook.size ?? 80, max: hook.max, a: hook.from ?? 0, b: hook.to ?? Math.min(dur, 2.5) }));
+    if (FR && hook.style !== 'band') v.push(...dialog(hook.text, hook.from ?? 0, hook.to ?? Math.min(dur, 2.5)));
+    else v.push(...band(hook.text, { y: hook.y ?? 400, size: hook.size ?? 80, max: hook.max, a: hook.from ?? 0, b: hook.to ?? Math.min(dur, 2.5) }));
     sfx('pop', hook.from ?? 0, 0.8);
   }
   // les sous-titres : un texte pour tout le morceau, ou une liste { text, from, to } (secondes du morceau) ;
@@ -479,8 +564,9 @@ function overlays(seg, dur, outro) {
     for (const x of subs) v.push(...band(x.text, { y: x.y ?? seg.subY ?? 1400, size: x.size ?? seg.subSize ?? 56, color: x.color === 'orange' ? ORANGE : CREAM, a: x.from ?? 0, b: x.to ?? dur }));
   }
   // un éclair blanc à l'entrée : la coupe se sent (et s'entend)
+  // (dans le style écran, l'entrée se fait en pixels, voir compose)
   if (seg.flash) {
-    v.push(`fade=t=in:st=0:d=${seg.flash === true ? 0.18 : seg.flash}:color=white`);
+    if (!FR) v.push(`fade=t=in:st=0:d=${seg.flash === true ? 0.18 : seg.flash}:color=white`);
     sfx('whoosh', -0.12, 0.7);
   }
   if (seg.fadeIn) v.push(`fade=t=in:st=0:d=${seg.fadeIn}`);
@@ -489,10 +575,10 @@ function overlays(seg, dur, outro) {
   if (outro) {
     const t0 = Math.max(0, dur - (outro.duration ?? 2));
     const en = between(t0, dur + 1);
-    const y0 = outro.y ?? 1060;
+    const y0 = outro.y ?? (FR ? SCREEN.y + SCREEN.h - 440 : 1060);
     sfx('chime', t0, 0.7);
     zone('carte de fin', { x0: W / 2 - 300, x1: W / 2 + 300, y0: y0 + 40, y1: y0 + (outro.slogan ? 420 : 360) }, t0, dur);
-    v.push(`drawbox=x=0:y=${y0}:w=iw:h=${outro.slogan ? 470 : 410}:color=${BAND}@0.94:t=fill${en}`);
+    v.push(`drawbox=x=${SCREEN.x}:y=${y0}:w=${SCREEN.w}:h=${outro.slogan ? 470 : 410}:color=${BAND}@0.94:t=fill${en}`);
     v.push(...pixelA(14, y0 + 40, en));
     v.push(`drawtext=fontfile='${esc(PIXEL_FONT)}':textfile='${textFile(outro.title ?? 'VESPER')}':fontsize=120:fontcolor=${CREAM}:x=(w-text_w)/2:y=${y0 + 150}${en}`);
     if (outro.slogan) v.push(`drawtext=fontfile='${esc(FONT)}':textfile='${textFile(outro.slogan)}':fontsize=44:fontcolor=${CREAM}:x=(w-text_w)/2:y=${y0 + 290}${en}`);
@@ -503,80 +589,157 @@ function overlays(seg, dur, outro) {
   return v;
 }
 
-/** Un carton : un texte seul sur fond violet (« 3 minutes earlier ») ou blanc. */
-function card(seg, i, outro) {
-  const dur = seg.duration ?? 1;
-  const bg = seg.color === 'white' ? 'white' : BAND;
-  const size = seg.size ?? 84, lh = Math.round(size * 1.28);
-  const f = ['null'];
-  const lines = wrap(seg.card, 18);
-  lines.forEach((l, j) =>
-    f.push(`drawtext=fontfile='${esc(FONT)}':textfile='${textFile(l)}':fontsize=${size}:fontcolor=${seg.textColor === 'orange' ? ORANGE : CREAM}:x=(w-text_w)/2:y=${Math.round(H / 2 - (lines.length * lh) / 2 + j * lh)}`),
-  );
-  zone(seg.card, { x0: W / 2 - 400, x1: W / 2 + 400, y0: H / 2 - (lines.length * lh) / 2, y1: H / 2 + (lines.length * lh) / 2 }, 0, dur);
-  if (seg.sound !== false) sfx('whoosh', -0.1, 0.6);
-  f.push(...overlays(seg, dur, outro));
-  const out = join(work, `seg${i}.mp4`);
-  const fc = [`[0:v]${f.join(',')}[c]`, ...effects(seg, null, 'c', 'v')].join(';');
-  ffmpeg(['-f', 'lavfi', '-i', `color=c=${bg}:s=${W}x${H}:r=${FPS}:d=${dur}`, '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-filter_complex', fc, '-map', '[v]', '-map', '1:a', '-t', String(dur), ...ENC, out]);
-  console.log(`  morceau ${i + 1} : carton « ${seg.card} » (${dur} s)`);
-  return { file: out, dur };
+/** Les entrées ffmpeg d'un morceau ; add(...) renvoie le numéro de l'entrée ajoutée. */
+function inputs() {
+  const list = [];
+  return { list, add: (...a) => (list.push(...a), list.filter((x) => x === '-i').length - 1) };
 }
+const drawtext = (font, text, size, color, x, y) => `drawtext=fontfile='${esc(font)}':textfile='${textFile(text)}':fontsize=${size}:fontcolor=${color}:x=${x}:y=${y}`;
 
-function segment(seg, i, outro) {
-  if (seg.card !== undefined) return card(seg, i, outro);
-  const out = join(work, `seg${i}.mp4`);
-  const hold = seg.hold ?? 0; // l'image figée à la fin (s)
-  const freeze = hold ? [`tpad=stop_mode=clone:stop_duration=${hold}`] : [];
-
-  if (seg.split) {
-    // écran partagé : deux prises l'une au-dessus de l'autre, le son de l'une des deux
-    const bh = (H - GAP) / 2;
-    const [ta, tb] = seg.split.map((p, k) => take(p, W, bh, k ? bh + GAP : 0));
-    const dur = (seg.duration ?? Math.min(ta.dur, tb.dur)) + hold;
-    const au = takeAudio((seg.audioFrom ?? 1) ? tb : ta, 2, seg);
-    const inputs = ['-i', join(ta.src.dir, 'video.webm'), '-i', join(tb.src.dir, 'video.webm'), ...(au.file ? ['-i', au.file] : [])];
-    const fc = [
-      `[0:v]${ta.v.join(',')},pad=${W}:${bh + GAP}:0:0:color=${BAND}[top]`,
-      `[1:v]${tb.v.join(',')}[bot]`,
-      `[top][bot]${['vstack', ...freeze].join(',')}[st]`,
-      ...effects(seg, tb, 'st', 'fx'),
-      `[fx]${['null', ...overlays(seg, dur, outro)].join(',')}[v]`,
-      `${au.a.join(',')},apad[a]`,
-    ].join(';');
-    ffmpeg([...inputs, '-filter_complex', fc, '-map', '[v]', '-map', '[a]', '-t', dur.toFixed(3), ...ENC, out]);
-    console.log(`  morceau ${i + 1} : écran partagé, ${ta.src.key} en haut, ${tb.src.key} en bas (${dur.toFixed(1)} s)`);
-    return { file: out, dur };
+/**
+ * Le contenu de l'écran d'un morceau (bw×bh) : un carton, la carte de fin, un dessin « Pixel par pixel »,
+ * un écran partagé ou une prise. Renvoie les lignes du graphe ([g] pour l'image, [a0] pour le son).
+ */
+function screenOf(seg, i, ins) {
+  const bw = SCREEN.w, bh = SCREEN.h;
+  // un carton : un texte seul (« Earlier… »)
+  if (seg.card !== undefined) {
+    const dur = seg.duration ?? 1;
+    const size = seg.size ?? 84, lh = Math.round(size * 1.28);
+    const lines = wrap(seg.card, Math.floor((bw - 160) / (size * 0.6)));
+    const vi = ins.add('-f', 'lavfi', '-i', `color=c=${seg.color === 'white' ? 'white' : BAND}:s=${bw}x${bh}:r=${FPS}:d=${dur}`);
+    const ai = ins.add('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo');
+    const f = lines.map((l, j) => drawtext(FONT, l, size, seg.textColor === 'orange' ? ORANGE : CREAM, '(w-text_w)/2', Math.round(bh / 2 - (lines.length * lh) / 2 + j * lh)));
+    zone(seg.card, { x0: W / 2 - 400, x1: W / 2 + 400, y0: SCREEN.y + bh / 2 - (lines.length * lh) / 2, y1: SCREEN.y + bh / 2 + (lines.length * lh) / 2 }, 0, dur);
+    if (seg.sound !== false) sfx('whoosh', -0.1, 0.6);
+    return { dur, g: [`[${vi}:v]${['null', ...f].join(',')}[g]`], a: [`[${ai}:a]anull[a0]`], log: `carton « ${seg.card} »` };
   }
-
-  const t = take(seg, W, H);
-  const dur = t.dur + hold;
-  const au = takeAudio(t, 1, seg);
-  const a = [...au.a, 'apad'];
-  if (seg.fadeIn) a.push(`afade=t=in:st=0:d=${seg.fadeIn}`);
-  if (seg.fadeOut) a.push(`afade=t=out:st=${(dur - seg.fadeOut).toFixed(3)}:d=${seg.fadeOut}`);
-  const inputs = ['-i', join(t.src.dir, 'video.webm'), ...(au.file ? ['-i', au.file] : [])];
-  const fc = [`[0:v]${[...t.v, ...freeze].join(',')}[st]`, ...effects(seg, t, 'st', 'fx'), `[fx]${['null', ...overlays(seg, dur, outro)].join(',')}[v]`, `${a.join(',')}[a]`].join(';');
-  ffmpeg([...inputs, '-filter_complex', fc, '-map', '[v]', '-map', '[a]', '-t', dur.toFixed(3), ...ENC, out]);
+  // la carte de fin : le « A » orange, VESPER, le slogan, l'appel à jouer, @afterglowstudiodev
+  if (seg.end) {
+    const c = seg.end, dur = c.duration ?? 3;
+    const k = bh / H; // tout se range dans l'écran
+    const cell = Math.round(26 * Math.max(0.75, k)), ly = Math.round(FR ? 110 : 560);
+    const f = [...pixelA(cell, ly, '', bw)];
+    let y = ly + 7 * cell + (FR ? 40 : 90);
+    f.push(drawtext(PIXEL_FONT, c.title ?? 'VESPER', FR ? 150 : 170, CREAM, '(w-text_w)/2', y));
+    y += FR ? 170 : 220;
+    for (const l of wrap(c.slogan ?? '', FR ? 36 : 34)) if (l) (f.push(drawtext(FONT, l, FR ? 46 : 54, CREAM, '(w-text_w)/2', y)), (y += FR ? 62 : 72));
+    const cta = c.cta ?? 'Free demo · link in bio';
+    if (cta) (f.push(drawtext(PIXEL_FONT, cta, FR ? 64 : 72, ORANGE, '(w-text_w)/2', y + 20)), (y += 100));
+    f.push(drawtext(FONT, c.handle ?? '@afterglowstudiodev', FR ? 44 : 48, TEAL, '(w-text_w)/2', y + 30));
+    if (!FR) f.push('fade=t=in:st=0:d=0.4');
+    zone('carte de fin', { x0: W / 2 - 330, x1: W / 2 + 330, y0: SCREEN.y + ly, y1: SCREEN.y + y + 80 }, 0, dur);
+    sfx('chime', 0.1, 0.7);
+    const vi = ins.add('-f', 'lavfi', '-i', `color=c=${BAND}:s=${bw}x${bh}:r=${FPS}:d=${dur}`);
+    const ai = ins.add('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo');
+    return { dur, g: [`[${vi}:v]${f.join(',')}[g]`], a: [`[${ai}:a]anull[a0]`], log: 'carte de fin' };
+  }
+  // « Pixel par pixel » : le sprite dessiné, puis vivant ; ensuite, c'est une prise comme une autre
+  let part = seg;
+  if (seg.draw) {
+    const video = join(work, `dessin${i}.mp4`), wav = join(work, `dessin${i}.wav`);
+    const r = drawVideo(seg.draw === true ? {} : seg.draw, SPRITES, bw, bh, video, wav);
+    const key = `dessin${i}`;
+    scenes[key] = { key, dir: work, video, info: { screen: { x: 0, y: 0, w: bw, h: bh }, marks: { end: r.dur, done: r.done }, audio: basename(wav), audioOffset: 0 } };
+    part = { ...seg, source: key, from: seg.from ?? 0, to: seg.to ?? 'end', crop: 'screen' };
+  }
+  // un écran partagé : deux prises l'une au-dessus de l'autre, le son de l'une des deux
+  if (seg.split) {
+    const hb = (bh - GAP) / 2;
+    const [ta, tb] = seg.split.map((p, k) => take(p, bw, hb, SCREEN.y + (k ? hb + GAP : 0), k ? 'top' : 'bottom'));
+    const dur = seg.duration ?? Math.min(ta.dur, tb.dur);
+    const v0 = ins.add('-i', videoOf(ta.src)), v1 = ins.add('-i', videoOf(tb.src));
+    const ts = (seg.audioFrom ?? 1) ? tb : ta;
+    const ai = audioFile(ts, seg) ? ins.add('-i', audioFile(ts, seg)) : -1;
+    const au = takeAudio(ts, ai, seg);
+    return {
+      dur,
+      tk: tb,
+      g: [`[${v0}:v]${ta.v.join(',')},pad=${bw}:${hb + GAP}:0:0:color=${BAND}[top]`, `[${v1}:v]${tb.v.join(',')}[bot]`, '[top][bot]vstack[g]'],
+      a: [`${au.a.join(',')}[a0]`],
+      log: `écran partagé, ${ta.src.key} en haut, ${tb.src.key} en bas`,
+    };
+  }
+  const t = take(part, bw, bh, SCREEN.y, 'top');
+  const vi = ins.add('-i', videoOf(t.src));
+  const ai = audioFile(t, seg) ? ins.add('-i', audioFile(t, seg)) : -1;
+  const au = takeAudio(t, ai, seg);
   const speeds = t.pieces.length > 1 ? t.pieces.map((p) => `×${p.speed}`).join('→') : `×${t.speed}`;
-  console.log(`  morceau ${i + 1} : ${seg.source ?? ''} ${t.from.toFixed(2)} → ${t.to.toFixed(2)} s, ${speeds}, ${t.crop} (${dur.toFixed(1)} s)`);
-  return { file: out, dur };
+  return {
+    dur: t.dur,
+    tk: t,
+    g: [`[${vi}:v]${t.v.join(',')}[g]`],
+    a: [`${au.a.join(',')}[a0]`],
+    log: seg.draw ? `dessin « ${(seg.draw.sprite ?? 'dogRight')} », ${t.dur.toFixed(1)} s` : `${seg.source ?? ''} ${t.from.toFixed(2)} → ${t.to.toFixed(2)} s, ${speeds}, ${t.crop}`,
+  };
 }
 
-/** La carte de fin : le « A » orange en pixels, VESPER, le slogan, @afterglowstudiodev. */
-function endCard(c) {
-  const dur = c.duration ?? 3;
-  const cell = 26, ly = 560;
-  const f = [...pixelA(cell, ly)];
-  f.push(`drawtext=fontfile='${esc(PIXEL_FONT)}':textfile='${textFile(c.title ?? 'VESPER')}':fontsize=170:fontcolor=${CREAM}:x=(w-text_w)/2:y=${ly + 7 * cell + 90}`);
-  const slogan = wrap(c.slogan ?? '', 34);
-  slogan.forEach((l, i) => f.push(`drawtext=fontfile='${esc(FONT)}':textfile='${textFile(l)}':fontsize=54:fontcolor=${CREAM}:x=(w-text_w)/2:y=${ly + 7 * cell + 330 + i * 72}`));
-  f.push(`drawtext=fontfile='${esc(FONT)}':textfile='${textFile(c.handle ?? '@afterglowstudiodev')}':fontsize=48:fontcolor=${TEAL}:x=(w-text_w)/2:y=${ly + 7 * cell + 360 + slogan.length * 72 + 40}`);
-  f.push('fade=t=in:st=0:d=0.4');
-  sfx('chime', 0.1, 0.7);
-  const out = join(work, 'end.mp4');
-  ffmpeg(['-f', 'lavfi', '-i', `color=c=${BAND}:s=${W}x${H}:r=${FPS}:d=${dur}`, '-f', 'lavfi', '-i', `anullsrc=r=48000:cl=stereo`, '-filter_complex', `[0:v]${f.join(',')}[v]`, '-map', '[v]', '-map', '1:a', '-t', String(dur), ...ENC, out]);
-  console.log(`  carte de fin (${dur} s)`);
+/**
+ * Pixel, assis sur le haut de l'écran. Il réagit : "react": "!" (ou { "at", "kind", "dur" }, ou une liste) ;
+ * kind : "!", "?", "heart", "…". Il s'étonne tout seul sur chaque punch et chaque shake.
+ */
+function mascot(seg, tk, cur, dur, ins, g) {
+  const base = spritePng(SPRITES.dogSit, 'dogSit', FRAME.mascot.cell);
+  const y = FRAME.bezel.y + 4 - base.bottom;
+  const reacts = (seg.react === false ? [] : typeof seg.react === 'string' ? [{ kind: seg.react }] : fxList(seg.react)).map((r) => ({ ...r, manual: true }));
+  if (seg.react !== false) for (const e of [...fxList(seg.punch), ...fxList(seg.shake)]) reacts.push({ at: e.at, kind: '!' });
+  if (seg.end) reacts.push({ at: 0.3, kind: 'heart', dur: dur });
+  const wins = reacts
+    .map((r) => ({ a: fxAt(tk, r.at ?? 0), kind: r.kind ?? '!', manual: r.manual, d: r.dur ?? 0.9 }))
+    .filter((r) => r.a < dur)
+    .map((r) => ({ ...r, b: Math.min(dur + 1, r.a + r.d) }));
+  const off = wins.length ? `:enable='not(${wins.map((w) => `between(t,${w.a.toFixed(3)},${w.b.toFixed(3)})`).join('+')})'` : '';
+  const bi = ins.add('-loop', '1', '-i', base.file);
+  let o = lbl();
+  g.push(`[${cur}][${bi}:v]overlay=${FRAME.mascot.x}:${y}${off}[${o}]`);
+  cur = o;
+  for (const w of wins) {
+    const name = w.kind === 'heart' ? 'dogSitHappy' : w.kind === '!' ? 'dogSitWide' : 'dogSit';
+    const sp = spritePng(SPRITES[name] ?? SPRITES.dogSit, name, FRAME.mascot.cell);
+    const bub = bubblePng(w.kind, FRAME.mascot.cell);
+    const si = ins.add('-loop', '1', '-i', sp.file), ui = ins.add('-loop', '1', '-i', bub.file);
+    const en = `enable='between(t,${w.a.toFixed(3)},${w.b.toFixed(3)})'`;
+    const o1 = lbl(), o2 = lbl();
+    g.push(`[${cur}][${si}:v]overlay=${FRAME.mascot.x}:${FRAME.bezel.y + 4 - sp.bottom}:${en}[${o1}]`);
+    // la bulle saute un peu en arrivant
+    g.push(`[${o1}][${ui}:v]overlay=x=${FRAME.bubble.x}:y='${FRAME.bubble.y}-12*between(t,${w.a.toFixed(3)},${(w.a + 0.08).toFixed(3)})':${en}[${o2}]`);
+    cur = o2;
+    if (w.manual) sfx('pop', w.a, 0.45);
+  }
+  return cur;
+}
+
+/** Monte un morceau : le contenu de l'écran, l'entrée, les impacts, le fond et le cadre, les textes. */
+function segment(seg, i, outro) {
+  const out = join(work, `seg${i}.mp4`);
+  const ins = inputs();
+  const sc = screenOf(seg, i, ins);
+  const hold = seg.hold ?? 0; // l'image figée à la fin (s)
+  const dur = (seg.duration && !seg.card && !seg.end ? Math.min(seg.duration, sc.dur) : sc.dur) + hold;
+  const g = [...sc.g];
+  let cur = 'g';
+  if (hold) (g.push(`[g]tpad=stop_mode=clone:stop_duration=${hold}[gh]`), (cur = 'gh'));
+  // l'entrée : en pixels dans le style écran (sauf le premier morceau), coupe franche sinon
+  const tr = seg.transition ?? (FR && (i > 0 || seg.end) ? 'pixel' : 'cut');
+  if (tr === 'pixel') cur = pixelIn(cur, SCREEN.w, SCREEN.h, g);
+  cur = punchFx(seg, sc.tk, cur, SCREEN.w, SCREEN.h, g);
+  if (FR) {
+    // le fond animé reprend là où le morceau d'avant l'a laissé : pas de saut d'un morceau à l'autre
+    const bgI = ins.add('-stream_loop', '-1', '-ss', (ctx.t0 % LOOP).toFixed(3), '-i', backgroundVideo());
+    const bzI = ins.add('-loop', '1', '-i', bezelPng());
+    const [b0, c0, c1] = [lbl(), lbl(), lbl()];
+    g.push(`[${bgI}:v]trim=duration=${dur.toFixed(3)},setpts=PTS-STARTPTS,fps=${FPS}[${b0}]`, `[${b0}][${cur}]overlay=${SCREEN.x}:${SCREEN.y}:eof_action=repeat[${c0}]`, `[${c0}][${bzI}:v]overlay=0:0[${c1}]`);
+    cur = c1;
+    if (clip.mascot !== false) cur = mascot(seg, sc.tk, cur, dur, ins, g);
+  }
+  cur = shakeFx(seg, sc.tk, cur, g);
+  g.push(`[${cur}]${['null', ...overlays(seg, dur, outro)].join(',')}[v]`);
+  const af = ['apad'];
+  if (seg.fadeIn) af.push(`afade=t=in:st=0:d=${seg.fadeIn}`);
+  if (seg.fadeOut) af.push(`afade=t=out:st=${(dur - seg.fadeOut).toFixed(3)}:d=${seg.fadeOut}`);
+  const fc = [...g, ...sc.a, `[a0]${af.join(',')}[a]`].join(';');
+  ffmpeg([...ins.list, '-filter_complex', fc, '-map', '[v]', '-map', '[a]', '-t', dur.toFixed(3), ...ENC, out]);
+  console.log(`  morceau ${i + 1} : ${sc.log} (${dur.toFixed(1)} s)`);
   return { file: out, dur };
 }
 
@@ -586,6 +749,7 @@ function endCard(c) {
 const SFX = {
   pop: { d: 0.2, e: "0.35*sgn(sin(2*PI*(520+900*(1-exp(-t*30)))*t))*exp(-t*16)" },
   tick: { d: 0.08, e: "0.25*sgn(sin(2*PI*1400*t))*exp(-t*60)" },
+  type: { d: 0.05, e: "0.16*sgn(sin(2*PI*740*t))*exp(-t*80)" },
   boom: { d: 0.7, e: "0.9*sin(2*PI*(48+110*exp(-t*16))*t)*exp(-t*6)+0.25*sin(2*PI*31*t)*exp(-t*4)" },
   chime: { d: 0.75, e: "0.22*sgn(sin(2*PI*988*t))*exp(-t*10)*lt(t,0.11)+0.22*sgn(sin(2*PI*1319*t))*exp(-(t-0.11)*5)*gte(t,0.11)" },
 };
@@ -704,14 +868,26 @@ function build(file, hook) {
   });
   if (ec !== false && !outro) {
     ctx.seg = segs.length;
-    const r = endCard(ec);
+    const r = segment({ end: ec }, segs.length, null);
     parts.push(r.file);
     ctx.t0 += r.dur;
   }
   const list = join(work, 'list.txt');
   writeFileSync(list, parts.map((p) => `file '${p.replace(/'/g, "'\\''")}'`).join('\n'));
-  const joined = join(work, 'joined.mp4');
+  let joined = join(work, 'joined.mp4');
   ffmpeg(['-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', joined]);
+  // la barre de progression, dans le haut du cadre : une bande orange qui glisse dans sa piste
+  if (FR && clip.progress !== false) {
+    const P = FRAME.progress, T = ctx.t0.toFixed(3), withBar = join(work, 'progress.mp4');
+    ffmpeg([
+      '-i', joined,
+      '-f', 'lavfi', '-i', `color=c=0x140B22:s=${P.w}x${P.h}:r=${FPS}:d=${T}`,
+      '-f', 'lavfi', '-i', `color=c=${ORANGE}:s=${P.w}x${P.h}:r=${FPS}:d=${T}`,
+      '-filter_complex', `[1:v][2:v]overlay=x='-${P.w}+${P.w}*t/${T}':y=0[pb];[0:v][pb]overlay=${P.x}:${P.y}:shortest=1[v]`,
+      '-map', '[v]', '-map', '0:a', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'copy', withBar,
+    ]);
+    joined = withBar;
+  }
   const au = finishAudio(joined, ctx.t0);
   const mux = (gain) => ffmpeg(['-i', joined, '-i', au.file, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...(gain ? ['-af', `volume=${gain.toFixed(2)}dB`] : []), '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', file]);
   mux(0);

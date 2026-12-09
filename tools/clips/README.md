@@ -195,6 +195,43 @@ cachent (les onglets en haut, la légende en bas au-delà de 1500 px, les bouton
 superposent pas ; il le signale sinon (« ⚠ »). Avec `--zones`, il écrit `<clip>-zones.png` : une image par texte,
 les zones cachées en rouge.
 
+## Le style « écran »
+
+Par défaut, chaque clip est monté dans un écran rétro posé sur un décor animé : ciel de coucher de soleil tramé, étoiles, ville en ruine, poussière. Tout est dessiné par le code (`style.mjs`), il n'y a aucune image venue d'ailleurs.
+
+- **L'accroche** s'écrit lettre par lettre dans une boîte de dialogue, comme dans le jeu, avec un petit bruit de frappe.
+- **Les entrées** se font en pixels : l'image passe de gros pixels à nette en 0,2 s. Pour une coupe franche, mettre `"transition": "cut"` sur le morceau.
+- **Pixel, la mascotte,** est assis sur le cadre. Il s'étonne tout seul (« ! ») à chaque `punch` et `shake`. On peut le faire réagir à la main :
+  - `"react": "heart"` ;
+  - `"react": { "at": "reveille", "kind": "?", "dur": 1 }` ;
+  - une liste de réactions ;
+  - `"react": false` pour qu'il reste tranquille.
+
+  Les réactions possibles sont `!`, `?`, `heart` et `…`.
+- **La barre de progression** en haut de l'écran se remplit sur toute la durée du clip, pour que les gens restent jusqu'au bout.
+- **La carte de fin** se joue dans l'écran : le « A », VESPER, le slogan, « Free demo · link in bio » (`cta`), puis le compte.
+
+Réglages du clip :
+- `"style": "plein"` revient à l'ancien plein écran ;
+- `"mascot": false` enlève Pixel ;
+- `"progress": false` enlève la barre.
+
+Le décor et le cadre sont calculés une fois, puis gardés dans `out/.style/`.
+
+### Le format « Pixel par pixel »
+
+Un morceau `draw` dessine un sprite du jeu case par case sur une grille d'éditeur, avec un « bip » par pixel (plus aigu pour les couleurs claires). Ensuite, le sprite prend vie. Les sprites sont lus dans le jeu lui-même (`sprites.mjs`, depuis `dist/`). Il n'y a rien à filmer :
+
+```json
+{ "draw": { "sprite": "dogRight", "alive": ["dogRight", "dogRightWalk", "dogRightHappy"], "draw": 4.5, "hold": 1.6 } }
+```
+
+- `draw` est la durée du dessin (en s) ;
+- `hold` est la durée de l'animation vivante ;
+- `cell` est la taille d'une case.
+
+Exemple complet : `clips/pixel-par-pixel.json`. Il montre le dessin de Pixel, puis son réveil dans le jeu, puis la carte de fin, en 12 s.
+
 ## Écrire un clip
 
 ```json

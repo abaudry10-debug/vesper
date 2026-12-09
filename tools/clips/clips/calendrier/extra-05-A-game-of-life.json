@@ -1,67 +1,31 @@
 {
   "brand": "AFTERGLOW",
+  "style": "full",
+  "capSize": 96,
   "scenes": {
-    "prompt": {
-      "capture": "../../../../../afterglow-lab/film/l1-prompt"
-    },
-    "jeu": {
-      "capture": "../../../../../afterglow-lab/film/l1-jeu"
-    }
+    "zoom": { "capture": "../../../../../afterglow-lab/film/l7-zoom" }
   },
   "output": "../../out/export/extra-05-A-game-of-life.mp4",
   "segments": [
     {
-      "source": "jeu",
-      "from": "gen72-1.2",
-      "to": "gen72+0.8",
-      "crop": "screen",
-      "transition": "cut",
-      "hook": {
-        "text": "3 rules. A song that never repeats.",
-        "to": 2.0,
-        "instant": true
-      }
+      "source": "zoom", "from": 24, "to": 26, "crop": "screen", "transition": "cut",
+      "hook": { "text": "3 rules. Watch what they build.", "to": 2.0, "instant": true }
     },
     {
-      "source": "prompt",
-      "from": 0.2,
-      "to": "building+0.4",
-      "crop": "screen",
+      "source": "zoom", "from": 0, "to": 29, "crop": "screen", "transition": "cut",
       "subs": [
-        {
-          "text": "The *prompt:*",
-          "to": 1.6
-        }
+        { "text": "Each cell counts its *neighbors.*", "from": 0.2, "to": 2.8 },
+        { "text": "*3* neighbors → *born.*", "from": 2.9, "to": 4.4 },
+        { "text": "Less than *2*, more than *3* → *dies.*", "from": 4.5, "to": 6.0 },
+        { "text": "That's the *whole* code.", "from": 6.2, "to": 8.8 },
+        { "text": "This is a *gun.*", "from": 9.0, "to": 10.3 },
+        { "text": "It fires *gliders.* Forever.", "from": 10.4, "to": 11.8 },
+        { "text": "Aim *four* of them at a tiny spark…", "from": 12.0, "to": 16.2 },
+        { "text": "*Nobody* drew this.", "from": 16.8, "to": 19.6 },
+        { "text": "Just *3* rules.", "from": 20.0, "to": 22.8 },
+        { "text": "You could build a *computer* in it.", "from": 23.3, "to": 27.5 }
       ]
-    },
-    {
-      "source": "jeu",
-      "from": 0.3,
-      "to": "end-0.5",
-      "crop": "screen",
-      "subs": [
-        {
-          "text": "Every cell that's *born* plays a note.",
-          "to": 4.2
-        },
-        {
-          "text": "These *3* rules run everything.",
-          "from": 4.4,
-          "to": 8.8
-        },
-        {
-          "text": "It never plays the same song *twice.*",
-          "from": 9.2,
-          "to": 14
-        }
-      ],
-      "subY": 930
     }
   ],
-  "endCard": {
-    "title": "AFTERGLOW",
-    "slogan": "Built with AI. One pixel at a time.",
-    "cta": "Follow for the next build",
-    "duration": 2.5
-  }
+  "endCard": false
 }

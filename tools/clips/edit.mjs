@@ -83,7 +83,8 @@ for (const [key, file] of Object.entries(clip.scenes ?? {})) {
   // une prise déjà filmée ailleurs (un mini-projet, tools/film.mjs) : { "capture": "dossier avec capture.json" }
   if (typeof file === 'object' && file.capture) {
     const dir = resolve(clipDir, file.capture);
-    scenes[key] = { key, dir, info: JSON.parse(readFileSync(join(dir, 'capture.json'), 'utf8')) };
+    const info = JSON.parse(readFileSync(join(dir, 'capture.json'), 'utf8'));
+    scenes[key] = { key, dir, info, ...(info.video ? { video: join(dir, info.video) } : {}) };
     continue;
   }
   const sceneFile = resolve(clipDir, file);

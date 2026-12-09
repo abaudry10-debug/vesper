@@ -6,3 +6,5 @@ dist/
 fonts/
 ios/
 node_modules/
+tools/clips/out/
+tools/clips/old/

@@ -1,0 +1,14 @@
+{
+  "name": "vesper-clips",
+  "private": true,
+  "description": "Outils pour filmer des clips du jeu (hors du jeu publié).",
+  "type": "module",
+  "scripts": {
+    "scene": "node run-scene.mjs",
+    "edit": "node edit.mjs",
+    "clip": "node clip.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}

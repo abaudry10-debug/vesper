@@ -1,0 +1,111 @@
+{
+  "brand": "AFTERGLOW",
+  "scenes": {
+    "prompt": {
+      "capture": "../../../../../afterglow-lab/film/x1-prompt"
+    },
+    "jeu": {
+      "capture": "../../../../../afterglow-lab/film/x1-jeu"
+    }
+  },
+  "output": "../../out/export/extra-01-A-trou-noir-v2.mp4",
+  "segments": [
+    {
+      "source": "jeu",
+      "from": "swallow1-1.4",
+      "to": "swallow1+0.5",
+      "crop": "screen",
+      "transition": "cut",
+      "hook": {
+        "text": "I asked AI to put a black hole in a paddle game.",
+        "to": 1.9,
+        "instant": true
+      },
+      "react": {
+        "at": "swallow1",
+        "kind": "!"
+      },
+      "punch": [
+        {
+          "at": "swallow1",
+          "zoom": 1.25,
+          "dur": 0.5
+        }
+      ]
+    },
+    {
+      "source": "prompt",
+      "from": 0.2,
+      "to": "building+0.4",
+      "crop": "screen",
+      "subs": [
+        {
+          "text": "The *prompt:*",
+          "to": 1.6
+        }
+      ]
+    },
+    {
+      "source": "jeu",
+      "from": 0.3,
+      "to": "swallow4+0.6",
+      "crop": "screen",
+      "subs": [
+        {
+          "text": "The ball *bends* around it…",
+          "to": 3.6
+        },
+        {
+          "text": "…and sometimes it *falls* *in.*",
+          "from": 3.6,
+          "to": 7.5
+        },
+        {
+          "text": "Two AIs. One *hungry* black hole.",
+          "from": 8,
+          "to": 12
+        },
+        {
+          "text": "The black hole is *winning.*",
+          "from": 12.2
+        }
+      ],
+      "react": [
+        {
+          "at": "swallow1",
+          "kind": "!"
+        },
+        {
+          "at": "swallow2",
+          "kind": "!"
+        },
+        {
+          "at": "swallow3",
+          "kind": "…"
+        },
+        {
+          "at": "swallow4",
+          "kind": "!"
+        }
+      ],
+      "punch": [
+        {
+          "at": "swallow1",
+          "zoom": 1.2,
+          "dur": 0.5
+        },
+        {
+          "at": "swallow4",
+          "zoom": 1.2,
+          "dur": 0.5
+        }
+      ]
+    }
+  ],
+  "endCard": {
+    "title": "AFTERGLOW",
+    "slogan": "Built with AI. One pixel at a time.",
+    "cta": "Follow for the next build",
+    "duration": 2.5
+  }
+}

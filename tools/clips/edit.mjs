@@ -496,7 +496,7 @@ function pixelIn(inp, bw, bh, g, d = 0.2) {
  * L'accroche du style écran : la boîte de dialogue du jeu (crème, bord encre), au-dessus de l'écran ;
  * le texte s'y tape lettre par lettre, avec un petit bip, comme dans le jeu.
  */
-function dialog(text, a, b) {
+function dialog(text, a, b, instant = false) {
   const box = FRAME.hook, pad = 30;
   // deux lignes au plus : on réduit la taille si le texte est long
   let size = 64, lines;
@@ -523,10 +523,11 @@ function dialog(text, a, b) {
     return `0:${String(Math.floor(cs / 6000) % 60).padStart(2, '0')}:${String(Math.floor(cs / 100) % 60).padStart(2, '0')}.${String(cs % 100).padStart(2, '0')}`;
   };
   const shown = [...full];
-  for (let k = 1; k <= shown.length; k++) {
-    const s0 = a + 0.12 + (k - 1) / cps, s1 = k < shown.length ? a + 0.12 + k / cps : b;
+  // instant : tout le texte dès la première image (ouverture « à froid », pour ne pas perdre ceux qui balaient)
+  for (let k = instant ? shown.length : 1; k <= shown.length; k++) {
+    const s0 = instant ? a : a + 0.12 + (k - 1) / cps, s1 = k < shown.length ? a + 0.12 + k / cps : b;
     events.push(`Dialogue: 0,${ts(s0)},${ts(s1)},Dlg,,0,0,0,,{\\an7\\pos(${x + pad},${y + pad - 6})}${shown.slice(0, k).join('').replace(/\n/g, '\\N')}`);
-    if (k % 2 === 1 && shown[k - 1] !== ' ') sfx('type', s0, 0.4);
+    if (!instant && k % 2 === 1 && shown[k - 1] !== ' ') sfx('type', s0, 0.4);
   }
   const file = join(work, `dlg${assN++}.ass`);
   writeFileSync(
@@ -556,7 +557,7 @@ function overlays(seg, dur, outro) {
   // l'accroche : gros texte en haut, dès la première image (2,5 s par défaut)
   const hook = typeof seg.hook === 'string' ? { text: seg.hook } : seg.hook;
   if (hook?.text) {
-    if (FR && hook.style !== 'band') v.push(...dialog(hook.text, hook.from ?? 0, hook.to ?? Math.min(dur, 2.5)));
+    if (FR && hook.style !== 'band') v.push(...dialog(hook.text, hook.from ?? 0, hook.to ?? Math.min(dur, 2.5), hook.instant));
     else v.push(...band(hook.text, { y: hook.y ?? 400, size: hook.size ?? 80, max: hook.max, a: hook.from ?? 0, b: hook.to ?? Math.min(dur, 2.5) }));
     sfx('pop', hook.from ?? 0, 0.8);
   }

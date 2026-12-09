@@ -1,6 +1,7 @@
 // Le centre de clonage, au jour 3 : la salle des serveurs vue à travers les verrières (l'eau entre encore
 // par un tuyau éclaté), la salle des pompes (suivre les tuyaux pour trouver la bonne vanne, puis pomper à
 // marée basse), le disjoncteur, le cœur de mémoire, et Oskar qui fait le guet puis rejoint le héros.
+import { A } from './lang/index.js';
 import type { Game } from '../../engine/game.js';
 import { view } from '../../engine/game.js';
 import { sfx } from '../../engine/audio.js';
@@ -204,58 +205,58 @@ function valveFail(g: Game, lines: string[]) {
   const n = s.fails;
   ui.say(lines, () => {
     if (n === 2 || n === 5)
-      window.setTimeout(() => ui.say(['Je tourne les vannes au petit bonheur… Ça ne mènera à rien.', 'Il faudrait d’abord suivre chaque tuyau jusqu’au bout, et lire les plaques.']), 500);
+      window.setTimeout(() => ui.say(A().centre.n), 500);
   });
 }
 
 export function turnValve(g: Game, id: string) {
   if (g.flags.has('inflowCut')) {
-    return ui.say([id === 'vanneA' || id === 'vanneC' ? 'Cette vanne est fermée. Le jet ne coule plus.' : 'Mieux vaut ne plus toucher aux autres vannes.']);
+    return ui.say([id === 'vanneA' || id === 'vanneC' ? A().centre.turnValve : A().centre.turnValve_2]);
   }
-  const rearm = 'CLAC. Dans tout le réseau, la pression remonte d’un coup. Le système se réarme : toutes les vannes se rouvrent seules.';
+  const rearm = A().centre.rearm;
   if (id === 'vanneD') {
     return valveFail(g, [
-      'Je ferme la vanne. Un long grincement.',
-      'Une alarme hurle : « CUVES DE CULTURE — CIRCULATION COUPÉE ».',
+      A().centre.rearm_2,
+      A().centre.rearm_3,
       rearm,
-      'Derrière la petite vitre, le jet reprend de plus belle.',
+      A().centre.rearm_4,
     ]);
   }
   if (id === 'vanneB') {
     return valveFail(g, [
-      'Je ferme la vanne. Un long grincement.',
-      'Quelque part en ville, les fontaines ont dû s’arrêter… L’alarme se met à hurler.',
+      A().centre.rearm_5,
+      A().centre.rearm_6,
       rearm,
-      'Derrière la petite vitre, le jet continue de tomber dans la salle des serveurs.',
+      A().centre.rearm_7,
     ]);
   }
   const mine = id === 'vanneA' ? 'vanneAFermee' : 'vanneCFermee';
   if (g.flags.has(mine)) {
     g.flags.delete(mine);
     sfx.select();
-    return ui.say(['Je rouvre la vanne. Derrière la petite vitre, le jet reprend de plus belle.']);
+    return ui.say(A().centre.mine);
   }
   // le refroidissement coupé alors que la dérivation est ouverte : elle prend le relais, en grand
   if (id === 'vanneA' && !g.flags.has('vanneCFermee')) {
     return valveFail(g, [
-      'Je ferme la vanne. Le tuyau tremble, puis se tait…',
-      'Un sifflement, de l’autre côté de la salle. Un autre tuyau se met à cogner.',
-      'Derrière la petite vitre, le jet redouble !',
+      A().centre.mine_2,
+      A().centre.mine_3,
+      A().centre.mine_4,
       rearm,
     ]);
   }
   g.flags.add(mine);
   sfx.select();
   if (id === 'vanneC') {
-    return ui.say(['Je ferme la vanne. Le tuyau tremble, puis se tait.'], () => {
-      window.setTimeout(() => ui.say(['Derrière la petite vitre, le jet faiblit… mais continue de couler.', 'Un autre tuyau l’alimente encore.']), 900);
+    return ui.say(A().centre.mine_5, () => {
+      window.setTimeout(() => ui.say(A().centre.mine_6), 900);
     });
   }
-  ui.say(['Je ferme la vanne. Le deuxième tuyau tremble, puis se tait.'], () => {
+  ui.say(A().centre.mine_7, () => {
     g.flags.add('inflowCut');
     st(g).cutAt = g.time;
     window.setTimeout(() => {
-      ui.say(['Derrière la petite vitre, le jet faiblit… et s’arrête.', 'L’eau ne rentre plus. Reste à vider la salle : la pompe, là.'], () => {
+      ui.say(A().centre.mine_8, () => {
         g.api.clue('azJet');
         g.api.clue('azl10');
         g.save();
@@ -265,27 +266,23 @@ export function turnValve(g: Game, id: string) {
 }
 
 export function usePump(g: Game) {
-  if (g.flags.has('drained')) return ui.say(['La pompe est arrêtée. La salle des serveurs est vide.']);
+  if (g.flags.has('drained')) return ui.say(A().centre.usePump);
   if (!g.flags.has('crankOn')) {
-    if (g.items.has('manivelle')) return ui.say(['Il manque le levier de la pompe.', '(La manivelle est dans mon sac.)']);
+    if (g.items.has('manivelle')) return ui.say(A().centre.usePump_2);
     return ui.say(
-      ['Une grosse pompe : « VIDANGE — SALLE DES SERVEURS → RIVIÈRE ».', 'Le levier a été retiré. Il ne reste qu’un axe carré.', 'Une étiquette, dessous : « MANIVELLE : ARMOIRE DE SECOURS — SALLE DE CULTURE ».'],
+      A().centre.usePump_3,
       () => g.api.clue('azlManivelle'),
     );
   }
-  if (!g.flags.has('inflowCut')) return ui.say(['La manivelle est en place.', 'Inutile de pomper tant que l’eau entre encore.']);
+  if (!g.flags.has('inflowCut')) return ui.say(A().centre.usePump_4);
   if (levelNow(g) > 0.35) {
     sfx.bump();
-    return ui.say([
-      'Je tourne la manivelle. La pompe force, le cadran grimpe dans le rouge.',
-      'Un cadran « RIVIÈRE » est au maximum : la sortie est sous l’eau, la marée est haute. L’eau revient aussitôt.',
-      'Il faudrait attendre que la marée redescende.',
-    ]);
+    return ui.say(A().centre.usePump_5);
   }
   sfx.select();
   g.locked = true;
   st(g).drainAt = g.time;
-  ui.say(['Je tourne la manivelle. La pompe se met à ronronner.', 'Derrière la petite vitre, le niveau baisse…'], () => {
+  ui.say(A().centre.usePump_6, () => {
     window.setTimeout(() => {
       g.flags.add('drained');
       g.locked = false;
@@ -293,7 +290,7 @@ export function usePump(g: Game) {
       g.api.clue('azVidange');
       g.api.clue('azl11');
       g.save();
-      ui.say(['La salle des serveurs est vide. La porte vitrée s’est déverrouillée.']);
+      ui.say(A().centre.usePump_7);
     }, 3200);
   });
 }
@@ -302,25 +299,25 @@ export function usePump(g: Game) {
 export function useCrank(g: Game): boolean {
   const [fx, fy] = g.facing();
   if (g.map.id !== 'pompes' || fx !== 10 || fy !== 8) {
-    ui.say(['La manivelle de vidange. Elle va sur la pompe, dans la salle des pompes.']);
+    ui.say(A().centre.useCrank);
     return true;
   }
   g.items.delete('manivelle');
   g.flags.add('crankOn');
   sfx.select();
-  ui.say(['J’emboîte la manivelle sur l’axe de la pompe. Clac.'], () => usePump(g));
+  ui.say(A().centre.useCrank_2, () => usePump(g));
   return true;
 }
 
 export function useBreaker(g: Game) {
-  if (g.flags.has('powerOn')) return ui.say(['Le disjoncteur est enclenché. Le courant passe.']);
+  if (g.flags.has('powerOn')) return ui.say(A().centre.useBreaker);
   g.locked = true;
   openBreaker((ok) => {
     g.locked = false;
     if (!ok) return;
     g.flags.add('powerOn');
     st(g).powerAt = g.time;
-    ui.say(['Les néons s’allument un à un. L’écran mural grésille.', 'Au centre, le cœur de mémoire s’éclaire… À peine. Quelques lumières, sur des milliers.'], () => g.save());
+    ui.say(A().centre.openBreaker, () => g.save());
   });
 }
 
@@ -330,16 +327,7 @@ export function oskarJoins(g: Game) {
   sfx.door();
   window.setTimeout(() => {
     ui.say(
-      [
-        'Des pas, derrière moi. Oskar.',
-        '« J’ai entendu le disjoncteur. Personne n’est venu, ne t’en fais pas. »',
-        'Il lit l’écran, longtemps.',
-        '« PX-07… Ce n’est pas un code d’Aurore. Les nôtres commencent tous par AU. »',
-        '« Mais AU-01… C’est le code de la commandante. Elle savait. Depuis l’an 3. »',
-        '« PX… Ça vient de Vesper. La seule copie des souvenirs de tout le monde est partie là-dedans. »',
-        '« Avec elle, on pourrait refaire le chargement. Correctement, cette fois. »',
-        '« Pas un mot à la commandante. Pas encore. Il faut d’abord savoir ce qu’est ce PX-07. »',
-      ],
+      A().centre.oskarJoins,
       () => {
         g.flags.add('pxFound');
         g.api.clue('azPX07');

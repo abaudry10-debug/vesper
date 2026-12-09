@@ -1,5 +1,7 @@
 // Les documents qu'on ouvre en grand : le schéma du transfert, dans la salle des serveurs (un écran) ;
 // la courbe d'effacement, en relevé numérique (console des pilotes) ou croquée à la main (carnet du médecin).
+import { UI } from '../../engine/lang/index.js';
+import { A } from './lang/index.js';
 import { drawDigits } from './timepass.js';
 
 function popup(id: string, html: string, canvas: { w: number; h: number; pixel: boolean }, done: () => void) {
@@ -33,8 +35,8 @@ function popup(id: string, html: string, canvas: { w: number; h: number; pixel: 
   const cvHtml = `<canvas class="${canvas.pixel ? 'px' : ''}" width="${canvas.w * k}" height="${canvas.h * k}"></canvas>`;
   el.innerHTML = `<div class="panel">${html.replace(
     '<canvas></canvas>',
-    canvas.pixel ? cvHtml : `<div class="zoomer">${cvHtml}</div><p class="hint">Touche le dessin pour zoomer.</p>`,
-  ).replace('<canvas>', cvHtml)}<button class="menu primary">Fermer</button></div>`;
+    canvas.pixel ? cvHtml : `<div class="zoomer">${cvHtml}</div><p class="hint">${A().html.zoomHint}</p>`,
+  ).replace('<canvas>', cvHtml)}<button class="menu primary">${UI().controls.close}</button></div>`;
   const zoomer = el.querySelector('.zoomer') as HTMLElement | null;
   if (zoomer) zoomer.onclick = () => zoomer.classList.toggle('on');
   host.appendChild(el);
@@ -87,14 +89,7 @@ const body = (c: CanvasRenderingContext2D, x: number, y: number, h: number, col:
 export function openCloneSchema(done: () => void) {
   const c = popup(
     'az-schema',
-    `<h3>MISSION AURORE — LE TRANSFERT</h3><canvas></canvas>
-    <ol>
-      <li><b>Vesper.</b> La navette Aurore part avec <b>12 pilotes</b>. À bord : les <b>données biologiques</b> des 4 212 habitants. 212 ans de voyage.</li>
-      <li><b>Azura.</b> Les pilotes cultivent les <b>clones</b>, un corps par habitant, et construisent les <b>cuves réceptrices</b>.</li>
-      <li><b>Le grand départ.</b> Sur Vesper, chacun s’allonge dans sa <b>capsule</b>. L’antenne du spatioport envoie toutes les <b>mémoires</b> sur 47,2.</li>
-      <li><b>L’arrivée.</b> Les mémoires sont reçues par le <b>serveur du centre de clonage</b>, puis chargées dans les nouveaux corps.</li>
-    </ol>
-    <p class="note">Copie d’origine : spatioport de Vesper. Copie locale : ce serveur.</p>`,
+    A().html.transfer,
     { w: 160, h: 112, pixel: true },
     done,
   );
@@ -194,12 +189,7 @@ const memoryLeft = (t: number) => (1 - 0.022 * t) / (1 + Math.exp((t - 11) * 5))
 export function openCurveDigital(done: () => void) {
   const c = popup(
     'az-courbe',
-    `<h3>FIXATION DES SOUVENIRS — COLONIE</h3><canvas></canvas>
-    <ol>
-      <li><b>An 0 à 10 :</b> perte lente. Un mot, un nom, une date.</li>
-      <li><b>An 3 :</b> la copie locale est noyée. Second chargement annulé.</li>
-      <li><b>An 11 :</b> la chute. Tout part d’un coup.</li>
-    </ol>`,
+    A().html.curveDigital,
     { w: 140, h: 76, pixel: true },
     done,
   );
@@ -233,8 +223,7 @@ export function openCurveDigital(done: () => void) {
 export function openCurveHand(done: () => void) {
   const c = popup(
     'az-croquis',
-    `<h3>LE CARNET DU MÉDECIN</h3><canvas></canvas>
-    <p class="hand">Mesuré sur 30 sujets, an 0 → an 3.<br>La pente est faible… mais elle se creuse.<br>Si rien n’est fait : <u>effondrement vers l’an 10-11</u>.<br><b>Second chargement — au plus vite !</b></p>`,
+    A().html.curveHand,
     { w: 320, h: 190, pixel: false },
     done,
   );
@@ -277,8 +266,8 @@ export function openCurveHand(done: () => void) {
   seg(52, 156, 51, 22); seg(51, 22, 47, 29); seg(51, 22, 56, 29);
   c.fillStyle = ink;
   c.font = 'italic 15px "Snell Roundhand","Bradley Hand","Segoe Script","Comic Sans MS",cursive';
-  c.fillText('mémoire', 34, 16);
-  c.fillText('années', 262, 187);
+  c.fillText(A().schemas.Y_2, 34, 16);
+  c.fillText(A().schemas.Y_3, 262, 187);
   for (const t of [0, 3, 6, 9, 12]) {
     seg(X(t), 150, X(t), 156, 1.2);
     c.fillText(String(t), X(t) - 4, 172);
@@ -297,7 +286,7 @@ export function openCurveHand(done: () => void) {
   line(pred, 1.6, [5, 4]);
   // aujourd'hui (an 3)
   seg(X(3), 152, X(3), 40, 1);
-  c.fillText('auj. (an 3)', X(3) + 5, Y(0.62));
+  c.fillText(A().schemas.x, X(3) + 5, Y(0.62));
   // l'effondrement, entouré deux fois
   c.strokeStyle = ink;
   c.lineWidth = 1.3;
@@ -307,9 +296,9 @@ export function openCurveHand(done: () => void) {
     c.stroke();
   }
   c.fillText('?!', X(11) + 26, Y(0.5) - 34);
-  c.fillText('mauvais chargement = pente plus raide', X(3.4), Y(0.42));
-  c.fillText('tout part', X(6.4), Y(0.3));
-  c.fillText("d'un coup", X(6.4), Y(0.3) + 15);
+  c.fillText(A().schemas.x_2, X(3.4), Y(0.42));
+  c.fillText(A().schemas.x_3, X(6.4), Y(0.3));
+  c.fillText(A().schemas.x_4, X(6.4), Y(0.3) + 15);
   seg(X(8.8), Y(0.3) - 4, X(9.7), Y(0.38), 1.2);
 }
 
@@ -317,7 +306,7 @@ export function openCurveHand(done: () => void) {
 /** Le liège d'Oskar : ce qu'il a remarqué, relié par des fils rouges. Il voit que tout le monde oublie… sans comprendre pourquoi. */
 export function openOskarWall(done: () => void) {
   const W = 360, H = 250;
-  const c = popup('az-mur', `<h3>LE MUR D’OSKAR</h3><canvas></canvas>`, { w: W, h: H, pixel: false }, done);
+  const c = popup('az-mur', A().html.wall, { w: W, h: H, pixel: false }, done);
   const HAND = '"Snell Roundhand","Bradley Hand","Segoe Script","Comic Sans MS",cursive';
   let seed = 3;
   const rnd = () => {
@@ -337,33 +326,34 @@ export function openOskarWall(done: () => void) {
 
   interface Card { x: number; y: number; w: number; h: number; col: string; rot: number; draw: () => void }
   const cards: Card[] = [];
+  let cardW = 0; // la largeur de la fiche en cours : un texte trop long (selon la langue) est resserré
   const write = (lines: string[], x: number, y: number, size: number, col = '#24264a', font = HAND, lh = 1.15) => {
     c.fillStyle = col;
     c.font = `${font === HAND ? 'italic ' : ''}${size}px ${font}`;
-    lines.forEach((l, i) => c.fillText(l, x, y + i * size * lh));
+    lines.forEach((l, i) => c.fillText(l, x, y + i * size * lh, cardW ? cardW - x - 3 : undefined));
   };
   const card = (x: number, y: number, w: number, h: number, col: string, draw: () => void) => {
     cards.push({ x, y, w, h, col, rot: (rnd() - 0.5) * 0.09, draw });
   };
   // 0 — les bulletins, tous pareils
   card(16, 18, 96, 66, '#f2e9dc', () => {
-    write(['BULLETIN', 'Pleine eau :', '6 h · 18 h'], 6, 20, 9, '#3a5a6a', 'monospace', 1.35);
+    write(['BULLETIN', A().schemas.card, A().schemas.card_2], 6, 20, 9, '#3a5a6a', 'monospace', 1.35);
     c.strokeStyle = '#d02a2a'; c.lineWidth = 2;
     c.beginPath(); c.ellipse(32, 41, 28, 8, -0.1, 0, Math.PI * 2); c.stroke();
-    write(['Depuis quand ??'], 6, 62, 11, '#d02a2a');
+    write(A().schemas.card_3, 6, 62, 11, '#d02a2a');
   });
   // 1 — ses propres relevés
   card(130, 12, 100, 86, '#fffdf4', () => {
-    write(['Mes relevés :', 'J1 : 6 h', 'J2 : 7 h', 'J3 : 8 h'], 8, 22, 12);
-    write(['ça ne colle pas !'], 8, 78, 12, '#d02a2a');
+    write(A().schemas.card_4, 8, 22, 12);
+    write(A().schemas.card_5, 8, 78, 12, '#d02a2a');
     c.fillStyle = '#d02a2a'; c.fillRect(8, 81, 84, 1);
   });
   // 2 — an 3
-  card(146, 116, 70, 42, '#fff0a0', () => write(['AN 3'], 10, 34, 22, '#24264a'));
+  card(146, 116, 70, 42, '#fff0a0', () => write(A().schemas.card_6, 10, 34, 22, '#24264a'));
   // 3 — le centre
-  card(18, 112, 108, 48, '#e8f0f4', () => write(['Centre de clonage :', 'fermé… pourquoi ?'], 6, 24, 11));
+  card(18, 112, 108, 48, '#e8f0f4', () => write(A().schemas.card_7, 6, 24, 11));
   // 4 — le second chargement
-  card(128, 184, 118, 44, '#f2e9dc', () => write(['Second chargement ??', '(le médecin en parlait)'], 6, 22, 11));
+  card(128, 184, 118, 44, '#f2e9dc', () => write(A().schemas.card_8, 6, 22, 11));
   // 5 — Iris
   card(258, 14, 78, 98, '#f8f8f0', () => {
     c.fillStyle = '#2a2436'; c.fillRect(7, 7, 64, 60);
@@ -371,14 +361,14 @@ export function openOskarWall(done: () => void) {
     px(0, 0, 16, 15, '#6a7aa0');
     px(5, 3, 6, 2, '#d8d0c8'); px(5, 5, 6, 5, '#e8c8a0'); px(6, 7, 1, 1, '#24264a'); px(9, 7, 1, 1, '#24264a');
     px(7, 9, 2, 1, '#a86a5a'); px(3, 10, 10, 5, '#3a4a7a'); px(7, 11, 2, 1, '#ffd45e');
-    write(['ELLE SAIT.'], 12, 88, 14, '#d02a2a');
+    write(A().schemas.px, 12, 88, 14, '#d02a2a');
   });
   // 6 — Nora
-  card(250, 128, 98, 58, '#e0f0e0', () => write(['Nora a oublié', 'le nom de', 'sa sœur.'], 8, 22, 12));
+  card(250, 128, 98, 58, '#e0f0e0', () => write(A().schemas.px_2, 8, 22, 12));
   // 7 — Mme Ilda (un post-it)
-  card(16, 174, 104, 64, '#fff07a', () => write(['Mme Ilda m’a dit', 'bonjour 3 fois.', 'Comme si j’étais', 'nouveau.'], 6, 21, 11));
+  card(16, 174, 104, 64, '#fff07a', () => write(A().schemas.ildaCard, 6, 21, 11));
   // 8 — le post-it à moitié arraché
-  card(258, 194, 88, 48, '#ffd0e0', () => write(['Lac, 6 h : RIEN.', 'Eau à 8 h.', 'NOTER TOUT.'], 6, 20, 10));
+  card(258, 194, 88, 48, '#ffd0e0', () => write(A().schemas.px_6, 6, 20, 10));
 
   // les fils rouges, tendus d'une punaise à l'autre (dessous les fiches)
   const pin = (k: number): [number, number] => [cards[k].x + cards[k].w / 2, cards[k].y + 4];
@@ -401,6 +391,7 @@ export function openOskarWall(done: () => void) {
     c.fillRect(3, 3, k.w, k.h);
     c.fillStyle = k.col;
     c.fillRect(0, 0, k.w, k.h);
+    cardW = k.w;
     k.draw();
     c.restore();
   }
@@ -416,7 +407,7 @@ export function openOskarWall(done: () => void) {
 /** La nuit du second chargement : le mur d'Oskar, réduit à cinq fiches. Une ancre retrouvée, un tampon. */
 export function openAnchorWall(done: boolean[], cb: () => void) {
   const W = 360, H = 250;
-  const c = popup('az-ancres', `<h3>LES CINQ FICHES D’OSKAR</h3><canvas></canvas>`, { w: W, h: H, pixel: false }, cb);
+  const c = popup('az-ancres', A().html.anchors, { w: W, h: H, pixel: false }, cb);
   const HAND = '"Snell Roundhand","Bradley Hand","Segoe Script","Comic Sans MS",cursive';
   let seed = 11;
   const rnd = () => {
@@ -435,11 +426,11 @@ export function openAnchorWall(done: boolean[], cb: () => void) {
   c.lineWidth = 6;
   c.strokeRect(3, 3, W - 6, H - 6);
   const cards: [string, string[], string][] = [
-    ['JOSS', ['Dort : dans sa cabane', 'de pêche, au bord de l’eau.'], '#fffdf4'],
-    ['NORA VEY', ['Dort : sous un lampadaire,', 'sur la place.'], '#e0f0e0'],
-    ['TOM', ['Dort : au pied de la tour', 'de l’horloge.'], '#fff0a0'],
-    ['LA MAÎTRESSE', ['Dort : à l’école,', 'à son bureau.'], '#ffd0e0'],
-    ['MME ILDA', ['Dort : devant son étal,', 'sur la place.'], '#e8f0f4'],
+    ['JOSS', A().schemas.v, '#fffdf4'],
+    [A().schemas.v_2, A().schemas.v_3, '#e0f0e0'],
+    ['TOM', A().schemas.v_4, '#fff0a0'],
+    [A().schemas.v_5, A().schemas.v_6, '#ffd0e0'],
+    [A().schemas.v_7, A().schemas.v_8, '#e8f0f4'],
   ];
   const pos: [number, number][] = [[18, 16], [190, 16], [104, 92], [18, 166], [190, 166]];
   cards.forEach(([name, lines, col], i) => {
@@ -455,7 +446,7 @@ export function openAnchorWall(done: boolean[], cb: () => void) {
     c.font = `bold 13px ${HAND}`;
     c.fillText(name, 8, 18);
     c.font = `italic 11px ${HAND}`;
-    lines.forEach((l, k) => c.fillText(l, 8, 32 + k * 11));
+    lines.forEach((l, k) => c.fillText(l, 8, 32 + k * 11, w - 14));
     if (done[i]) {
       // le tampon : « SOUVENU »
       c.save();
@@ -464,7 +455,8 @@ export function openAnchorWall(done: boolean[], cb: () => void) {
       c.strokeStyle = 'rgba(42,157,154,0.9)'; c.lineWidth = 2.5;
       c.strokeRect(-36, -12, 72, 24);
       c.fillStyle = 'rgba(42,157,154,0.95)'; c.font = 'bold 13px monospace';
-      c.fillText('SOUVENU', -29, 5);
+      c.textAlign = 'center';
+      c.fillText(A().schemas.stamp, 0, 5);
       c.restore();
     }
     c.restore();

@@ -4,6 +4,8 @@
 // Au laboratoire Lazare, Pixel dort, éteint, au pied de la capsule 07. La BS-1 du pod mobile est vide :
 // on la recharge sur la grande plaque solaire de la place, on la branche sur Pixel… qui grogne contre le
 // robot, jusqu'à reconnaître la voix du héros dans le haut-parleur.
+import { localized } from '../../engine/i18n.js';
+import { A } from './lang/index.js';
 import type { Game } from '../../engine/game.js';
 import { sfx } from '../../engine/audio.js';
 import { P, T, dogSprite, paintFallenRobot } from '../../engine/sprites.js';
@@ -17,10 +19,10 @@ export const isR7 = (g: Game) => g.map.id.startsWith('r7');
 // ---------- les lieux : les cartes du chapitre 1, onze ans plus tard ----------
 // On reprend la ville, le laboratoire Lazare et le hangar du spatioport tels quels. Les portes vers
 // les autres lieux sont ensevelies sous le sable ; les objets ne servent plus, sauf ceux de la mission.
-const KEEP: Record<string, [string, string]> = {
-  vesper: ['r7Ville', 'Vesper — onze ans plus tard'],
-  lab: ['r7Lab', 'Vesper — le laboratoire Lazare'],
-  spatioportInt: ['r7Hangar', 'Vesper — le spatioport'],
+const KEEP: Record<string, [string, () => string]> = {
+  vesper: ['r7Ville', () => A().r7.isR7],
+  lab: ['r7Lab', () => A().r7.isR7_2],
+  spatioportInt: ['r7Hangar', () => A().r7.isR7_3],
 };
 // le robot de patrouille, c'est nous ; Pixel n'est plus là où on l'avait trouvé ; les cartes mémoire ont été lues
 const DROP = new Set(['robot', 'pixelOff', 'pixelSleep', 'memoCard1', 'memoCard6']);
@@ -38,7 +40,7 @@ function cloneMap(srcId: string, extra: MapObject[]): GameMap {
     } else n.script = o.door ? 'r7Loin' : o.script ? 'r7Vieux' : undefined;
     objects.push(n);
   }
-  return { ...src, id, name, rows: [...src.rows], objects: [...objects, ...extra] };
+  return localized({ ...src, id, rows: [...src.rows], objects: [...objects, ...extra] }, () => ({ name: name() }));
 }
 
 export const R7_MAPS: Record<string, GameMap> = {
@@ -73,7 +75,7 @@ export function updateR7(g: Game, dt: number) {
   const shade = shadeAt(g, g.x, g.y);
   if (!shade && temp > 45 && !g.flags.has('r7SunHint')) {
     g.flags.add('r7SunHint');
-    ui.say(['Iris (radio) : « Tu chauffes ! Rapproche-toi des bâtiments : la bande d’ombre à leur pied. »']);
+    ui.say(A().r7.shade);
   }
   const next = Math.max(15, Math.min(100, temp + (shade ? -22 : 9) * dt));
   g.counters.r7temp = next;
@@ -84,7 +86,7 @@ export function updateR7(g: Game, dt: number) {
     if (g.counters.r7charge >= CHARGE_TIME) {
       g.flags.add('bs1Charged');
       sfx.success();
-      ui.toast('La BS-1 est chargée.');
+      ui.toast(A().r7.next);
     }
   }
 }
@@ -110,7 +112,7 @@ function overheat(g: Game) {
       overheating = false;
       if (!g.flags.has('r7HeatTalk')) {
         g.flags.add('r7HeatTalk');
-        ui.say(['Iris (radio) : « Il a disjoncté. Laisse-le refroidir… Voilà, il se relève. »', '« Longe les bâtiments, cette fois. Leur ombre le protège. »']);
+        ui.say(A().r7.overheat);
       }
     }, 1000);
   }, 3500);
@@ -352,7 +354,7 @@ export function renderR7(g: Game, c: CanvasRenderingContext2D, w: number, h: num
   c.fillStyle = Math.floor(g.time * 1.5) % 2 ? '#ff5a5a' : '#6a2a2a';
   c.fillRect(6, 7, 3, 3);
   c.fillStyle = '#bff3f6';
-  c.fillText('R-7  LIAISON 47,2', 12, 5);
+  c.fillText(A().r7.v, 12, 5);
   const temp = g.counters.r7temp ?? 20;
   const bx = w - 50, by = 6;
   c.fillStyle = '#14101c'; c.fillRect(bx - 1, by - 1, 42, 6);
@@ -365,7 +367,7 @@ export function renderR7(g: Game, c: CanvasRenderingContext2D, w: number, h: num
     c.fillRect(0, 0, w, h);
     c.font = '9px monospace';
     c.fillStyle = Math.floor(g.time * 3) % 2 ? '#ff5a5a' : '#ffd45e';
-    c.fillText('SURCHAUFFE — REFROIDISSEMENT…', Math.round(w / 2 - 70), Math.round(h * 0.3));
+    c.fillText(A().r7.bx, Math.round(w / 2 - 70), Math.round(h * 0.3));
   }
   if (temp > 80) {
     c.fillStyle = `rgba(255,60,40,${0.12 + 0.08 * Math.sin(g.time * 10)})`;
@@ -378,54 +380,54 @@ export function renderR7(g: Game, c: CanvasRenderingContext2D, w: number, h: num
 const say = (lines: string[], then?: () => void) => ui.say(lines, then);
 
 const OLD: Record<string, string[]> = {
-  note: ['Un vieux papier. Le soleil a tout effacé.'],
-  sign: ['Un panneau, décoloré par onze ans de soleil.'],
-  signLeft: ['Un panneau, décoloré par onze ans de soleil.'],
-  signRight: ['Un panneau, décoloré par onze ans de soleil.'],
-  signDown: ['Un panneau, décoloré par onze ans de soleil.'],
-  thermometer: ['Le vieux thermomètre de rue. L’aiguille est bloquée tout en haut.', 'Iris (radio) : « Au soleil, tu chauffes. À l’ombre des murs, tu refroidis. »'],
-  car: ['Une épave de voiture, à moitié ensevelie.'],
-  crate: ['Une caisse, ensablée.'],
-  monument: ['La plaque des missions. Le sable a recouvert les noms.'],
-  poster: ['L’affiche du programme LAZARE. Elle est presque blanche.'],
-  terminal: ['Un terminal. L’écran est mort.'],
-  terminalOff: ['Un terminal. L’écran est mort.'],
-  book: ['Un registre, gonflé par la chaleur. Les pages collent entre elles.'],
-  locker: ['Un casier, vide.'],
-  lockerOpen: ['Un casier, vide.'],
-  heatAlert: ['L’alarme de chaleur. Elle ne sonne plus depuis longtemps.'],
-  shelf: ['Une étagère, couverte de sable.'],
-  missionBoard: ['Le tableau des missions. Le sable s’est glissé jusque derrière la vitre.'],
-  varnDesk: ['Le bureau du Dr Varn. Personne n’y a touché.'],
+  get note() { return A().r7.note; },
+  get sign() { return A().r7.sign; },
+  get signLeft() { return A().r7.signLeft; },
+  get signRight() { return A().r7.signRight; },
+  get signDown() { return A().r7.signDown; },
+  get thermometer() { return A().r7.thermometer; },
+  get car() { return A().r7.car; },
+  get crate() { return A().r7.crate; },
+  get monument() { return A().r7.monument; },
+  get poster() { return A().r7.poster; },
+  get terminal() { return A().r7.terminal; },
+  get terminalOff() { return A().r7.terminalOff; },
+  get book() { return A().r7.book; },
+  get locker() { return A().r7.locker; },
+  get lockerOpen() { return A().r7.lockerOpen; },
+  get heatAlert() { return A().r7.heatAlert; },
+  get shelf() { return A().r7.shelf; },
+  get missionBoard() { return A().r7.missionBoard; },
+  get varnDesk() { return A().r7.varnDesk; },
 };
 
 export function r7Interact(g: Game, obj: MapObject | undefined): boolean {
   if (!isR7(g) || !obj) return false;
   switch (obj.id) {
     case 'r7_archiveTerm':
-      say(['L’ordinateur des archives du spatioport. Le dossier MISSION_AURORE : vide.', 'C’est ici que Pixel s’était branché, pour se recharger.']);
+      say(A().r7.r7Interact);
       return true;
     case 'r7_capsule07':
       if (g.flags.has('bs1Taken')) {
-        say(['Ma capsule. Mon corps dort là-dedans. Le vrai. Celui d’avant.', 'Je n’arrive pas à regarder plus longtemps.']);
+        say(A().r7.r7Interact_2);
         return true;
       }
-      say(['Ma capsule. Fermée, couverte de poussière. Mon corps dort là-dedans.', 'Sur le flanc, le logement de l’amorce. La BS-1 y est toujours : c’est elle qui m’a envoyé là-bas.', 'Je la retire avec la pince de R-7. Le voyant est éteint : elle est vide.', 'Iris (radio) : « Une batterie solaire ? Pose-la en plein soleil. Sur la place des Missions, il y a une plaque de recharge. »'], () => {
+      say(A().r7.r7Interact_3, () => {
         g.flags.add('bs1Taken');
         g.items.add('bs1Vide');
         sfx.item();
-        ui.toast('Objet obtenu : BS-1 (vide)');
+        ui.toast(A().r7.say);
         g.api.clue('r7l2');
         g.save();
       });
       return true;
     case 'r7_capsuleA':
     case 'r7_capsuleB':
-      say(['Une capsule givrée. Une forme immobile, sous le givre.', 'Quelqu’un, sur Azura, a son esprit. Et a perdu ses souvenirs.']);
+      say(A().r7.say_2);
       return true;
     case 'r7Plaque':
       if (g.flags.has('bs1Charged') && !g.flags.has('bs1PickedUp')) {
-        say(['La BS-1 brille d’un bleu franc. Pleine.', 'Je la reprends.'], () => {
+        say(A().r7.say_3, () => {
           g.flags.add('bs1PickedUp');
           g.items.add('battery');
           sfx.item();
@@ -435,21 +437,21 @@ export function r7Interact(g: Game, obj: MapObject | undefined): boolean {
         return true;
       }
       if (g.flags.has('bs1OnPlate') && !g.flags.has('bs1Charged')) {
-        say(['La BS-1 charge, posée sur la plaque. Le voyant clignote.', 'Mieux vaut attendre à l’ombre.']);
+        say(A().r7.say_4);
         return true;
       }
-      say(['Une plaque de recharge solaire, au milieu de la place des Missions. En plein soleil.', ...(g.items.has('bs1Vide') ? ['(La BS-1 vide est dans mon sac.)'] : [])]);
+      say([A().r7.say_5, ...(g.items.has('bs1Vide') ? A().r7.say_6 : [])]);
       return true;
     case 'r7Pixel':
-      say(['Pixel.', 'Couché au pied de ma capsule, exactement là où je l’ai laissé. Les yeux fermés. Éteint.', 'Le petit panneau solaire de son dos est fendu. Il n’a plus aucune énergie.', 'Betti (radio), dans un souffle : « Pixel… »', ...(g.items.has('battery') ? ['(La BS-1 chargée est dans mon sac.)'] : [])]);
+      say(['Pixel.', A().r7.say_7, A().r7.say_8, A().r7.say_9, ...(g.items.has('battery') ? A().r7.say_10 : [])]);
       return true;
   }
   if (!obj.id.startsWith('r7_')) return false;
   if (obj.script === 'r7Loin') {
-    say([obj.sprite ? 'La porte est ensevelie sous le sable.' : 'Une dune bouche le passage.', 'Iris (radio) : « Ne t’éloigne pas : le signal faiblit. Le laboratoire, la place, le spatioport. »']);
+    say([obj.sprite ? A().r7.say_11 : A().r7.say_12, A().r7.say_13]);
     return true;
   }
-  say(OLD[obj.sprite] ?? ['Couvert de sable. Onze ans ont passé.']);
+  say(OLD[obj.sprite] ?? A().r7.say_14);
   return true;
 }
 
@@ -461,22 +463,18 @@ export function r7PixelGrowl(g: Game, fx: number, fy: number): boolean {
   if (g.map.id !== 'r7Lab' || !g.flags.has('pixelWake') || g.flags.has('pixelOn') || fx !== 3 || fy !== 3) return false;
   const nuts = ((readLegacy().vesper?.data?.achievements as string[] | undefined) ?? []).includes('nut10') ? 1 : 0;
   pixelMood = 'growl';
-  say(['Pixel grogne. Il ne voit qu’une machine.', 'J’appuie sur le bouton du haut-parleur de R-7.', '« Pixel… C’est moi. »'], () => {
+  say(A().r7.nuts, () => {
     pixelMood = 'calm';
     say(
       [
-        'Le grognement s’arrête net. Pixel penche la tête.',
-        ...(nuts > 0 ? ['« Tu te souviens de l’écrou ? Je te le lançais, et tu me le rapportais. »'] : ['« Tu m’as attendu tout ce temps… »']),
-        'Il s’approche. Il renifle les chenilles du robot, longtemps.',
+        A().r7.say_15,
+        ...(nuts > 0 ? A().r7.say_16 : A().r7.say_17),
+        A().r7.say_18,
       ],
       () => {
         pixelMood = 'wag';
         say(
-          [
-            'Puis sa queue se met à battre. De plus en plus fort.',
-            'Betti (radio), en larmes : « Pixel ! C’est lui ! »',
-            'Oskar (radio) : « Ramène-le au spatioport. L’antenne et les archives sont là-bas. »',
-          ],
+          A().r7.say_19,
           () => {
       g.flags.add('pixelOn');
       g.pixel = { x: 3, y: 3, dir: 'down', moving: null };
@@ -501,19 +499,19 @@ export function r7UseItem(g: Game, id: string): boolean {
       g.flags.add('bs1OnPlate');
       g.counters.r7charge = 0;
       sfx.clank();
-      say(['Je pose la BS-1 sur la plaque. Un petit voyant jaune s’allume, et clignote.', 'Elle va mettre un moment à charger. Mieux vaut attendre à l’ombre.']);
-    } else say(['La BS-1, vide. Il faudrait la recharger : sur la plaque solaire de la place, en plein soleil.']);
+      say(A().r7.r7UseItem);
+    } else say(A().r7.r7UseItem_2);
     return true;
   }
   if (id === 'battery') {
     if (g.map.id === 'r7Lab' && fx === 3 && fy === 3 && !g.flags.has('pixelWake')) {
       g.items.delete('battery');
-      say(['Je branche la BS-1 sur le dos de Pixel.', 'Un ronronnement. Son œil s’allume, d’un bleu vif.', 'Pixel bondit sur ses pattes… et recule d’un coup, les oreilles plaquées.', 'Il grogne. Face à lui, il n’y a qu’un robot inconnu.'], () => {
+      say(A().r7.r7UseItem_3, () => {
         g.flags.add('pixelWake');
         sfx.pixelWhine();
         g.save();
       });
-    } else say(['La BS-1, pleine. Il faudrait la brancher sur Pixel.']);
+    } else say(A().r7.say_20);
     return true;
   }
   return false;
@@ -531,7 +529,7 @@ export function saveRobot(g: Game) {
 
 /** Rendre les commandes (depuis le sac) : on revient sur Azura, le robot reste où il est. */
 export function quitR7(g: Game) {
-  ui.confirm('Rendre les commandes et revenir sur Azura ? R-7 restera là où il est.', () => {
+  ui.confirm(A().r7.quitR7, () => {
     saveRobot(g);
     if (g.flags.has('pixelOn') && !g.flags.has('pixelSent')) {
       g.flags.add('r7PixelFollow');
@@ -546,9 +544,9 @@ export function quitR7(g: Game) {
     window.setTimeout(() => {
       restoreBag(g);
       g.save();
-      ui.say(['Je lâche les commandes. Sur l’écran, R-7 s’immobilise.', 'Oskar : « La liaison reste ouverte jusqu’à ce soir. Reprends quand tu veux, à la console. »']);
+      ui.say(A().r7.quitR7_2);
     }, 1300);
-  }, undefined, ['Rendre les commandes', 'Rester']);
+  }, undefined, [A().r7.quitR7_3, A().html.stay]);
 }
 
 export function startR7(g: Game) {
@@ -575,31 +573,20 @@ export function startR7(g: Game) {
     g.counters.r7temp = 30;
     g.warp(R7_ORDER[g.counters.r7m ?? 0] ?? 'r7Ville', g.counters.r7x ?? 30, g.counters.r7y ?? 14, 'down');
     window.setTimeout(() => say(g.flags.has('pixelSent')
-      ? ['L’image revient. R-7 est toujours là, à côté du vieux corps de Pixel.']
-      : ['L’image revient. R-7 attend, là où je l’ai laissé.', '(Les commandes se rendent depuis le sac.)']), 1200);
+      ? A().r7.resume
+      : A().r7.resume_2), 1200);
     return;
   }
   g.counters.r7temp = 20;
   g.warp('r7Ville', 30, 14, 'down');
   window.setTimeout(() => {
     say(
-      [
-        'Une image granuleuse, de travers. Du sable, collé contre l’objectif.',
-        'Une rue de Vesper. Je la connais. Le robot est couché sur le flanc, au milieu de la chaussée.',
-        'Le robot de patrouille. Celui que j’avais trouvé renversé ici, il y a onze ans. « Dernier appel… »',
-        'Je bouge les commandes.',
-      ],
+      A().r7.resume_3,
       () => {
         g.flags.add('r7Up');
         sfx.clank();
         window.setTimeout(() => say(
-          [
-            'L’image bascule… et se redresse. Le robot se relève.',
-            'Oskar (radio) : « Il en restait un qui marche ! Son matricule : R-7. Il répond ? »',
-            'Iris (radio) : « Attention à la chaleur : il n’a pas été entretenu depuis onze ans. Longe les bâtiments : leur ombre le protège. Au milieu des rues, en plein soleil, il va griller. »',
-            'Betti (radio) : « Retrouve-le. Je t’en prie. »',
-            '(Pour rendre les commandes et revenir sur Azura : « Commandes de R-7 », dans le sac.)',
-          ],
+          A().r7.resume_4,
           () => {
             g.api.clue('r7l1');
             g.save();
@@ -633,6 +620,6 @@ export function restoreBag(g: Game) {
 /** Le vieux corps de Pixel, dans le hangar. */
 export function r7Body(g: Game, fx: number, fy: number): boolean {
   if (g.map.id !== 'r7Hangar' || !g.flags.has('pixelBody') || fx !== g.counters.r7bx || fy !== g.counters.r7by) return false;
-  say(['Le vieux corps de Pixel, au pied de l’ordinateur. Éteint, comme le jour où je l’ai trouvé.', 'Il est parti. Pas lui : juste son corps.']);
+  say(A().r7.r7Body);
   return true;
 }

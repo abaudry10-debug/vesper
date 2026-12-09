@@ -1,5 +1,6 @@
 // Les souvenirs que Pixel projette, la nuit du second chargement : un par colon, celui qui tient
 // à son ancre. Petites scènes en pixel art (160 × 112), dans l'esprit des souvenirs du chapitre 1.
+import { A } from './lang/index.js';
 import { MH, MW, type Memory } from '../../engine/content.js';
 
 type Ctx = CanvasRenderingContext2D;
@@ -80,10 +81,10 @@ function lake(c: Ctx, t: number) {
   for (let x = 6; x < 70; x += 14) r(c, x, 75, 2, 10, '#553826');
 }
 const JOSS_M: Memory = {
-  title: 'Le premier poisson',
+  get title() { return A().ancresSouvenirs.title; },
   tableaux: [
     {
-      caption: 'An 0. Le premier soir au bord du lac.',
+      get caption() { return A().ancresSouvenirs.caption; },
       dur: 5,
       draw: (c, t) => {
         lake(c, t);
@@ -103,7 +104,7 @@ const JOSS_M: Memory = {
       },
     },
     {
-      caption: '« Le jour, l’heure, la marée. J’écrirai tout. Pour ne jamais oublier. »',
+      caption: A().ancresSouvenirs.caption_2,
       dur: 5.5,
       draw: (c, t) => {
         lake(c, t);
@@ -119,10 +120,10 @@ const JOSS_M: Memory = {
 
 // ---------- Nora : le premier bulletin ----------
 const NORA_M: Memory = {
-  title: 'Le premier bulletin',
+  get title() { return A().ancresSouvenirs.title_2; },
   tableaux: [
     {
-      caption: 'An 0. La première nuit au Bureau des eaux.',
+      get caption() { return A().ancresSouvenirs.caption_3; },
       dur: 5.5,
       draw: (c, t) => {
         r(c, 0, 0, MW, MH, '#1c1830');
@@ -144,7 +145,7 @@ const NORA_M: Memory = {
       },
     },
     {
-      caption: '« Six heures, dix-huit heures. Demain, une heure plus tard. Je recalculerai chaque matin. »',
+      caption: A().ancresSouvenirs.caption_4,
       dur: 5.5,
       draw: (c, t) => {
         r(c, 0, 0, MW, MH, '#efe3c8');
@@ -164,10 +165,10 @@ const NORA_M: Memory = {
 
 // ---------- Tom : la sirène neuve ----------
 const TOM_M: Memory = {
-  title: 'La sirène',
+  get title() { return A().ancresSouvenirs.title_3; },
   tableaux: [
     {
-      caption: 'An 1. Sur la place, la sirène toute neuve.',
+      get caption() { return A().ancresSouvenirs.caption_5; },
       dur: 5.5,
       draw: (c, t) => {
         sky(c, '#7ac8f0', '#d8f0f8', 90);
@@ -187,7 +188,7 @@ const TOM_M: Memory = {
       },
     },
     {
-      caption: '« Si l’eau monte, elle sonnera. Plus jamais personne au bord. »',
+      caption: A().ancresSouvenirs.caption_6,
       dur: 5,
       draw: (c, t) => {
         sky(c, '#7ac8f0', '#d8f0f8', 90);
@@ -203,10 +204,10 @@ const TOM_M: Memory = {
 
 // ---------- La maîtresse : la première leçon ----------
 const PROF_M: Memory = {
-  title: 'La première leçon',
+  get title() { return A().ancresSouvenirs.title_4; },
   tableaux: [
     {
-      caption: 'An 0. La première leçon. Personne n’avait encore oublié.',
+      get caption() { return A().ancresSouvenirs.caption_7; },
       dur: 5.5,
       draw: (c, t) => {
         r(c, 0, 0, MW, MH, '#e8e0f0'); r(c, 0, 84, MW, 28, '#c8bcd8');
@@ -221,7 +222,7 @@ const PROF_M: Memory = {
       },
     },
     {
-      caption: '« D’où venons-nous ? » — « De Vesper ! »',
+      caption: A().ancresSouvenirs.caption_8,
       dur: 5,
       draw: (c, t) => {
         r(c, 0, 0, MW, MH, '#e8e0f0'); r(c, 0, 84, MW, 28, '#c8bcd8');
@@ -249,10 +250,10 @@ function orchard(c: Ctx, t: number) {
   for (let i = 0; i < 8; i++) r(c, (i * 23 + t * 4) % MW, 20 + ((i * 11) % 30), 1, 1, 'rgba(255,255,255,0.8)');
 }
 const ILDA_M: Memory = {
-  title: 'Les premiers vergers',
+  get title() { return A().ancresSouvenirs.title_5; },
   tableaux: [
     {
-      caption: 'An 0. Les premiers fruits des vergers de la vallée.',
+      get caption() { return A().ancresSouvenirs.caption_9; },
       dur: 5.5,
       draw: (c, t) => {
         orchard(c, t);
@@ -262,7 +263,7 @@ const ILDA_M: Memory = {
       },
     },
     {
-      caption: '« Bienvenue ! Tiens, goûte-moi ça. »',
+      caption: A().ancresSouvenirs.caption_10,
       dur: 5.5,
       draw: (c, t) => {
         orchard(c, t);

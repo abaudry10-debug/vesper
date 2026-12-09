@@ -2,6 +2,7 @@
 // Le joueur rebranche la sirène (la pince de Tom, un câble de Betti) ; la ville évacue ; à 9 h la vague passe
 // par-dessus la passerelle. Joss est resté sur l'îlot, sa barque dérive : on la rattrape avec la canne,
 // on attend l'étale (10 h), et on rame jusqu'à lui.
+import { A } from './lang/index.js';
 import type { Game } from '../../engine/game.js';
 import { setHeatSound, sfx } from '../../engine/audio.js';
 import { T } from '../../engine/sprites.js';
@@ -18,34 +19,28 @@ export function useCable(g: Game): boolean {
   const [fx, fy] = g.facing();
   const sir = g.map.id === 'ville' && g.map.objects.find((o) => o.id === 'sirene');
   if (!sir || sir.x !== fx || sir.y !== fy) {
-    ui.say(['Un petit câble électrique, neuf. Ça peut servir.']);
+    ui.say(A().jour4.sir);
     return true;
   }
   if (!g.flags.has('jour4') || !g.flags.has('j4Moons')) {
-    ui.say(['La sirène. Tom l’a débranchée : elle sonnait pour rien.', 'Je n’ai aucune raison d’y toucher.']);
+    ui.say(A().jour4.sir_2);
     return true;
   }
   if (!g.items.has('pince')) {
-    ui.say(['Les vieux fils sont grillés. Il faudrait une pince pour les couper et brancher le câble.', 'Tom en a toujours une à la main.']);
+    ui.say(A().jour4.sir_3);
     return true;
   }
   g.items.delete('cable');
   g.flags.add('sireneOn');
   sfx.clank();
-  ui.say(['Je coupe les fils grillés avec la pince de Tom. Je branche le câble.', 'Un déclic. Puis un hurlement, au-dessus de la place.'], () => {
+  ui.say(A().jour4.sir_4, () => {
     setHeatSound(1, 0);
     ui.say(
-      [
-        '« Qu’est-ce que tu fais ?! » Tom accourt, puis s’arrête net.',
-        'Sur la place, tout le monde lève la tête.',
-        '« La sirène… » murmure Mme Ilda. « Quand la sirène sonne… »',
-        '« …on évacue les zones à risque », répond quelqu’un. « Toujours. »',
-        'Les gens se mettent à monter, depuis le bord du lac.',
-      ],
+      A().jour4.sir_5,
       () => {
         g.api.clue('azSirene');
         g.locked = true;
-        timePass(hour(g), 9, 'La sirène hurle. Tout le monde quitte le bord du lac et monte vers la place. Nora regarde son bulletin, puis le lac.', () => {
+        timePass(hour(g), 9, A().jour4.sir_6, () => {
           g.locked = false;
           g.warp('ville', 17, 15, 'down');
           window.setTimeout(() => startWave(g), 900);
@@ -58,7 +53,7 @@ export function useCable(g: Game): boolean {
 
 function startWave(g: Game) {
   g.locked = true;
-  ui.say(['9 h. Le lac est étrangement lisse. Puis il recule, loin, d’un coup.'], () => {
+  ui.say(A().jour4.startWave, () => {
     g.locked = true;
     wave = { t0: performance.now() };
     setHeatSound(0.7, 1);
@@ -70,15 +65,7 @@ function startWave(g: Game) {
       g.locked = false;
       g.save();
       ui.say(
-        [
-          'La vague a passé la passerelle, traversé le jardin… et s’est arrêtée au pied des maisons.',
-          'Là où tout le monde se tenait il y a une heure.',
-          'Betti arrive en courant.',
-          '« Tu as vu ça ? Sans la sirène… »',
-          '« Joss ! Il était sur l’île, de l’autre côté du lac ! »',
-          '« Et sa barque… La vague l’a arrachée de son ponton. Regarde, elle a dérivé jusque devant notre ponton ! »',
-          '« Sans barque, il ne peut plus revenir… »',
-        ],
+        A().jour4.startWave_2,
         () => {
           g.api.clue('azVague');
           g.save();
@@ -145,14 +132,14 @@ export function drawBoat(c: CanvasRenderingContext2D, x: number, y: number) {
 /** La barque, au ponton : on ne part qu'à l'étale. */
 export function useBoat(g: Game) {
   if (g.flags.has('jossSaved')) {
-    ui.say(['La barque de Joss, bien amarrée au ponton.', 'Joss est en sécurité. Pas besoin de repartir sur le lac.']);
+    ui.say(A().jour4.useBoat);
     return;
   }
   if (hour(g) < ETALE) {
-    ui.say(['La barque de Joss, amarrée au ponton.', 'Mais le courant tire encore très fort vers le large. Je n’arriverais jamais jusqu’à l’île.', 'Il faut attendre que l’eau s’arrête de bouger. L’étale.'], () => g.api.clue('azl15'));
+    ui.say(A().jour4.useBoat_2, () => g.api.clue('azl15'));
     return;
   }
-  ui.say(['L’eau ne bouge plus. C’est l’étale.', 'Je saute dans la barque. Joss est de l’autre côté de l’île, tout au sud du lac.'], () => {
+  ui.say(A().jour4.useBoat_3, () => {
     g.flags.add('enBarque');
     g.flags.add('barqueOut');
     g.warp('ville', 16, 25, 'down');
@@ -166,17 +153,9 @@ export const boatBlocked = (g: Game, x: number, y: number): boolean | undefined 
 
 /** Joss, sur la rive sud de l'île : on l'aborde en barque. */
 export function jossIlot(g: Game) {
-  if (!g.flags.has('enBarque')) return ui.say(['Joss !']);
+  if (!g.flags.has('enBarque')) return ui.say(A().jour4.jossIlot);
   ui.say(
-    [
-      '« Toi ! »',
-      'Joss est trempé, accroché à une racine, au bord de l’eau.',
-      '« J’ai entendu la sirène. J’ai cru que c’était encore une erreur. Le bulletin disait calme… »',
-      '« Et puis l’eau est montée d’un coup. Ma barque a été arrachée du ponton. Je ne savais plus quoi faire. »',
-      '« Avant, j’aurais su. Tous les trente jours… C’était dans mon carnet. »',
-      'Je lui tends la main. Il se hisse dans la barque.',
-      '« Ramène-nous. Vite, avant que l’eau se remette à bouger. »',
-    ],
+    A().jour4.jossIlot_2,
     () => {
       g.flags.add('jossAboard');
       g.flags.add('jossLeft');
@@ -190,12 +169,12 @@ export function dock(g: Game, fx: number, fy: number): boolean {
   if (!g.flags.has('enBarque')) return false;
   const ch = g.map.rows[fy]?.[fx];
   if (ch === 'j') {
-    ui.say([g.flags.has('jossAboard') ? 'Le ponton de Joss. On rentre : la ville est au nord.' : 'Le petit ponton de Joss, vide. Lui est de l’autre côté de l’île, au sud.']);
+    ui.say([g.flags.has('jossAboard') ? A().jour4.ch : A().jour4.ch_2]);
     return true;
   }
   if (ch !== '=') return false;
   if (!g.flags.has('jossAboard')) {
-    ui.say(['Pas sans Joss. Il est sur l’île, tout au sud du lac.']);
+    ui.say(A().jour4.ch_3);
     return true;
   }
   g.flags.delete('enBarque');
@@ -208,15 +187,7 @@ export function dock(g: Game, fx: number, fy: number): boolean {
   if (!first) return true;
   window.setTimeout(() => {
     ui.say(
-      [
-        'Sur la passerelle, on nous attend. Betti, Nora, Tom, Mme Ilda, Oskar.',
-        'Joss pose le pied sur la passerelle. Betti le serre dans ses bras.',
-        'Nora, toute pâle : « J’ai recopié. Chaque matin, j’ai recopié les heures du premier jour. Je ne m’en rendais même pas compte. »',
-        '« Sans la sirène… » Tom ne finit pas sa phrase.',
-        'Plus loin, sur les marches du centre des pilotes, la commandante regarde le lac, sans un mot. Puis elle rentre.',
-        'Oskar me rejoint, à voix basse : « Tu as vu son visage ? Elle savait. Il est temps qu’elle parle. »',
-        '« Au centre des pilotes. Betti, viens aussi. »',
-      ],
+      A().jour4.first,
       () => {
         g.api.clue('azJoss4');
         g.flags.add('j4Oskar');
@@ -269,24 +240,7 @@ export function confession(g: Game) {
   window.setTimeout(() => {
     g.locked = false;
     ui.say(
-      [
-        'Le centre des pilotes. Une grande table, une console, un écran qui montre Azura vue du ciel.',
-        'La commandante est là, debout. Elle ne se retourne pas.',
-        'Oskar : « AU-01, Iris. Ton code. Sur le serveur du centre de clonage. »',
-        'Un long silence.',
-        '« …Ferme la porte, Oskar. »',
-        '« L’an 3. La grande marée a noyé la salle des serveurs. La copie de nos souvenirs était perdue. Le second chargement, impossible. »',
-        '« Il restait la copie d’origine, sur Vesper. J’ai demandé le transfert, par la liaison 47,2. »',
-        '« Le dossier était vide. Une seule ligne : transfert intégral vers l’appareil PX-07. Je n’ai jamais su ce que c’était. »',
-        '« Si j’avais dit que nos souvenirs étaient perdus, peut-être pour toujours… La colonie avait trois ans. Elle se serait effondrée. »',
-        '« Alors j’ai mis en place des habitudes. La leçon du matin. Le bulletin. La sirène. Pour que les gestes tiennent, quand les souvenirs partiraient. »',
-        'Elle se retourne enfin.',
-        '« Ce matin, mes habitudes ont failli coûter la vie à Joss. »',
-        'Derrière nous, Betti a tout entendu.',
-        '« PX-07… »',
-        '« Maman donnait des numéros à ses prototypes. Ses plans sont à l’atelier ! »',
-        'Elle sort en courant.',
-      ],
+      A().jour4.confession,
       () => {
         g.flags.add('j4Confession');
         g.api.clue('azAveu');
@@ -301,17 +255,17 @@ export function confession(g: Game) {
 export function plans(g: Game, sawMemo6: boolean) {
   ui.say(
     [
-      'Betti a étalé de vieux plans sur l’établi. Des feuilles jaunies, venues de Vesper.',
-      '« COMPAGNON ROBOTIQUE — PROTOTYPE PX-07 »',
-      '« Batterie : BS-1. Port de maintenance compatible archives. Mémoire : non effaçable. »',
-      'Dans un coin, un croquis : un chien robot, à l’œil bleu.',
-      '« Avant que je lui donne un nom, Maman l’appelait comme ça. PX-07. »',
-      '« C’est Pixel. »',
+      A().jour4.plans,
+      A().jour4.plans_2,
+      A().jour4.plans_3,
+      A().jour4.plans_4,
+      A().jour4.plans_5,
+      A().jour4.plans_6,
       ...(sawMemo6
-        ? ['Le dossier vide du spatioport. Pixel, branché sur l’ordinateur pour se recharger…', 'Il a tout aspiré. Les souvenirs de tout le monde.']
-        : ['Pixel. Le chien que j’ai laissé là-bas, endormi sur Vesper.', 'C’est lui qui a emporté les souvenirs de tout le monde.']),
-      '« Une mémoire de machine ne s’efface pas », dit Betti. « Si Pixel les a… ils sont intacts. »',
-      '« Il faut aller le chercher. »',
+        ? A().jour4.plans_7
+        : A().jour4.plans_8),
+      A().jour4.plans_9,
+      A().jour4.plans_10,
     ],
     () => {
       g.flags.add('j4Plans');
@@ -321,18 +275,7 @@ export function plans(g: Game, sawMemo6: boolean) {
       g.flags.add('j4Soir');
       window.setTimeout(() => {
         ui.say(
-          [
-            'La porte s’ouvre. Oskar, et la commandante, essoufflés.',
-            'Iris : « Le centre des pilotes a une antenne. La liaison 47,2 marche dans les deux sens. »',
-            'Oskar : « Sur Vesper, la ville avait des robots de patrouille, reliés au réseau du spatioport. Ils sont costauds. Il doit bien en rester un en état de marche. »',
-            'Oskar : « Avec la liaison, on pourrait le piloter d’ici, à distance. »',
-            'Iris : « Et il faut le faire maintenant. Les deux lunes alignées, c’est aussi ce qui ouvre la liaison en grand. Ça n’arrive que tous les trente jours. »',
-            '« Ce soir, la fenêtre se referme. Après, il faudra attendre un mois. Et chaque jour, on oublie un peu plus. »',
-            'Betti regarde les pièces éparpillées sur son établi. La tête ronde, les pattes, l’œil éteint.',
-            '« Toutes ces pièces… C’était pour lui. Je ne le savais pas encore. »',
-            '« Moi, je finis son nouveau corps. Toi, va le chercher. Vite. »',
-            'Oskar : « On t’attend au centre des pilotes. »',
-          ],
+          A().jour4.plans_11,
           () => {
             g.flags.add('j4Plan');
             g.api.clue('azR7');

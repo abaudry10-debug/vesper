@@ -1,4 +1,5 @@
 // Chapitre 2 : Azura. Pour l'instant, la tranche verticale, jouable en mode développeur.
+import { A } from './lang/index.js';
 import './titleScene.js';
 import { playTheme, sfx } from '../../engine/audio.js';
 import type { Chapter } from '../../engine/chapter.js';
@@ -551,7 +552,7 @@ function updateFish(g: Game, dt: number) {
       g.flags.add('boatTail');
       st.fish = { x: x * T + T / 2, y: y * T + 10, kind: 'queue', t: 0, dur: 3.2, flip: dx < 0 };
       st.timer = 6;
-      if (!ui.dialogOpen()) window.setTimeout(() => ui.say(['Une queue immense jaillit de l’eau, juste à côté de la barque…', 'Et replonge. Je rame plus vite.']), 900);
+      if (!ui.dialogOpen()) window.setTimeout(() => ui.say(A().index.x), 900);
       return;
     }
   }
@@ -585,7 +586,7 @@ function updateFish(g: Game, dt: number) {
   if (boat && !g.flags.has('boatFish')) {
     g.flags.add('boatFish');
     window.setTimeout(() => {
-      if (!ui.dialogOpen()) ui.say(['Quelque chose de très grand passe sous la barque.', 'La coque tremble. Je rame plus vite.']);
+      if (!ui.dialogOpen()) ui.say(A().index.kind);
     }, 700);
   }
   // la première fois : on le remarque, et le journal le note
@@ -593,7 +594,7 @@ function updateFish(g: Game, dt: number) {
     g.flags.add('fishSeen');
     window.setTimeout(() => {
       g.api.clue('azPoisson');
-      if (!ui.dialogOpen()) ui.say(['Là, dans le lac ! Quelque chose d’énorme…', 'Une crête d’épines, des lumières sur les flancs… et c’est reparti sous l’eau.']);
+      if (!ui.dialogOpen()) ui.say(A().index.kind_2);
     }, 900);
   }
 }
@@ -754,11 +755,11 @@ function tideRises(g: Game, h: number) {
   sfx.hiss();
   ui.say(
     [
-      'Un grondement sourd, venu du lac.',
-      'L’eau commence à monter. Des gens quittent en hâte le bord du lac.',
-      `Il est ${h} h. D’après le bulletin, elle devrait déjà être pleine.`,
-      'La sirène reste muette. Les gens évacuent par habitude, sans même y penser.',
-      'Il se fait tard. Je verrai ça demain, à tête reposée… Rentrons dormir chez Betti.',
+      A().index.tideRises,
+      A().index.tideRises_2,
+      A().f.tideLate(h),
+      A().index.tideRises_3,
+      A().index.tideRises_4,
     ],
     () => {
       g.api.clue('azMaree');
@@ -770,23 +771,23 @@ function tideRises(g: Game, h: number) {
 
 // ---------- l'après-midi du jour 1 : aider Betti à l'atelier ----------
 const HELP: { id: string[]; flag: string; lines: string[] }[] = [
-  { id: ['etagere'], flag: 'help1', lines: ['Je prends la pince coupante sur l’étagère et je la tends à Betti.', '« Merci. Maintenant, tiens-moi cette tête, là, sur les pièces. »'] },
-  { id: ['pieces'], flag: 'help2', lines: ['Je tiens la tête ronde du robot pendant qu’elle visse.', 'Un œil éteint me regarde.', '« Parfait. Dernière chose : branche le câble, sur l’établi. »'] },
-  { id: ['etabli', 'etabli2'], flag: 'help3', lines: ['Je branche le câble.', 'L’œil du robot s’allume une seconde. Bleu.', 'Puis il s’éteint.', '« Pas encore… Il lui manque quelque chose. Je ne sais même pas quoi. »'] },
+  { id: ['etagere'], flag: 'help1', get lines() { return A().index.tideRises_5; } },
+  { id: ['pieces'], flag: 'help2', get lines() { return A().index.tideRises_6; } },
+  { id: ['etabli', 'etabli2'], flag: 'help3', get lines() { return A().index.tideRises_7; } },
 ];
-const HELP_HINT = ['« La pince coupante, sur l’étagère ! »', '« Tiens-moi la tête du robot, sur les pièces. »', '« Le câble, sur l’établi. »'];
+const HELP_HINT = () => A().index.HELP_HINT;
 const helpStep = (g: Game) => HELP.findIndex((h) => !g.flags.has(h.flag));
 
 function startHelp(g: Game) {
   g.flags.delete('helpNow');
   if (g.flags.has('helping')) {
-    ui.say([HELP_HINT[Math.max(0, helpStep(g))]]);
+    ui.say([HELP_HINT()[Math.max(0, helpStep(g))]]);
     return;
   }
   g.flags.add('helping');
   setHour(g, 14);
-  ui.showPlace('14 h');
-  ui.say(['« Tiens, rends-toi utile. »', 'Elle désigne un robot à moitié monté : une tête ronde, des pattes, un œil éteint.'], () => {
+  ui.showPlace(A().index.startHelp);
+  ui.say(A().index.startHelp_2, () => {
     // elle va s'installer près du robot, entre l'établi et les pièces
     g.locked = true;
     walks.set(g, {
@@ -796,7 +797,7 @@ function startHelp(g: Game) {
         const b = bettiObj(g, 'betti');
         if (b) b.npc!.dir = 'right';
         g.locked = false;
-        ui.say(['« Il me faut la pince coupante. Sur l’étagère, là-haut. »'], () => g.api.clue('azlAide'));
+        ui.say(A().index.b, () => g.api.clue('azlAide'));
       },
     });
   });
@@ -812,9 +813,9 @@ function helpAction(g: Game, id: string): boolean {
     if (helpStep(g) >= 0) return;
     // l'après-midi passe
     g.locked = true;
-    timePass(14, 18.5, 'L’après-midi passe. Elle me parle d’Azura, je lui parle de Vesper.', () => {
+    timePass(14, 18.5, A().index.k, () => {
       g.locked = false;
-      ui.say(['« Oh… Regarde la lumière, par la fenêtre. Le soleil se couche. »'], () => g.flags.add('lakeNow'));
+      ui.say(A().index.timePass, () => g.flags.add('lakeNow'));
     }, () => {
       g.flags.delete('helping');
       g.flags.add('helpDone');
@@ -916,7 +917,7 @@ function lakeScene(g: Game) {
   const fromBed = g.flags.has('lakeFromBed');
   g.flags.delete('lakeFromBed');
   ui.say(
-    [fromBed ? '« Attends ! Avant de dormir… »' : '« Viens avec moi, vite ! »', '« C’est l’heure où le lac s’allume. Il faut que tu voies ça au moins une fois. »', 'Betti sort de l’atelier. Je la suis.'],
+    [fromBed ? A().index.fromBed : A().index.fromBed_2, A().index.fromBed_3, A().index.fromBed_4],
     () => {
       const b = MAPS_AZ.ville.objects.find((o) => o.id === 'bettiLac')!;
       b.x = 7;
@@ -941,8 +942,8 @@ function atTheLake(g: Game) {
   if (b) b.npc!.dir = 'down';
   const st = fishState(g);
   st.timer = 60;
-  ui.showPlace('Le soir');
-  ui.say(['Le ciel a pris des couleurs de pêche et de lavande. Les lampadaires s’allument, un à un.', 'En bas, le lac s’illumine. Des milliers de petites lumières.', 'Puis l’eau se met à bouillonner, juste devant nous.'], () => {
+  ui.showPlace(A().index.st);
+  ui.say(A().index.st_2, () => {
     st.fish = { x: 13 * T + T / 2, y: 24 * T + 12, kind: 'tete', t: 0, dur: 14, flip: false };
     g.dir = 'left';
     if (b) b.npc!.dir = 'left';
@@ -950,20 +951,12 @@ function atTheLake(g: Game) {
       g.flags.add('fishSeen');
       g.api.clue('azPoisson');
       ui.say(
-        [
-          'Une tête immense sort de l’eau. Une couronne d’épines. Quatre yeux d’ambre, fendus.',
-          'Je recule d’un pas.',
-          '« N’aie pas peur. Lui, c’est le gardien du lac. »',
-          '« Personne ne l’a jamais vu en entier. Il ne montre qu’un bout de lui, de temps en temps. »',
-          '« Quand j’étais petite, je venais ici le soir. Je pensais à Pixel. »',
-          '« Il aurait aboyé après lui toute la nuit, j’en suis sûre. »',
-          'Le gardien nous fixe encore un instant… puis s’enfonce sans un bruit.',
-        ],
+        A().index.st_3,
         () => {
           if (st.fish) st.fish.t = Math.max(st.fish.t, st.fish.dur * 0.78);
           st.timer = 18;
           window.setTimeout(() => {
-            ui.say(['« Bon. Moi, je rentre. »', '« Le lit t’attend, quand tu veux. Ou profite un peu de la ville : la nuit, elle est belle. »'], () => {
+            ui.say(A().index.st_4, () => {
               g.locked = false;
               g.api.clue('azl4');
               // elle rentre chez elle, seule, par la passerelle
@@ -997,15 +990,7 @@ function moonGap(g: Game) {
 // ---------- jour 4 : le déclic, devant la tour de l'horloge ----------
 function grandeMaree(g: Game) {
   ui.say(
-    [
-      'Les deux lunes, alignées…',
-      'Le carnet de Joss : « Tous les trente jours, les deux lunes s’alignent : grande marée. Ne jamais rester au bord ce jour-là. »',
-      'C’est aujourd’hui.',
-      'Et l’eau monte une heure plus tard chaque jour : 6 h, 7 h, 8 h… Aujourd’hui, vers 9 h.',
-      'Le bulletin annonce 6 h. Et une journée calme. Tout le monde est au bord du lac.',
-      'Joss est sur son île, au bord de l’eau.',
-      'Il faut prévenir tout le monde du danger. Maintenant.',
-    ],
+    A().index.grandeMaree,
     () => {
       g.flags.add('j4Moons');
       g.api.clue('azGrande');
@@ -1026,7 +1011,7 @@ function night(g: Game) {
   el.style.cssText =
     'position:absolute;inset:0;z-index:4;background:#05060c;opacity:0;transition:opacity .9s;display:flex;align-items:center;justify-content:center;' +
     'color:#bff3f6;font:16px/1.4 inherit;letter-spacing:.12em;text-align:center;padding:24px;';
-  el.textContent = `JOUR ${next}`;
+  el.textContent = A().f.dayCard(next);
   screen.appendChild(el);
   g.locked = true;
   requestAnimationFrame(() => (el.style.opacity = '1'));
@@ -1041,26 +1026,26 @@ function night(g: Game) {
   window.setTimeout(() => {
     el.remove();
     g.locked = false;
-    ui.showPlace(`Jour ${next} — ${wakeHour(next)} h`);
+    ui.showPlace(A().f.dayPlace(next, wakeHour(next)));
     sfx.success();
     if (next === 2) {
-      ui.say(['« Debout, le dormeur ! »', 'Betti, déjà en salopette, une tasse fumante à la main.', '« Tu devrais passer à l’école ce matin, si tu veux continuer d’en apprendre plus sur la vie de la colonie. »', 'Bizarre. Le robot de patrouille, sur Vesper… Il avait un nom. R-quelque chose. Il m’échappe.'], () => {
+      ui.say(A().index.bt, () => {
         g.api.clue('azl5');
         g.save();
       });
     } else if (next === 3) {
-      ui.say(['« Debout ! »', 'Betti, une tasse à la main, l’air soucieux.', '« Joss est passé à l’aube, tout retourné. Son carnet de pêche est enfermé dans sa cabane, et il ne retrouve plus la clé. »', '« Il pêche toujours près du pont, sur le chemin des crêtes. Tu pourrais l’aider ? »', 'En me levant, une pensée m’arrête. Le hangar, sur Vesper… il était à gauche de la place, ou à droite ? Je le savais, hier.'], () => {
+      ui.say(A().index.bt_2, () => {
         g.api.clue('azl7');
         g.save();
       });
     } else if (next === 5) {
       g.flags.add('aube');
-      ui.say(['Betti me secoue doucement. Elle a les yeux rouges, et elle sourit.', '« Debout. Toute la ville va à l’école, ce matin. Toute la ville. »', '« La maîtresse a dit qu’elle avait une leçon à refaire. »'], () => {
+      ui.say(A().index.bt_3, () => {
         g.api.clue('azlAube');
         g.save();
       });
     } else if (next === 4) {
-      ui.say(['« Debout ! »', 'Betti, à la fenêtre, une tasse à la main.', '« Joss est parti pêcher sur son île à l’aube, de l’autre côté du lac, avec sa barque. Il avait retrouvé son carnet, il était tout content. »', '« Il dit que le bulletin annonce une journée calme. Tant mieux. »', '« Tu as vu le ciel, ce matin ? Les deux lunes sont presque l’une sur l’autre. »'], () => {
+      ui.say(A().index.bt_4, () => {
         g.api.clue('azl12');
         g.save();
       });
@@ -1170,17 +1155,13 @@ export const azura: Chapter = {
     playTheme('azuraJoie');
     g.heroAlpha = 0; // caché jusqu'à ce qu'il sorte de sa cuve
     const sky = skyOpening(() => {});
-    ui.say(['…', 'Du bleu.', 'Un ciel bleu… et deux lunes.', 'Au-dessus de l’horizon, une planète immense, cerclée d’anneaux.', 'L’air est frais. Il sent l’herbe… et le métal chaud.'], () => {
+    ui.say(A().index.sky, () => {
       ui.fade(() => {
         sky.close();
         g.blackout = false;
         startEmerge(g, () => {
           ui.showPlace(g.map.name);
-          ui.say([
-            'Je suis… sur Azura.',
-            'Ma cuve est ouverte. Toutes les autres aussi. Elles sont vides.',
-            '(Touche A pour examiner ce qui t’entoure. Ton journal garde la trace de tout ce que tu découvres.)',
-          ], () => g.api.clue('azl1'));
+          ui.say(A().index.startEmerge, () => g.api.clue('azl1'));
           setHour(g, 8);
         });
       });
@@ -1300,7 +1281,7 @@ export const azura: Chapter = {
       if (id === 'badge') {
         const [fx, fy] = g.facing();
         if (g.map.id !== 'cuves' || fx !== 27 || fy !== 8) {
-          ui.say(['Le badge d’Oskar. Il faudrait être devant la porte du centre de clonage.']);
+          ui.say(A().index.useItem);
           return true;
         }
         g.locked = true;
@@ -1314,11 +1295,11 @@ export const azura: Chapter = {
               g.items.delete('badge');
               g.flags.add('centreOpen');
               sfx.door();
-              ui.say(['Un déclic. La porte du centre s’entrouvre.', 'Je rends son badge à Oskar. « 4 212… Bien sûr. Comment j’ai pu oublier ça ? »'], () => g.save());
+              ui.say(A().index.useItem_2, () => g.save());
               return;
             }
             if (g.counters.codeFails >= 2) g.flags.add('codeHint');
-            if (fails) ui.say(['Le lecteur clignote en rouge.', g.flags.has('codeHint') ? 'Oskar, tout bas : « Ceux qu’on a ramenés… Une cuve pour chacun. Le registre, près des cuves, les compte. »' : 'Oskar, tout bas : « Le nombre de ceux qu’on a ramenés… »']);
+            if (fails) ui.say([A().index.useItem_3, g.flags.has('codeHint') ? A().index.useItem_4 : A().index.useItem_5]);
           },
         );
         return true;
@@ -1326,13 +1307,13 @@ export const azura: Chapter = {
       if (id === 'cleCabane') {
         const [fx, fy] = g.facing();
         if (g.map.id !== 'chemin' || fx !== 3 || fy !== 17) {
-          ui.say(['La clé de la cabane de Joss. Il faudrait être devant sa porte.']);
+          ui.say(A().index.useItem_6);
           return true;
         }
         g.items.delete('cleCabane');
         g.flags.add('cabaneOpen');
         sfx.door();
-        ui.say(['La clé tourne. Clac. La porte de la cabane s’ouvre.'], () => {
+        ui.say(A().index.useItem_7, () => {
           g.save();
           g.warp('cabane', 3, 4, 'up');
         });
@@ -1340,8 +1321,8 @@ export const azura: Chapter = {
       }
       if (id !== 'canne') return false;
       if (atJetty(g)) startFishing(g);
-      else if (g.map.rows[g.facing()[1]]?.[g.facing()[0]] === '~') ui.say(['Rien ne mord, ici. Joss pêchait toujours depuis son ponton.']);
-      else ui.say(['Il faudrait être au bord de l’eau.']);
+      else if (g.map.rows[g.facing()[1]]?.[g.facing()[0]] === '~') ui.say(A().index.useItem_8);
+      else ui.say(A().index.useItem_9);
       return true;
     },
     beforeInteract(g, obj, fx, fy) {
@@ -1379,7 +1360,7 @@ export const azura: Chapter = {
       if (r7Interact(g, obj)) return true;
       // au centre des pilotes : la console de la liaison 47,2
       if (obj?.id === 'console47' && g.flags.has('j4Plan') && !g.flags.has('r7On')) {
-        ui.say(g.flags.has('r7Started') ? ['La console de la liaison 47,2. Sur l’écran, l’image de R-7, immobile.', 'Je reprends les commandes.'] : ['Iris allume la console. « LIAISON 47,2 — VESPER ». Le cadran s’emballe, puis se stabilise.', 'Sur l’écran, une image tremblée apparaît : une rue ensablée, une lumière orange. Vesper.', 'Oskar me tend les commandes. « À toi. »', 'Sur l’écran, une image satellite de Vesper. Il faut d’abord trouver le robot, et s’y connecter.'], () => (g.flags.has('r7Started') ? startR7(g) : openSatellite(g, () => startR7(g))));
+        ui.say(g.flags.has('r7Started') ? A().index.beforeInteract : A().index.beforeInteract_2, () => (g.flags.has('r7Started') ? startR7(g) : openSatellite(g, () => startR7(g))));
         return true;
       }
       // en barque : accoster
@@ -1391,7 +1372,7 @@ export const azura: Chapter = {
       }
       // le jour 4 : rendre sa pince à Tom ; la barque ; Joss sur l'îlot
       if (obj?.id === 'tom' && g.flags.has('sireneOn') && g.items.has('pince') && !g.flags.has('oubli')) {
-        ui.say(['Je lui tends sa pince.', '« Garde-la encore un peu. Tu me la rendras. »', '« Je l’avais débranchée parce qu’elle sonnait pour rien. Elle ne sonnait pas pour rien. »']);
+        ui.say(A().index.beforeInteract_3);
         return true;
       }
       if (obj?.id === 'barqueQuai') {
@@ -1404,14 +1385,14 @@ export const azura: Chapter = {
       }
       // la cabane de Joss : les murs, sous le grand décor
       if (!obj && g.map.id === 'chemin' && g.map.rows[fy]?.[fx] === 'N') {
-        ui.say(['La cabane de pêche de Joss, sur ses pilotis. Des planches, un toit vert, un filet qui sèche.']);
+        ui.say(A().index.beforeInteract_4);
         return true;
       }
       // le ponton : on regarde l'eau (pour pêcher, il faut sortir la canne du sac)
       if (!obj && atJetty(g)) {
-        if (g.items.has('canne')) ui.say(['Le ponton de Joss. L’eau est claire, juste en dessous.', 'La canne de Joss est dans mon sac.']);
-        else if (g.flags.has('jour3') && !g.flags.has('cabaneOpen') && !g.items.has('cleCabane')) ui.say(['L’eau est claire, ici. Quelque chose brille, au fond.', 'Trop loin pour la main.']);
-        else ui.say(['Le ponton de Joss. L’eau est claire : on voit passer de petits poissons.']);
+        if (g.items.has('canne')) ui.say(A().index.beforeInteract_5);
+        else if (g.flags.has('jour3') && !g.flags.has('cabaneOpen') && !g.items.has('cleCabane')) ui.say(A().index.beforeInteract_6);
+        else ui.say(A().index.beforeInteract_7);
         return true;
       }
       // la navette, sous son grand décor
@@ -1421,7 +1402,7 @@ export const azura: Chapter = {
       }
       // Betti, le jour 2 avant l'école : « ce matin » seulement le matin
       if (obj?.id === 'betti' && day(g) === 2 && !g.flags.has('lesson2Heard') && g.flags.has('drawingSeen')) {
-        ui.say([hour(g) < 12 ? '« Tu devrais passer à l’école ce matin, si tu veux continuer d’en apprendre plus sur la vie de la colonie. »' : '« Tu devrais passer à l’école, si tu veux continuer d’en apprendre plus sur la vie de la colonie. »']);
+        ui.say([hour(g) < 12 ? A().index.beforeInteract_8 : A().index.beforeInteract_9]);
         return true;
       }
       // le centre de clonage : vannes, pompe, disjoncteur, serveur
@@ -1440,7 +1421,7 @@ export const azura: Chapter = {
       // chez Oskar : le mur de liège
       if (!obj && g.map.id === 'oskar' && fy === 1 && fx >= 2 && fx <= 6) {
         g.locked = true;
-        ui.say(['Le mur entier est couvert de liège. Des fiches, des photos, des fils rouges tendus dans tous les sens.'], () =>
+        ui.say(A().index.beforeInteract_10, () =>
           openOskarWall(() => {
             g.locked = false;
             g.api.clue('azMurOskar');
@@ -1450,11 +1431,11 @@ export const azura: Chapter = {
       }
       if (obj?.id === 'schemaClonage') {
         if (!g.flags.has('powerOn')) {
-          ui.say(['Un grand écran, éteint. Sans courant, rien à lire.']);
+          ui.say(A().index.openOskarWall);
           return true;
         }
         g.locked = true;
-        ui.say(['L’écran s’allume : un schéma, en quatre cases. « MISSION AURORE — LE TRANSFERT ».'], () =>
+        ui.say(A().index.openOskarWall_2, () =>
           openCloneSchema(() => {
             g.locked = false;
             g.api.clue('azSchema');
@@ -1465,25 +1446,18 @@ export const azura: Chapter = {
       if (obj?.id === 'carnetMedecin') {
         g.locked = true;
         ui.say(
-          [
-            'Le carnet de bord du médecin de la mission.',
-            '« Transfert réussi : 4 211 sur 4 212. Sujet 07 : signal non reçu. »',
-            '« Anomalies de mémoire chez certains sujets : un mot, un nom. Les souvenirs se fixent mal. »',
-            '« Prévoir un second chargement depuis la copie locale, pour les fixer. »',
-            '« Sujet 07 : s’il arrive un jour, il arrivera seul. Pas de copie, pas de seconde chance. »',
-            'Sur la page suivante, un croquis à main levée.',
-          ],
+          A().index.openCloneSchema,
           () =>
             openCurveHand(() => {
               g.locked = false;
-              ui.say(['Dessous, souligné deux fois : « Courbe d’effacement : lente une dizaine d’années, puis brutale. Sans second chargement, tout partira d’un coup. »', 'La dernière page date de l’an 3. Ensuite, plus rien.'], () => g.api.clue('azMedecin'));
+              ui.say(A().index.openCurveHand, () => g.api.clue('azMedecin'));
             }),
         );
         return true;
       }
       if (obj?.id === 'serveurPX') {
         if (!g.flags.has('powerOn')) {
-          ui.say(['Le serveur qui a survécu, sur son estrade. Éteint.', 'Il faudrait remettre le courant.']);
+          ui.say(A().index.openCurveHand_2);
           return true;
         }
         if (g.flags.has('pxFound')) return false;
@@ -1502,20 +1476,17 @@ export const azura: Chapter = {
         if (!g.flags.has('carnetRead')) {
           ui.say(
             g.flags.has('cabaneOpen')
-              ? ['« Tu as ouvert ma cabane ? Le carnet est sur la table. Rapporte-le-moi, tu veux ? »']
-              : ['« Mon carnet ! J’y notais toutes les marées, depuis des années. Il est dans ma cabane, de l’autre côté de la rivière. »', '« Et la clé… Je l’ai perdue en pêchant, devant la cabane. Ce matin ? Ou c’était hier ? »'],
+              ? A().index.wait
+              : A().index.wait_2,
             () => g.api.clue('azl7'),
           );
         } else {
           // dans le carnet, une note de sa main qu'il ne se rappelle pas avoir écrite : Oskar veut nous voir
-          const note = [
-            'Sur la dernière page, il s’arrête. « Tiens… “Dire au petit nouveau : Oskar veut le voir. La maison à l’étiquette.” »',
-            '« Oskar, le vieux pilote. Je l’ai croisé… quand, déjà ? Bah. C’est écrit, c’est que c’est vrai. »',
-          ];
+          const note = A().index.note;
           ui.say(
             g.flags.has('carnetGiven')
-              ? ['Joss feuillette son carnet, les sourcils froncés.', '« Merci encore, petit. Hm… C’est toi qui me l’as rapporté, hein ? »', ...(g.flags.has('oskarLead') ? [] : note)]
-              : ['« Tu l’as trouvé ! »', 'Il tourne les dernières pages, longtemps. Il s’arrête sur « Pourquoi je note ça, déjà ? ».', '« C’est mon écriture… Je ne me souviens pas d’avoir écrit ça. »', ...note],
+              ? [A().index.note_2, A().index.note_3, ...(g.flags.has('oskarLead') ? [] : note)]
+              : [A().index.note_4, A().index.note_5, A().index.note_6, ...note],
             () => {
               g.flags.add('carnetGiven');
               if (!g.flags.has('oskarLead')) {
@@ -1530,8 +1501,8 @@ export const azura: Chapter = {
       }
       if (obj?.id === 'joss' && day(g) >= 2) {
         if (levelNow(g) > 0.6) {
-          ui.say(['« Ah ! L’eau monte déjà ? »', 'Joss remonte sa ligne en vitesse.', '« J’avais complètement oublié qu’elle montait à cette heure-ci… Pourtant, je le savais par cœur. »', '« Avant, je notais tout dans mon carnet. Les heures, les poissons. Tous les jours. »'], () => g.api.clue('azJossOubli'));
-        } else ui.say(['« La pêche est bonne, aujourd’hui. »', '« L’eau ? Le bulletin le dit, sur la place. Moi, je me fie au bulletin. »']);
+          ui.say(A().index.note_7, () => g.api.clue('azJossOubli'));
+        } else ui.say(A().index.note_8);
         return true;
       }
       // la tour de l'horloge
@@ -1577,50 +1548,50 @@ export const azura: Chapter = {
       // le lit, au jour 2 : seulement le soir, et une fois la marée vue
       if (obj?.id === 'lit' && day(g) >= 2) {
         if (day(g) === 2 && !g.flags.has('tideWitnessed')) {
-          ui.say(['Pas encore sommeil. Je voudrais d’abord voir l’eau monter, une fois.', '(Le bulletin des eaux est sur la place. Un banc permet d’attendre.)']);
+          ui.say(A().index.openBulletin);
           return true;
         }
         if (day(g) === 3 && !g.flags.has('pxFound')) {
           ui.say(
             !g.flags.has('carnetGiven')
-              ? [g.flags.has('carnetRead') ? 'Pas encore sommeil. Je dois d’abord rendre son carnet à Joss, près du pont.' : 'Pas encore sommeil. Le carnet de Joss est toujours enfermé dans sa cabane, au bord de la rivière.']
+              ? [g.flags.has('carnetRead') ? A().index.openBulletin_2 : A().index.openBulletin_3]
               : !g.flags.has('oskarDeal')
-                ? ['Pas encore sommeil. Oskar voulait me voir : la maison à l’étiquette, en ville.']
-                : ['Pas encore sommeil. Oskar m’attend devant le centre de clonage, près des cuves.'],
+                ? A().index.openBulletin_4
+                : A().index.openBulletin_5,
           );
           return true;
         }
         if (day(g) === 3 && !g.flags.has('carnetRead')) {
-          ui.say(['Pas encore sommeil. Le carnet de Joss est toujours enfermé dans sa cabane, au bord de la rivière.']);
+          ui.say(A().index.openBulletin_6);
           return true;
         }
         if (day(g) === 4 && anchorsDone(g) === 5) {
-          ui.say(['Je m’allonge. Dehors, les pylônes brillent, turquoise, sur la ville endormie.'], () => night(g));
+          ui.say(A().index.openBulletin_7, () => night(g));
           return true;
         }
         if (day(g) === 4) {
-          ui.say(g.flags.has('chargeGlobal') ? ['Pas encore. Il reste des fiches sur le mur d’Oskar.'] : g.flags.has('j4Plan') ? ['Pas le temps de dormir : la liaison se referme ce soir.', 'Au centre des pilotes, vite.'] : ['Pas maintenant.']);
+          ui.say(g.flags.has('chargeGlobal') ? A().index.openBulletin_8 : g.flags.has('j4Plan') ? A().index.openBulletin_9 : A().index.openBulletin_10);
           return true;
         }
         if (day(g) >= 5) {
-          ui.say(['Pas maintenant.']);
+          ui.say(A().index.openBulletin_11);
           return true;
         }
         if (hour(g) < EVENING) {
-          ui.say([`Il n’est que ${hour(g)} h. Il fait encore jour.`, '(Un banc permet d’attendre le soir.)']);
+          ui.say([A().f.stillDay(hour(g)), A().index.openBulletin_12]);
           return true;
         }
-        ui.say(['Je m’allonge. Dehors, le lac brille encore.'], () => night(g));
+        ui.say(A().index.openBulletin_13, () => night(g));
         return true;
       }
       // le lit de Betti : la nuit, puis le jour 2
       if (obj?.id === 'lit' && g.flags.has('pixelTalk') && !g.flags.has('jour2')) {
         if (!g.flags.has('lesson1Heard')) {
-          ui.say(['Pas encore. Betti veut que je passe à l’école d’abord.']);
+          ui.say(A().index.openBulletin_14);
           return true;
         }
         if (!g.flags.has('helpDone')) {
-          ui.say(['Il fait grand jour. Et Betti a besoin d’aide.']);
+          ui.say(A().index.openBulletin_15);
           return true;
         }
         if (!g.flags.has('lakeScene')) {
@@ -1628,7 +1599,7 @@ export const azura: Chapter = {
           g.flags.add('lakeNow');
           return true;
         }
-        ui.say(['Je m’allonge. Les draps sentent le savon et le métal chaud.', 'Mon premier vrai lit depuis onze ans.'], () => night(g));
+        ui.say(A().index.openBulletin_16, () => night(g));
         return true;
       }
       return false;
@@ -1711,40 +1682,40 @@ export const azura: Chapter = {
       // jour 4 : en sortant, le ciel met sur la piste des lunes
       if (mapId === 'ville' && day(g) === 4 && !g.flags.has('j4Moons') && !g.flags.has('j4Sky')) {
         g.flags.add('j4Sky');
-        window.setTimeout(() => ui.say(['Dans le ciel pâle, les deux lunes se touchent presque.', 'Le carnet de Joss parlait des lunes… La tour de l’horloge, sur la place, a un cadran des lunes.']), 900);
+        window.setTimeout(() => ui.say(A().index.onEnterMap), 900);
       }
       // jour 3 : en ressortant du centre avec Oskar, la journée s'achève
       if (mapId === 'cuves' && day(g) === 3 && g.flags.has('pxFound') && hour(g) >= EVENING && !g.flags.has('d3Nuit')) {
         g.flags.add('d3Nuit');
-        window.setTimeout(() => ui.say(['Oskar me raccompagne jusqu’au chemin, sans un mot. Il fait nuit noire.', g.flags.has('carnetRead') ? 'Je devrais rentrer dormir chez Betti.' : 'Il reste le carnet de Joss, enfermé dans sa cabane, au bord de la rivière.']), 500);
+        window.setTimeout(() => ui.say([A().index.onEnterMap_2, g.flags.has('carnetRead') ? A().index.onEnterMap_3 : A().index.onEnterMap_4]), 500);
       }
       if (mapId === 'cuves' && day(g) === 3 && g.flags.has('pxFound') && hour(g) < EVENING) {
         g.locked = true;
         window.setTimeout(() => {
-          timePass(hour(g), EVENING, 'Oskar me raccompagne jusqu’au chemin. Nous ne disons rien. Le jour décline.', () => {
+          timePass(hour(g), EVENING, A().index.onEnterMap_5, () => {
             g.locked = false;
             g.save();
-            ui.say(g.flags.has('carnetRead') ? ['Le soir est tombé. Je devrais rentrer dormir chez Betti.'] : ['Le soir est tombé. Il reste le carnet de Joss, enfermé dans sa cabane, au bord de la rivière.']);
+            ui.say(g.flags.has('carnetRead') ? A().index.timePass_2 : A().index.timePass_3);
           }, () => setHour(g, EVENING));
         }, 400);
       }
       if (mapId === 'oskar' && !g.flags.has('oskarSeen')) {
         g.flags.add('oskarSeen');
-        window.setTimeout(() => ui.say(['Une petite pièce en désordre. Des papiers partout, des tasses, des cartes.', 'Une étiquette sur chaque meuble : « TABLE », « CHAISE », « LIT ».', 'Et au fond, tout un mur couvert de fils rouges.']), 500);
+        window.setTimeout(() => ui.say(A().index.timePass_4), 500);
       }
       if (mapId === 'centre' && !g.flags.has('centreIn')) {
         g.flags.add('centreIn');
         const hall = () =>
-          ui.say(['Le hall du centre de clonage. Désert. Un silence humide.', 'Au fond, derrière une grande baie, la salle des serveurs… à moitié sous l’eau. Et l’eau tombe encore du plafond.'], () => g.api.clue('azl9'));
+          ui.say(A().index.hall, () => g.api.clue('azl9'));
         // on n'entre qu'à la nuit tombée, quand la commandante est rentrée : c'est la marée haute (20 h, le jour 3)
         const h0 = hour(g), target = highTides(day(g))[1];
         if (day(g) === 3 && h0 < target) {
           g.locked = true;
           window.setTimeout(() => {
-            timePass(h0, target, 'Oskar me fait signe d’attendre. Cachés près des cuves, nous guettons la place jusqu’à ce que la commandante rentre. La nuit tombe.', () => {
+            timePass(h0, target, A().index.h0, () => {
               g.locked = false;
               g.save();
-              ui.showPlace(`Le centre de clonage — ${target} h`);
+              ui.showPlace(A().f.centreAt(target));
               window.setTimeout(hall, 400);
             }, () => setHour(g, target));
           }, 300);
@@ -1759,12 +1730,8 @@ export const azura: Chapter = {
         setHour(g, EVENING);
         playTheme('home');
         window.setTimeout(() => {
-          ui.showPlace('Le soir');
-          ui.say([
-            'Le ciel a pris des couleurs de pêche et de lavande.',
-            'Les lampadaires s’allument, un à un. Quelqu’un rit, quelque part sur les passerelles.',
-            'La journée est finie. Je devrais rentrer dormir chez Betti, en bas, près du lac.',
-          ]);
+          ui.showPlace(A().index.timePass_5);
+          ui.say(A().index.timePass_6);
         }, 500);
       }
       // à l'école, la leçon commence dès qu'on entre, une fois par jour
@@ -1776,18 +1743,18 @@ export const azura: Chapter = {
       if (day(g) === 5 && mapId === 'ville' && g.flags.has('lesson5Heard')) window.setTimeout(() => finale(g), 700);
       // en sortant de l'école, le jour 2 : l'envie de voir l'eau monter
       if (day(g) === 2 && mapId === 'ville' && g.flags.has('lesson2Heard') && !g.clues.has('azl6')) {
-        window.setTimeout(() => ui.say(['Il faudrait quand même que je voie cette montée des eaux, une fois.'], () => g.api.clue('azl6')), 500);
+        window.setTimeout(() => ui.say(A().index.due, () => g.api.clue('azl6')), 500);
       }
       if (day(g) === 1 && mapId === 'ville' && g.flags.has('lesson1Heard') && hour(g) < 12) {
         setHour(g, 12);
-        window.setTimeout(() => ui.showPlace('Nouvelle-Vesper — 12 h'), 300);
+        window.setTimeout(() => ui.showPlace(A().index.due_2), 300);
       }
       if (mapId === 'ville' && !g.flags.has('villeSeen')) {
         g.flags.add('villeSeen');
         setHour(g, 10);
-        window.setTimeout(() => ui.showPlace('Nouvelle-Vesper — 10 h'), 300);
+        window.setTimeout(() => ui.showPlace(A().index.due_3), 300);
         sfx.success();
-        ui.say(['Une ville !', 'Des maisons blanches, des passerelles au-dessus d’un lac… et des gens.', 'Ils sont là. Ils sont tous là.'], () => {
+        ui.say(A().index.due_4, () => {
           // Betti accourt dès l'arrivée
           if (!g.flags.has('bettiMet')) SCRIPTS_AZ.bettiAccueil(g.api);
         });

@@ -12,6 +12,8 @@
 //   X  sol nu, à l'intérieur de la zone jouable   Y  barrière d'énergie   M  montagne
 //   N  aire de la navette (sous la navette : on ne passe pas)
 import type { Dir } from '../../engine/sprites.js';
+import { localized } from '../../engine/i18n.js';
+import { A } from './lang/index.js';
 import { Builder, exit, type GameMap, type MapObject } from '../../engine/world.js';
 
 export const SOLID_AZ = new Set(['~', 'R', 'A', 'u', '|', '#', 'Z', 'F', '1', '2', '3', '4', 'k', 'Y', 'M', 'N', 'W', 'K']);
@@ -564,4 +566,6 @@ function serveurs(): GameMap {
 }
 
 export const MAPS_AZ: Record<string, GameMap> = { cuves: cuves(), chemin: chemin(), ville: ville(), atelier: atelier(), ecole: ecole(), centre: centre(), culture: culture(), pompes: pompes(), serveurs: serveurs(), cabane: cabane(), pilotes: pilotes(), oskar: oskar() };
+// les noms des lieux suivent la langue (lang/) ; ceux écrits plus haut ne servent que de repère
+for (const id of Object.keys(A().places) as (keyof ReturnType<typeof A>['places'])[]) localized(MAPS_AZ[id], () => ({ name: A().places[id] }));
 export const START_AZ = { map: 'cuves', x: 4, y: 7, dir: 'up' as Dir };

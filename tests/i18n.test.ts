@@ -13,8 +13,24 @@ const walk = (dir: string): string[] => readdirSync(dir).flatMap((f) => (statSyn
 const LANG_DIRS = walk(SRC).filter((f) => f.endsWith('/lang/fr.ts')).map((f) => f.slice(0, -'/fr.ts'.length));
 const OTHER_LANGS = ['en'];
 
-/** Des valeurs d'exemple pour appeler les textes qui prennent des paramètres. */
-const SAMPLE_ARGS = [3, 'X', 'Y', 'Z'];
+/** Des valeurs d'exemple pour appeler les textes qui prennent des paramètres : on essaie dans l'ordre
+ *  jusqu'à trouver des arguments qu'ils acceptent (un nombre d'abord, ou un nom d'abord…). */
+const SAMPLE_ARGS = [
+  [3, 'X', 'Y', 'Z'],
+  ['X', 3, 'Y', 'Z'],
+  ['X', true, 'Y', 'Z'],
+];
+const sampleArgs = (f: (...a: unknown[]) => unknown) => {
+  for (const args of SAMPLE_ARGS) {
+    try {
+      f(...args.slice(0, f.length));
+      return args.slice(0, f.length);
+    } catch {
+      // essayons les suivants
+    }
+  }
+  throw new Error(`aucun argument d'exemple ne convient à ${f.toString().slice(0, 60)}`);
+};
 
 function compare(fr: unknown, other: unknown, path: string, problems: string[]) {
   const kind = (v: unknown) => (Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v);
@@ -28,8 +44,8 @@ function compare(fr: unknown, other: unknown, path: string, problems: string[]) 
     const f = other as (...a: unknown[]) => unknown;
     if (f.length !== fr.length) problems.push(`${path} : ${f.length} paramètre(s) au lieu de ${fr.length}`);
     // ce qu'elles renvoient doit avoir la même forme (texte, liste…)
-    const args = SAMPLE_ARGS.slice(0, fr.length);
-    compare(fr(...args), f(...args), `${path}()`, problems);
+    const args = sampleArgs(fr as (...a: unknown[]) => unknown);
+    compare((fr as (...a: unknown[]) => unknown)(...args), f(...args), `${path}()`, problems);
   } else if (Array.isArray(fr)) {
     const o = other as unknown[];
     if (o.length !== fr.length) problems.push(`${path} : ${o.length} élément(s) au lieu de ${fr.length}`);
@@ -44,7 +60,10 @@ function compare(fr: unknown, other: unknown, path: string, problems: string[]) 
 /** Les textes d'une langue, à plat (pour les vérifications de style). */
 function strings(v: unknown, out: string[] = []): string[] {
   if (typeof v === 'string') out.push(v);
-  else if (typeof v === 'function') strings((v as (...a: unknown[]) => unknown)(...SAMPLE_ARGS.slice(0, v.length)), out);
+  else if (typeof v === 'function') {
+    const f = v as (...a: unknown[]) => unknown;
+    strings(f(...sampleArgs(f)), out);
+  }
   else if (Array.isArray(v)) v.forEach((x) => strings(x, out));
   else if (v && typeof v === 'object') Object.values(v).forEach((x) => strings(x, out));
   return out;

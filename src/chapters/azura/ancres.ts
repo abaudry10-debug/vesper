@@ -3,6 +3,7 @@
 // et quoi. Pixel projette pour chacun le souvenir qui tient à son ancre. Et pendant ce temps, le journal
 // du héros s'efface, un peu plus à chaque fois : lui n'a pas de copie.
 // Puis l'aube du jour 5 (la leçon juste), et la fin : le journal s'efface en entier.
+import { A } from './lang/index.js';
 import type { Game } from '../../engine/game.js';
 import type { MapObject } from '../../engine/world.js';
 import { playEnding, playTheme, sfx } from '../../engine/audio.js';
@@ -15,7 +16,7 @@ import { playFinale, playGlobalLoad } from './animations.js';
 
 export const ANCHORS = ['joss', 'nora', 'tom', 'prof', 'ilda'] as const;
 type Who = (typeof ANCHORS)[number];
-const NAME: Record<Who, string> = { joss: 'Joss', nora: 'Nora', tom: 'Tom', prof: 'la maîtresse', ilda: 'Mme Ilda' };
+const NAME: Record<Who, string> = { joss: 'Joss', nora: 'Nora', tom: 'Tom', get prof() { return A().ancres.ANCHORS; }, get ilda() { return A().ancres.ANCHORS_2; } };
 const NPC: Record<string, Who> = { jossQuai: 'joss', jossCabane: 'joss', nora: 'nora', tom: 'tom', prof: 'prof', ilda: 'ilda' };
 // les déclics : des objets qu'on a dans le sac (parfois depuis longtemps), à utiliser face à la personne
 const ITEM: Record<Who, string> = { joss: 'canne', nora: 'bulletin0', tom: 'pince', prof: 'maquette', ilda: 'fruit' };
@@ -27,28 +28,18 @@ export const nightOn = (g: Game) => g.flags.has('chargeGlobal') && !g.flags.has(
 // ---------- le chargement général ----------
 export function startGlobal(g: Game) {
   ui.say(
-    [
-      'Iris : « Pour les autres, pas de fauteuil. On passe par les pylônes, comme la première fois. »',
-      'Oskar : « Ça passe pendant le sommeil. Ils dorment tous, maintenant. Là où ils sont tombés. »',
-      'Iris lance le chargement.',
-    ],
+    A().ancres.startGlobal,
     () =>
       playGlobalLoad(g, () =>
         ui.say(
-          [
-            'Le compteur s’arrête. « ÉCHECS : 5 ».',
-            'Iris : « Cinq. Leurs souvenirs ne tiennent plus seuls. »',
-            'Oskar : « Il leur faut un déclic. Quelque chose qui compte pour eux, un objet, un son, un lieu. Comme le dessin de Betti. »',
-            '« Cinq… Je sais qui. J’ai tout noté. Venez chez moi : c’est sur mon mur. »',
-            'Betti : « Moi, je reste avec Iris. Prends Pixel. »',
-          ],
+          A().ancres.playGlobalLoad,
           () => {
             g.flags.add('chargeGlobal');
             g.flags.add('bettiRestored');
             g.api.clue('azChargeGlobal');
             g.api.clue('azlCinq');
             g.save();
-            ui.showPlace('Dehors, les pylônes passent au turquoise');
+            ui.showPlace(A().ancres.playGlobalLoad_2);
           },
         ),
       ),
@@ -80,23 +71,23 @@ function fadeMore(g: Game, k: number) {
 
 // ---------- rendre une ancre ----------
 const AFTER: Record<Who, string[]> = {
-  joss: ['Joss serre la canne entre ses doigts. Il la soupèse, comme pour lancer.', '« Le premier poisson d’Azura… Il brillait. Je l’ai noté, page une. »', '« Je me souviens. De tout. »'],
-  nora: ['Nora fixe le bulletin. Ses lèvres bougent : six heures, dix-huit heures…', '« Et une heure de plus chaque jour. Je le savais. Je recopiais sans le voir. »', '« Plus jamais. Je recalculerai. Chaque matin. »'],
-  tom: ['Tom referme la main sur sa pince. Il ouvre les yeux.', '« Tu me l’as rendue… La sirène ! C’est moi qui l’ai installée, l’an 1. »', '« Et ce matin, on l’a rebranchée. Toi et moi. Hein ? »'],
-  prof: ['La maîtresse fait tourner la maquette entre ses doigts. « Aurore — 1. »', '« D’où venons-nous ? … De Vesper. »', '« Demain matin, je leur raconterai tout. Correctement, cette fois. »'],
-  ilda: ['Mme Ilda prend le fruit. Elle le regarde. Puis elle me regarde, moi.', '« C’est moi qui te l’ai donné. Le jour de ton arrivée. Tu l’as gardé tout ce temps ? »', 'Elle rit. Un vrai rire.'],
+  get joss() { return A().ancres.joss; },
+  get nora() { return A().ancres.nora; },
+  get tom() { return A().ancres.tom; },
+  get prof() { return A().ancres.prof; },
+  get ilda() { return A().ancres.ilda; },
 };
 const GIVE: Record<Who, string> = {
-  joss: 'Je pose la canne à pêche entre les mains de Joss.',
-  nora: 'Je glisse le vieux bulletin entre les mains de Nora.',
-  tom: 'Je glisse la pince dans la main ouverte de Tom. « Tu m’avais dit de te la rendre. »',
-  prof: 'Je pose la maquette de la navette sur son bureau, juste devant elle.',
-  ilda: 'Je lui tends le fruit qu’elle m’avait offert. « Bienvenue, Mme Ilda. »',
+  get joss() { return A().ancres.joss_2; },
+  get nora() { return A().ancres.nora_2; },
+  get tom() { return A().ancres.tom_2; },
+  get prof() { return A().ancres.prof_2; },
+  get ilda() { return A().ancres.ilda_2; },
 };
 
 function restore(g: Game, w: Who, intro: string[]) {
-  if (!g.pixel) return ui.say(['Il faudrait Pixel, pour projeter le souvenir.']);
-  ui.say([...intro, `Pixel s’assoit devant ${NAME[w]}. Son œil s’allume, et projette un souvenir.`], () => {
+  if (!g.pixel) return ui.say(A().ancres.restore);
+  ui.say([...intro, A().f.pixelSits(NAME[w])], () => {
     g.locked = true;
     projectCustom(ANCHOR_MEMORIES[w], () => {
       g.locked = false;
@@ -108,11 +99,11 @@ function restore(g: Game, w: Who, intro: string[]) {
       const n = anchorsDone(g);
       ui.say(
         [
-          ...(w === 'ilda' && g.flags.has('fruitEtal') ? [AFTER.ilda[0], '« Un fruit de mon étal… Toi, tu es le petit de la cuve 07. Je t’ai souhaité la bienvenue deux fois, hein ? »', AFTER.ilda[2]] : AFTER[w]),
-          `Au loin, un pylône de plus passe au turquoise. (${n} / 5)`,
+          ...(w === 'ilda' && g.flags.has('fruitEtal') ? [AFTER.ilda[0], A().ancres.n, AFTER.ilda[2]] : AFTER[w]),
+          A().f.pylon(n),
           ...(first
-            ? ['Et moi… Il y avait quelque chose, juste là. Un nom, un endroit. Parti.', '(Ouvre ton journal.)']
-            : ['Encore un trou, dans ma tête. Je n’ose pas ouvrir mon journal.']),
+            ? A().ancres.n_2
+            : A().ancres.n_3),
         ],
         () => {
           if (n === 5) {
@@ -129,17 +120,17 @@ function restore(g: Game, w: Who, intro: string[]) {
 
 /** Les cinq colons, endormis : ce qu'on voit d'eux tant qu'ils n'ont pas leur ancre. */
 const SLEEP: Record<Who, string> = {
-  joss: 'Joss dort dans sa cabane de pêche, assis contre ses filets. Ses mains cherchent quelque chose, comme si elles tenaient une ligne.',
-  nora: 'Nora dort sous un lampadaire. Elle murmure des chiffres.',
-  tom: 'Tom dort au pied de la tour, la main ouverte. Il lui manque quelque chose, dans cette main.',
-  prof: 'La maîtresse dort à son bureau, la joue sur ses notes.',
-  ilda: 'Mme Ilda dort contre son étal, la main tendue vers la rue vide.',
+  get joss() { return A().ancres.joss_3; },
+  get nora() { return A().ancres.nora_3; },
+  get tom() { return A().ancres.tom_3; },
+  get prof() { return A().ancres.prof_3; },
+  get ilda() { return A().ancres.ilda_3; },
 };
 const DAY5: Record<string, string[]> = {
-  jossQuai: ['« Aujourd’hui, je pêche. Et je note tout. Comme avant. »'],
-  nora: ['« Pleine eau à 10 h et à 22 h, aujourd’hui. Calculé ce matin. »', 'Elle sourit. « Vraiment calculé. »'],
-  tom: ['« La sirène est en parfait état. Je l’ai vérifiée deux fois. »'],
-  ilda: ['« Bonjour, mon grand ! … Oui, je sais : je te l’ai déjà dit. Mais ça, c’est exprès. »'],
+  get jossQuai() { return A().ancres.jossQuai; },
+  get nora() { return A().ancres.nora_4; },
+  get tom() { return A().ancres.tom_4; },
+  get ilda() { return A().ancres.ilda_4; },
 };
 
 /** Toutes les interactions de la nuit (et du matin du jour 5). True si prises en charge. */
@@ -162,7 +153,7 @@ export function nightInteract(g: Game, obj: MapObject | undefined, fx: number, f
   const seen = g.flags.has('ficheVue');
   // si on n'a jamais pris le fruit, ou la maquette : ils sont encore là, la nuit
   if (obj?.id === 'etal' && seen && !done(g, 'ilda') && !g.items.has('fruit')) {
-    ui.say(['L’étal de Mme Ilda. Je prends un fruit, orange, encore tiède du soleil.'], () => {
+    ui.say(A().ancres.seen, () => {
       g.items.add('fruit');
       g.flags.add('fruitEtal');
       sfx.select();
@@ -172,28 +163,28 @@ export function nightInteract(g: Game, obj: MapObject | undefined, fx: number, f
   }
   // les autres : ils dorment, le chargement passe ; Mina, elle, veille
   if (obj?.id === 'minaNuit') {
-    ui.say(['« Maman dort. Les pylônes sont tout bleus, maintenant. »', '« C’est bien, hein ? »']);
+    ui.say(A().ancres.seen_2);
     return true;
   }
   if (obj?.npc && /^passant/.test(obj.id)) {
-    ui.say(['Il dort, recroquevillé contre un mur. Il sourit dans son sommeil.', 'Le chargement a pris, chez lui.']);
+    ui.say(A().ancres.seen_3);
     return true;
   }
   // les colons
   const w = obj ? NPC[obj.id] : undefined;
   if (w) {
     if (done(g, w)) {
-      ui.say([w === 'prof' ? '« Demain, la leçon. La vraie. »' : '« Je me souviens. Merci, petit. »']);
+      ui.say([w === 'prof' ? A().ancres.w : A().ancres.w_2]);
       return true;
     }
     if (w === 'tom' && seen && !g.items.has('pince')) {
-      ui.say([SLEEP[w], 'Sa pince est tombée dans l’herbe, à côté de lui. Je la ramasse.'], () => {
+      ui.say([SLEEP[w], A().ancres.w_3], () => {
         g.items.add('pince');
         g.save();
       });
       return true;
     }
-    ui.say([SLEEP[w], `Le chargement n’a pas pris, chez ${w === 'joss' || w === 'tom' ? 'lui' : 'elle'}.`]);
+    ui.say([SLEEP[w], A().f.notTaken(w === 'joss' || w === 'tom')]);
     return true;
   }
   return false;
@@ -208,11 +199,11 @@ export function nightUseItem(g: Game, id: string): boolean {
   const w = o ? NPC[o.id] : undefined;
   if (!w) return false;
   if (done(g, w)) {
-    ui.say(['« Je me souviens. Merci, petit. »']);
+    ui.say(A().ancres.w_4);
     return true;
   }
   if (ITEM[w] !== id) {
-    ui.say([`${NAME[w][0].toUpperCase()}${NAME[w].slice(1)} ne réagit pas. Ce n’est pas ça qui compte pour ${w === 'joss' || w === 'tom' ? 'lui' : 'elle'}.`]);
+    ui.say([A().f.noReaction(NAME[w], w === 'joss' || w === 'tom')]);
     return true;
   }
   restore(g, w, [GIVE[w]]);
@@ -222,17 +213,10 @@ export function nightUseItem(g: Game, id: string): boolean {
 function oskarNight(g: Game) {
   if (g.flags.has('ficheVue')) {
     const left = ANCHORS.filter((w) => !done(g, w));
-    return ui.say(left.length ? ['« Regarde le mur. Il en reste ' + left.length + '. »'] : ['« Les cinq. Tu les as tous ramenés. »', 'Il décroche la première fiche du mur. Puis une autre.']);
+    return ui.say(left.length ? [A().f.wallLeft(left.length)] : A().ancres.left_3);
   }
   ui.say(
-    [
-      'Oskar est déjà là, devant son mur. Il a tout décroché… sauf cinq fiches, au centre.',
-      '« Joss, Nora, Tom, la maîtresse, Mme Ilda. Ceux qui ont le plus lutté contre l’oubli. Ceux qui ont tout noté, tout répété. »',
-      '« Pendant des années, je les ai observés. J’ai tout noté. On se moquait de moi. »',
-      '« Le déclic, c’est à toi de le trouver. Quelque chose qui compte pour eux. Tu les as côtoyés, ces derniers jours. »',
-      'Il décroche un vieux papier jauni, tout en bas du mur.',
-      '« Tiens. Le premier bulletin de Nora, jour 1, an 0. Le plus vieux de ma collection. »',
-    ],
+    A().ancres.left_4,
     () => {
       g.flags.add('ficheVue');
       g.items.add('bulletin0');
@@ -277,14 +261,7 @@ export function drawSleepers(g: Game, c: CanvasRenderingContext2D, ox: number, o
 function lastScene(g: Game) {
   playTheme('azuraFin'); // une seule musique, jusqu'au bout
   ui.say(
-    [
-      'Tous les pylônes brillent. Sur la ville endormie, le silence.',
-      'Iris (radio) : « 4 211 sur 4 211. Tout le monde. »',
-      'Je souris. Et puis quelque chose s’éteint, derrière mes yeux.',
-      'Le nom de la grande rue, sur Vesper. La couleur du ciel, là-bas. Ils partent.',
-      'Iris l’avait dit : pour moi, ce ne serait pas dix ans.',
-      'Mon journal… Il s’ouvre tout seul entre mes mains.',
-    ],
+    A().ancres.lastScene,
     () => {
       // le journal s'ouvre de lui-même, et tout s'y efface sous nos yeux ; puis la cinématique
       fadeMore(g, 9999);
@@ -308,20 +285,14 @@ export function finale(g: Game) {
   if (g.flags.has('finale')) return;
   g.flags.add('finale');
   ui.say(
-    [
-      'Sur le seuil de l’école, je m’arrête.',
-      'Quelque chose s’éteint, quelque part derrière mes yeux.',
-      'Le nom de la place, sur Vesper… La couleur du ciel, là-bas… Je ne les trouve plus.',
-      'Iris l’avait dit : pour moi, ce ne serait pas dix ans.',
-      'Vite. Avant que tout parte, j’écris une dernière chose. Une seule.',
-    ],
+    A().ancres.finale,
     () => {
       g.api.clue('azDernier');
       g.flags.add('finaleFade');
       fadeMore(g, 9999);
       document.getElementById('btn-journal')?.classList.add('fresh');
       g.save();
-      ui.say(['(Ouvre ton journal.)']);
+      ui.say(A().ancres.finale_2);
     },
   );
 }
@@ -333,20 +304,11 @@ export function updateFinale(g: Game) {
   g.locked = true;
   window.setTimeout(() => {
     ui.say(
-      [
-        'Je referme le journal. Je ne sais plus ce qu’il y avait dedans.',
-        'Juste une phrase, de ma main. Que je ne comprends pas.',
-        'Un chien de métal est assis devant moi. Il me regarde. Son œil s’allume.',
-      ],
+      A().ancres.updateFinale,
       () =>
         projectMemory(6, () => {
           ui.say(
-            [
-              'Un hangar. Une capsule. Une batterie qu’on pousse du museau, jusqu’au bout.',
-              'Je ne sais pas qui il est.',
-              'Mais quand il pose sa tête contre ma jambe, ma main se pose sur la sienne. Toute seule.',
-              'Comme si elle, elle se souvenait.',
-            ],
+            A().ancres.projectMemory,
             () => endScreen(g),
           );
         }),
@@ -399,7 +361,7 @@ function endScreen(g: Game) {
   };
   draw();
   requestAnimationFrame(() => (el.style.opacity = '1'));
-  const lines = ['Nouvelle-Vesper se souvient.', 'Le sujet 07 a oublié.', 'Pixel, lui, n’oublie rien.', 'VESPER — Chapitre 2 : Azura', 'FIN'];
+  const lines = [A().ancres.lines, A().ancres.lines_2, A().ancres.lines_3, A().ancres.lines_4, 'FIN'];
   lines.forEach((l, i) => {
     window.setTimeout(() => {
       txt.style.opacity = '0';
@@ -412,7 +374,7 @@ function endScreen(g: Game) {
   window.setTimeout(() => {
     const btn = document.createElement('button');
     btn.className = 'menu primary';
-    btn.textContent = 'Retour à l’accueil';
+    btn.textContent = A().ancres.btn_2;
     btn.style.marginTop = '22px';
     btn.onclick = () => {
       cancelAnimationFrame(raf);

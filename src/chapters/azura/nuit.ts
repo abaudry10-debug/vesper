@@ -2,6 +2,7 @@
 // centre de clonage. Pendant ce temps, la courbe d'effacement bascule : les colons perdent tout, d'un coup.
 // Betti aussi. On l'emmène au centre avec le nouveau corps : Pixel 2.0 s'éveille, et c'est elle qu'on
 // recharge en premier, son dessin pour ancre, pendant que Pixel projette le jour du départ.
+import { A } from './lang/index.js';
 import { openCurveDigital } from './schemas.js';
 import { clearVesperFx } from './r7.js';
 import { startGlobal } from './ancres.js';
@@ -17,12 +18,7 @@ import { projectMemory, transferMontage } from './souvenirs.js';
 /** Sur Vesper, devant l'ordinateur des archives : le transfert de Pixel. */
 export function sendPixel(g: Game) {
   ui.say(
-    [
-      'L’ordinateur des archives. Pixel s’assoit devant, la queue basse. Il le reconnaît.',
-      'Oskar (radio) : « Branche-le sur le port de maintenance. On ouvre l’antenne en grand. »',
-      'Je branche le câble sur le flanc de Pixel. Il ne bouge pas. Il me regarde.',
-      'Iris (radio) : « Transfert lancé. Tout part : lui, ses souvenirs… et les nôtres. »',
-    ],
+    A().nuit.sendPixel,
     () => {
       g.locked = true;
       transferMontage(() => {
@@ -35,12 +31,7 @@ export function sendPixel(g: Game) {
         g.flags.delete('pixelOn');
         g.pixel = null;
         ui.say(
-          [
-            'TRANSFERT 47,2 : TERMINÉ.',
-            'L’œil de Pixel faiblit… puis s’éteint. Son vieux corps se fige, au pied de l’ordinateur. Exactement comme le jour où je l’ai trouvé, dans la rue.',
-            'Je fais rouler R-7 jusqu’à lui. Le robot s’assoit à côté, face à la porte ouverte. Face au soleil.',
-            'Iris (radio) : « Je coupe la liaison. »',
-          ],
+          A().nuit.px,
           () => backToAzura(g),
         );
       });
@@ -64,29 +55,13 @@ function backToAzura(g: Game) {
     // une fois revenu sur Azura (pas avant : tant qu'on est sur Vesper, le sac reste celui du robot)
     restoreBag(g);
     ui.say(
-      [
-        'L’écran s’éteint. Je retire mes mains des commandes. Mes mains à moi.',
-        'Dehors, la nuit est tombée.',
-        'Oskar : « C’est passé ? »',
-        'Iris, penchée sur la console : « Les données ne sont pas arrivées ici. L’antenne les a envoyées au seul endroit assez grand pour les recevoir : les serveurs du centre de clonage. »',
-        'Elle fait défiler les relevés. Elle s’arrête, et tourne l’écran vers nous.',
-      ],
+      A().nuit.backToAzura,
       () => {
         g.locked = true;
         openCurveDigital(() => {
           g.locked = false;
           ui.say(
-            [
-              'Iris : « Le carnet du médecin l’avait prévu. Le premier chargement était défectueux : les souvenirs ne se sont jamais vraiment fixés. »',
-              '« Pendant une dizaine d’années, ils s’effacent lentement : un mot, un nom, une date. Puis, d’un coup, tout part. »',
-              '« Nous sommes en l’an 11. C’est maintenant. Ce soir, toute la colonie est en train de perdre la mémoire. »',
-              'Elle tape quelque chose. Elle s’arrête. « Sujet 07… Aucun dossier. »',
-              '« Ton chargement est passé directement dans ta cuve, depuis Vesper. Rien n’a été copié. Et chargé de si loin… »',
-              'Elle me regarde. « Pour toi, ce ne sera pas dix ans. »',
-              'Oskar : « Plus tard. Écoute. »',
-              'Dehors, une voix. « Qui suis-je ? » Puis une autre. « Où suis-je ? »',
-              'Oskar : « Le nouveau corps de Pixel. Betti. Vite ! »',
-            ],
+            A().nuit.openCurveDigital,
             () => {
               g.api.clue('azChute');
               g.api.clue('azl19');
@@ -101,15 +76,15 @@ function backToAzura(g: Game) {
 
 /** Ce que disent les colons, cette nuit-là. */
 const LOST: Record<string, string[]> = {
-  jossQuai: ['Joss regarde ses mains.', '« Vous êtes qui ? Et moi… je suis qui ? »'],
-  nora: ['Nora fixe son bulletin, sous un lampadaire.', '« Ces chiffres… C’est moi qui les ai écrits ? »'],
-  tom: ['Tom tourne sa pince entre ses doigts.', '« À quoi ça sert, ça ? »'],
-  ilda: ['Mme Ilda tend un fruit vers la rue vide.', '« Bienvenue… Bienvenue… »'],
-  passant1: ['« Où suis-je ? Pourquoi il fait nuit ? »'],
-  passant2: ['« Je cherche ma maison. Elle était… blanche ? Elles sont toutes blanches. »'],
-  passant3b: ['« Le lac… Je connais ce lac ? »'],
-  passant4: ['« Il faut que j’aille… Où ça, déjà ? »'],
-  minaNuit: ['Mina, en pyjama, les yeux rouges.', '« Maman ne me reconnaît plus. Elle m’a demandé comment je m’appelais. »', '« Moi, je n’oublie pas. Pourquoi les grands, si ? »'],
+  get jossQuai() { return A().nuit.jossQuai; },
+  get nora() { return A().nuit.nora; },
+  get tom() { return A().nuit.tom; },
+  get ilda() { return A().nuit.ilda; },
+  get passant1() { return A().nuit.passant1; },
+  get passant2() { return A().nuit.passant2; },
+  get passant3b() { return A().nuit.passant3b; },
+  get passant4() { return A().nuit.passant4; },
+  get minaNuit() { return A().nuit.minaNuit; },
 };
 
 export function lostLines(g: Game, id: string): boolean {
@@ -123,16 +98,7 @@ export function lostLines(g: Game, id: string): boolean {
 /** À l'atelier : Betti a fini le corps… et elle oublie. Elle nous suit, le corps dans les bras. */
 export function bettiNight(g: Game) {
   ui.say(
-    [
-      'Betti est penchée sur l’établi. Le nouveau corps est fini : une tête ronde, quatre pattes, un œil éteint.',
-      '« C’est toi… le dormeur de la cuve 07. Oui. Je crois. »',
-      'Elle regarde le chien de métal.',
-      '« J’ai construit ça. Toute la soirée. Je ne sais plus pourquoi. »',
-      'Dans sa main, le dessin d’enfant. Elle le serre sans savoir pourquoi.',
-      '« Pixel… C’est qui, déjà ? »',
-      'Je lui prends la main. « Viens avec moi. Garde ton dessin. Et prends-le, lui. »',
-      'Elle soulève le chien de métal. Elle ne sait pas pourquoi, mais elle me suit.',
-    ],
+    A().nuit.bettiNight,
     () => {
       g.flags.add('bettiJoins');
       g.flags.add('bettiFollow');
@@ -199,26 +165,20 @@ export function drawFollower(g: Game, c: CanvasRenderingContext2D, ox: number, o
 
 /** Ce que dit Betti en chemin : elle s'efface, pas à pas. */
 export function bettiTalk(g: Game) {
-  if (followWho(g) === 'prof') return ui.say(['La maîtresse me suit, les yeux mi-clos. « On va où ? À l’école ? »']);
+  if (followWho(g) === 'prof') return ui.say(A().nuit.bettiTalk);
   const lines: Record<string, string[]> = {
-    serveurs: ['Betti regarde autour d’elle, perdue.', '« Qui êtes-vous ? … Et moi, qui suis-je ? »', 'Elle serre le dessin. Le chien de métal glisse un peu dans ses bras.'],
-    ville: ['« On va où ? »', 'Elle regarde les lampadaires comme si elle les voyait pour la première fois.'],
-    chemin: ['« Il fait nuit… On marche depuis longtemps ? »'],
-    cuves: ['« Toutes ces cuves… J’en sortais, moi aussi ? »'],
-    centre: ['« C’est grand, ici. Je suis déjà venue ? »'],
+    serveurs: A().nuit.serveurs,
+    ville: A().nuit.ville,
+    chemin: A().nuit.chemin,
+    cuves: A().nuit.cuves,
+    centre: A().nuit.centre,
   };
-  ui.say(lines[g.map.id] ?? ['Betti me suit, le chien de métal dans les bras. Elle ne dit rien.']);
+  ui.say(lines[g.map.id] ?? A().nuit.bettiTalk_2);
 }
 
 /** Dans la salle des serveurs, sans le nouveau corps : les données attendent. */
 export function serverWaiting(g: Game) {
-  ui.say([
-    'Le cœur de mémoire brille de toutes ses lumières. Des milliers.',
-    'Sur l’écran : « RÉCEPTION 47,2 : TERMINÉE. 4 211 DOSSIERS. 1 CONSCIENCE : PX-07. »',
-    '« CONSCIENCE EN ATTENTE. AUCUN SUPPORT COMPATIBLE. »',
-    'La réception a marché. Mais pour que Pixel revive, il faut un corps capable d’absorber ses données… et de les transmettre ensuite aux colons.',
-    'Le nouveau corps. Celui que Betti a construit.',
-  ]);
+  ui.say(A().nuit.serverWaiting);
 }
 
 /** Au terminal des serveurs : Betti pose le chien de métal ; le transfert se fait, Pixel s'éveille. */
@@ -230,11 +190,7 @@ export function wakePixel2(g: Game) {
   const spots: [number, number][] = [[fx - 1, fy], [fx + 1, fy], [fx, fy + 1], [g.x - 1, g.y], [g.x + 1, g.y], [g.x, g.y + 1]];
   const [bx, by] = spots.find(([x, y]) => g.pixelFree(x, y) && !(x === fx && y === fy)) ?? [g.x + 1, g.y];
   ui.say(
-    [
-      'Sur l’écran : « RÉCEPTION 47,2 : TERMINÉE. 4 211 DOSSIERS ET 1 CONSCIENCE : PX-07. SUPPORT COMPATIBLE DÉTECTÉ. »',
-      'Betti pose le chien de métal par terre, sans savoir pourquoi.',
-      '« TRANSFERT PX-07 → NOUVEAU CORPS. »',
-    ],
+    A().nuit.fx,
     () => {
       // il s'éveille maintenant, sous nos yeux : le texte suit
       g.flags.add('pixel2');
@@ -247,11 +203,11 @@ export function wakePixel2(g: Game) {
         g.locked = false;
         ui.say(
           [
-            'L’œil s’allume, bleu vif. Le chien de métal se lève et s’ébroue.',
-            ach.includes('nut10') ? 'Il fouille la pièce du museau… et revient poser un écrou à mes pieds. Pixel.' : 'Il vient se coller contre mes jambes en remuant la queue. Pixel.',
-            'Puis il trottine vers Betti et pose sa tête contre son genou. « Il… il me connaît ? »',
-            'Oskar et la commandante arrivent, essoufflés. Iris : « Les dossiers sont là. Le second chargement est possible. »',
-            'Oskar : « Betti d’abord. Salle de culture. »',
+            A().nuit.fx_2,
+            ach.includes('nut10') ? A().nuit.fx_3 : A().nuit.fx_4,
+            A().nuit.fx_5,
+            A().nuit.fx_6,
+            A().nuit.fx_7,
           ],
           () => {
             g.api.clue('azPixel2');
@@ -267,25 +223,13 @@ export function wakePixel2(g: Game) {
 /** Dans la salle de culture : le second chargement de Betti, son dessin pour ancre. */
 export function rechargeBetti(g: Game) {
   ui.say(
-    [
-      'Betti s’allonge dans le fauteuil de chargement, le dessin serré contre elle.',
-      'Oskar règle le casque. Iris lance le chargement : « Dossier Moreau, Betti. »',
-      'Pixel s’assoit face à elle. Son œil s’allume, et projette un souvenir sur le mur.',
-    ],
+    A().nuit.rechargeBetti,
     () => {
       g.locked = true;
       projectMemory(5, () => {
         g.locked = false;
         ui.say(
-          [
-            'Le souvenir s’efface. Betti ouvre les yeux.',
-            'Elle regarde le dessin. Puis le chien de métal, assis devant elle.',
-            '« Pixel… »',
-            '« Je t’avais dit d’attendre. Et tu as attendu. »',
-            'Pixel saute sur ses genoux. Betti rit et pleure en même temps.',
-            'Iris : « Ça marche. Il en reste 4 210. »',
-            'Oskar : « Ils n’ont pas tous besoin de nous. Mais certains auront besoin d’un déclic, comme Betti avec son dessin. Quelque chose de concret, pour accrocher le souvenir. »',
-          ],
+          A().nuit.projectMemory,
           () => {
             g.flags.add('bettiRestored');
             g.flags.delete('bettiFollow');

@@ -1,5 +1,6 @@
 // Projeter des souvenirs de Pixel par-dessus le jeu : un montage court (un tableau par souvenir, avec une
 // barre de transfert), ou un souvenir en entier. On réutilise les tableaux du chapitre 1.
+import { A } from './lang/index.js';
 import { MH, MW, type Memory } from '../../engine/content.js';
 import { MEMORIES } from '../vesper/memories.js';
 
@@ -84,7 +85,7 @@ function play(shots: Shot[], opts: { bar?: string; done: () => void; ff?: boolea
 
 /** Le transfert de Pixel : ses six souvenirs, un plan chacun, sous une barre qui se remplit. */
 export function transferMontage(done: () => void) {
-  play(MEMORIES.flatMap((m) => m.tableaux.map((_, i) => ({ m, i, dur: 0.45, speed: 4 }))), { bar: 'TRANSFERT 47,2', done, ff: true });
+  play(MEMORIES.flatMap((m) => m.tableaux.map((_, i) => ({ m, i, dur: 0.45, speed: 4 }))), { bar: A().souvenirs.transferMontage, done, ff: true });
 }
 
 /** Un souvenir en entier (numéro 1 à 6), projeté par l'œil de Pixel. */

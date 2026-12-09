@@ -1,6 +1,7 @@
 // La pêche, au jour 3 : la canne de Joss, le ponton devant sa cabane, et la clé perdue au fond de l'eau.
 // Une « pêche de mission » : on ne pêche qu'au ponton. Les deux premiers lancers ne donnent rien, le
 // troisième remonte la clé (seulement une fois la clé perdue, c'est-à-dire à partir du jour 3).
+import { A } from './lang/index.js';
 import type { Game } from '../../engine/game.js';
 import { sfx } from '../../engine/audio.js';
 import { T } from '../../engine/sprites.js';
@@ -62,24 +63,24 @@ export function updateFishing(g: Game, dt: number) {
   };
   g.locked = false;
   if (c.outcome === 'rien') {
-    ui.say(['Le bouchon flotte… Rien.', 'L’eau est claire, ici. Quelque chose brille, au fond, juste sous le ponton.'], end);
+    ui.say(A().peche.end, end);
   } else if (c.outcome === 'presque') {
-    ui.say(['Le bouchon plonge ! Ça accroche… puis ça lâche.', 'C’était lourd, et ça brillait. Encore une fois.'], end);
+    ui.say(A().peche.end_2, end);
   } else if (c.outcome === 'cle') {
-    ui.say(['Le bouchon plonge. Ça accroche… Je remonte, tout doucement.', 'Au bout de l’hameçon, un anneau de cuivre. Une clé, avec un petit médaillon gravé « J ».'], () => {
+    ui.say(A().peche.end_3, () => {
       g.api.item('cleCabane');
       end();
     });
   } else if (c.outcome === 'rate') {
-    ui.say(['La ligne file vers la barque… et retombe juste à côté de la corde.', 'Encore. Il faut viser l’amarre qui traîne derrière.'], end);
+    ui.say(A().peche.end_4, end);
   } else if (c.outcome === 'barque') {
-    ui.say(['Le bouchon passe par-dessus l’amarre. L’hameçon s’accroche à la corde !', 'Je tire, tout doucement. La barque de Joss glisse jusqu’au ponton.', 'Je l’amarre solidement.'], () => {
+    ui.say(A().peche.end_5, () => {
       g.flags.add('barqueOk');
       g.api.clue('azl15');
       end();
     });
   } else {
-    ui.say(['Le bouchon flotte un long moment. Rien ne mord.'], end);
+    ui.say(A().peche.end_6, end);
   }
 }
 

@@ -3,6 +3,8 @@
 // et l'on ne change de jour qu'en dormant. Les eaux montent deux fois par jour, quand la grande lune
 // passe sur la petite : 6 h et 18 h le premier jour, puis une heure plus tard chaque jour.
 // Le Bureau des eaux (Nora) doit recalculer le bulletin chaque matin… et recopie celui de la veille.
+import { UI } from '../../engine/lang/index.js';
+import { A } from './lang/index.js';
 import type { Game } from '../../engine/game.js';
 import { T } from '../../engine/sprites.js';
 import * as ui from '../../engine/ui.js';
@@ -34,30 +36,30 @@ export function clockLines(g: Game): string[] {
   const d = day(g);
   const moons =
     d === 4 && h < 9
-      ? 'Sur le cadran des lunes, les deux lunes sont l’une sur l’autre. Exactement.'
+      ? A().time.moons
       : d === 4 && h < 10
-        ? 'Sur le cadran des lunes, la grande lune couvre encore la petite. Elle va bientôt la quitter : l’eau va s’arrêter.'
+        ? A().time.moons_2
         : d === 4 && h === 10
-          ? 'Sur le cadran des lunes, la grande lune quitte la petite. Le lac ne bouge plus.'
+          ? A().time.moons_3
           : d === 4
-            ? 'Sur le cadran des lunes, la grande lune s’éloigne lentement de la petite.'
+            ? A().time.moons_4
             : d === 3
-              ? 'Sur le cadran des lunes, les deux lunes se sont rapprochées. Elles ne sont plus très loin l’une de l’autre.'
+              ? A().time.moons_5
               : d === 2
-                ? 'Sur le cadran des lunes, les deux lunes se sont un peu rapprochées.'
+                ? A().time.moons_6
                 : d >= 5
-                  ? 'Sur le cadran des lunes, les deux lunes se séparent.'
-                  : 'Sur le cadran des lunes, les deux lunes sont loin l’une de l’autre, de part et d’autre du cadran.';
-  return [`La tour de l’horloge. En chiffres de lumière : ${String(h).padStart(2, '0')}:00.`, moons];
+                  ? A().time.moons_7
+                  : A().time.moons_8;
+  return [A().f.tower(String(h).padStart(2, '0')), moons];
 }
 
 /** Ce que disent les poteaux de repère, selon la hauteur de l'eau. */
 export function postLines(g: Game): string[] {
   const l = levelNow(g);
-  if (l > 0.85) return ['Un poteau de repère. L’eau atteint la bande rouge, tout en haut.', 'Le bord du lac est sous l’eau.'];
-  if (l > 0.5) return ['Un poteau de repère. L’eau monte : elle dépasse déjà la bande orange.'];
-  if (l > 0.2) return ['Un poteau de repère. L’eau est à mi-hauteur, sur la bande jaune.'];
-  return ['Un poteau de repère, peint de bandes rouges.', 'L’eau est basse. La marque la plus haute est bien au-dessus de ma tête.'];
+  if (l > 0.85) return A().time.l;
+  if (l > 0.5) return A().time.l_2;
+  if (l > 0.2) return A().time.l_3;
+  return A().time.l_4;
 }
 
 /**
@@ -70,10 +72,10 @@ export const NIGHT = 23;
 
 export function benchWait(g: Game, onTide: (h: number) => void) {
   const h = hour(g);
-  if (day(g) === 4 && !g.flags.has('vague')) return ui.say(['Pas le temps de m’asseoir.']);
-  if (day(g) === 4 && !g.flags.has('jossSaved') && h >= 10) return ui.say(['Pas le temps de m’asseoir : Joss attend sur son île.']);
+  if (day(g) === 4 && !g.flags.has('vague')) return ui.say(A().time.h);
+  if (day(g) === 4 && !g.flags.has('jossSaved') && h >= 10) return ui.say(A().time.h_2);
   const max = dayDone(g) ? EVENING : NIGHT;
-  if (h >= max) return ui.say(h >= NIGHT ? ['Il est tard. Il faut que j’aille dormir.'] : ['Le soir est tombé. Il est temps d’aller dormir chez Betti.']);
+  if (h >= max) return ui.say(h >= NIGHT ? A().time.max : A().time.max_2);
   g.locked = true;
   waitPicker(h, max, (to) => {
     g.locked = false;
@@ -84,7 +86,7 @@ export function benchWait(g: Game, onTide: (h: number) => void) {
     if (watch) for (let t = h + 1; t <= to; t++) if (tideLevel(2, t) > 0.6 && tideLevel(2, t - 1) < tideLevel(2, t)) { stop = t; break; }
     if (stop > 0) to = stop;
     g.locked = true;
-    const caption = to > EVENING ? 'Je veille sur le banc. La nuit tombe, les étoiles s’allument…' : to === EVENING ? 'Assis sur le banc, je regarde la lumière baisser…' : 'Assis sur le banc, je regarde passer les heures…';
+    const caption = to > EVENING ? A().time.caption : to === EVENING ? A().time.caption_2 : A().time.caption_3;
     timePass(h, to, caption, () => {
       g.locked = false;
       g.save();
@@ -111,9 +113,9 @@ function waitPicker(from: number, max: number, done: (to: number | null) => void
   const host = document.getElementById('app') ?? document.body; // hors de #screen : là-bas, les touchers servent aux commandes
   const el = document.createElement('div');
   el.id = 'az-wait';
-  el.innerHTML = `<div class="panel"><p class="title">Attendre…</p><canvas width="96" height="44"></canvas><p class="sub"></p>
+  el.innerHTML = `<div class="panel"><p class="title">${A().html.waitTitle}</p><canvas width="96" height="44"></canvas><p class="sub"></p>
     <div class="row"><button class="menu small minus">◀</button><button class="menu small plus">▶</button></div>
-    <div class="row" style="margin-top:10px"><button class="menu no">Annuler</button><button class="menu primary go">Attendre</button></div></div>`;
+    <div class="row" style="margin-top:10px"><button class="menu no">${UI().keypad.cancel}</button><button class="menu primary go">${A().html.wait}</button></div></div>`;
   host.appendChild(el);
   const cv = el.querySelector('canvas')!, c = cv.getContext('2d')!, sub = el.querySelector('.sub')!;
   let v = Math.min(max, from + 2);
@@ -142,7 +144,7 @@ function waitPicker(from: number, max: number, done: (to: number | null) => void
     c.fillRect(sx, 22, 4, 4); c.fillRect(sx + 1, 21, 2, 6); c.fillRect(sx - 1, 23, 6, 2);
     c.fillStyle = '#8a8296';
     c.fillRect(x0, 38, 1, 3); c.fillRect(x0 + bw * n - 2, 38, 1, 3);
-    sub.textContent = v === EVENING ? 'Jusqu’au soir' : v > EVENING ? `La nuit — dans ${v - from} heure${v - from > 1 ? 's' : ''}` : `Dans ${v - from} heure${v - from > 1 ? 's' : ''}`;
+    sub.textContent = v === EVENING ? A().time.sx : v > EVENING ? A().f.nightIn(v - from) : A().f.inHours(v - from);
   };
   const set = (k: number) => {
     v = Math.max(from + 1, Math.min(max, k));

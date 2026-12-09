@@ -1,5 +1,7 @@
 // Deux panneaux qu'on manipule : le clavier de la porte du centre (le badge d'Oskar, puis le code),
 // et le tableau du disjoncteur de la salle des serveurs (remettre le courant dans le bon ordre).
+import { UI } from '../../engine/lang/index.js';
+import { A } from './lang/index.js';
 import { sfx } from '../../engine/audio.js';
 
 function style() {
@@ -46,9 +48,9 @@ function mount(html: string) {
 
 /** Le lecteur de badge de la porte du centre : quatre chiffres. `check` dit si le code est le bon. */
 export function openKeypad(check: (code: string) => boolean, done: (ok: boolean, fails: number) => void) {
-  const el = mount(`<h3>CENTRE DE CLONAGE</h3><div class="screen">BADGE AU-04 RECONNU — CODE ?</div><div class="digits">____</div>
+  const el = mount(`<h3>${A().html.keypadTitle}</h3><div class="screen">${A().panneaux.press_3}</div><div class="digits">____</div>
     <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button data-k="${n}">${n}</button>`).join('')}<button data-k="del">←</button><button data-k="0">0</button><button data-k="ok">OK</button></div>
-    <button class="menu no">Fermer</button>`);
+    <button class="menu no">${UI().controls.close}</button>`);
   const screen = el.querySelector('.screen') as HTMLElement, digits = el.querySelector('.digits') as HTMLElement;
   let code = '', fails = 0, busy = false;
   const show = () => (digits.textContent = (code + '____').slice(0, 4));
@@ -65,20 +67,20 @@ export function openKeypad(check: (code: string) => boolean, done: (ok: boolean,
       if (check(code)) {
         busy = true;
         sfx.success();
-        screen.textContent = 'ACCÈS AUTORISÉ';
+        screen.textContent = A().panneaux.press;
         window.setTimeout(() => close(true), 900);
         return;
       }
       fails++;
       sfx.bump();
-      screen.textContent = 'CODE REFUSÉ';
+      screen.textContent = A().panneaux.press_2;
       screen.style.color = '#ff7a7a';
       busy = true;
       window.setTimeout(() => {
         busy = false;
         code = '';
         show();
-        screen.textContent = 'BADGE AU-04 RECONNU — CODE ?';
+        screen.textContent = A().panneaux.press_3;
         screen.style.color = '';
       }, 900);
     } else if (code.length < 4) {
@@ -103,32 +105,30 @@ export function openKeypad(check: (code: string) => boolean, done: (ok: boolean,
 
 // ---------- le disjoncteur ----------
 type Circuit = 'serveurs' | 'eclairage' | 'coeur' | 'ventilation';
-const NAMES: Record<Circuit, string> = { serveurs: 'SERVEURS', eclairage: 'ÉCLAIRAGE', coeur: 'CŒUR DE MÉMOIRE', ventilation: 'VENTILATION' };
+const NAMES = (): Record<Circuit, string> => ({ ...A().html.circuits, coeur: A().panneaux.key_2 });
 /** Le bon ordre, une fois le général relevé : on ne lance les serveurs qu'avec la ventilation, et le cœur (qui lit les serveurs) en dernier. */
 const ORDER: Circuit[] = ['eclairage', 'ventilation', 'serveurs', 'coeur'];
 const OK_TEXT: Record<Circuit, string> = {
-  eclairage: 'Les néons grésillent… puis s’allument, un à un.',
-  ventilation: 'Un souffle : les ventilateurs se mettent à tourner.',
-  serveurs: 'Les armoires ronronnent. Des voyants s’allument partout.',
-  coeur: 'Au centre de la salle, le cœur de mémoire s’éclaire.',
+  get eclairage() { return A().panneaux.eclairage; },
+  get ventilation() { return A().panneaux.ventilation; },
+  get serveurs() { return A().panneaux.serveurs; },
+  get coeur() { return A().panneaux.coeur; },
 };
 
 export function openBreaker(done: (ok: boolean) => void) {
   const panel: Circuit[] = ['serveurs', 'eclairage', 'coeur', 'ventilation'];
-  const el = mount(`<h3>DISJONCTEUR — SALLE DES SERVEURS</h3>
-    <div class="label">PROCÉDURE DE REMISE SOUS TENSION<br>
-      1. Relever le <b>GÉNÉRAL</b>.<br>2. <b>ÉCLAIRAGE</b>.<br>3. <span class="stain">▒▒▒▒▒▒▒▒</span><br>4. <span class="stain">▒▒▒▒▒▒</span><br>5. <span class="stain">▒▒▒▒▒▒▒▒▒▒▒</span><br>
-      <span class="wet">…ne jamais alimenter les <b>SERVEURS</b> sans la <b>VENTIL</b>▒▒▒▒…<br>…le <b>CŒUR</b> lit les serveurs : il dé▒▒▒▒re en ▒▒▒▒ier.</span></div>
-    <button class="general">GÉNÉRAL — COUPÉ</button>
-    <div class="switches">${panel.map((k) => `<button class="sw" data-k="${k}"><span class="led"></span><span class="lever"></span>${NAMES[k]}</button>`).join('')}</div>
-    <p class="status">Tout est coupé. Une odeur d’eau et de poussière.</p>
-    <button class="menu no">Fermer</button>`);
+  const el = mount(`<h3>${A().html.breakerTitle}</h3>
+    <div class="label">${A().html.breakerLabel}</div>
+    <button class="general">${A().panneaux.paint_2}</button>
+    <div class="switches">${panel.map((k) => `<button class="sw" data-k="${k}"><span class="led"></span><span class="lever"></span>${NAMES()[k]}</button>`).join('')}</div>
+    <p class="status">${A().html.breakerIdle}</p>
+    <button class="menu no">${UI().controls.close}</button>`);
   const status = el.querySelector('.status') as HTMLElement, gen = el.querySelector('.general') as HTMLButtonElement;
   let general = false, busy = false;
   let on: Circuit[] = [];
   const paint = () => {
     gen.classList.toggle('on', general);
-    gen.textContent = general ? 'GÉNÉRAL — RELEVÉ' : 'GÉNÉRAL — COUPÉ';
+    gen.textContent = general ? A().panneaux.paint : A().panneaux.paint_2;
     el.querySelectorAll<HTMLButtonElement>('.sw').forEach((b) => b.classList.toggle('on', on.includes(b.dataset.k as Circuit)));
   };
   const say = (t: string, bad = false) => {
@@ -149,7 +149,7 @@ export function openBreaker(done: (ok: boolean) => void) {
       on = [];
       busy = false;
       paint();
-      say('CLAC ! Tout saute. Une odeur de brûlé… Tout est de nouveau coupé.', true);
+      say(A().panneaux.trip, true);
     }, 350);
   };
   gen.onclick = () => {
@@ -157,7 +157,7 @@ export function openBreaker(done: (ok: boolean) => void) {
     general = true;
     sfx.select();
     paint();
-    say('Le général est relevé. Un bourdonnement sourd, dans les murs.');
+    say(A().panneaux.trip_2);
   };
   el.querySelectorAll<HTMLButtonElement>('.sw').forEach((b) => {
     b.onclick = () => {
@@ -165,7 +165,7 @@ export function openBreaker(done: (ok: boolean) => void) {
       if (busy || on.includes(k)) return;
       if (!general) {
         sfx.bump();
-        return say('Le levier bascule… Rien. Le courant général est coupé.');
+        return say(A().panneaux.k);
       }
       if (k !== ORDER[on.length]) return trip(k);
       on.push(k);

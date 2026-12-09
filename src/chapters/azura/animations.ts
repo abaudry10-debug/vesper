@@ -2,6 +2,8 @@
 //  - la vue satellite de Vesper, pour trouver le robot de patrouille et s'y connecter (flèches + A) ;
 //  - le second chargement de toute la ville, par les pylônes ;
 //  - la fin : les souvenirs du héros (Vesper, puis Azura) qui s'effacent, puis le réveil devant Pixel.
+import { num } from '../../engine/i18n.js';
+import { A } from './lang/index.js';
 import type { Game } from '../../engine/game.js';
 import { onPress, heldDir, releaseAll, type Button } from '../../engine/input.js';
 import { sfx } from '../../engine/audio.js';
@@ -84,7 +86,7 @@ export function openSatellite(g: Game, done: () => void) {
       return;
     }
     sfx.bump();
-    msg = w === 'batiment' ? 'LIAISON IMPOSSIBLE AVEC CE BÂTIMENT' : w === 'objet' ? 'LIAISON IMPOSSIBLE AVEC CET OBJET' : 'AUCUN RÉCEPTEUR ICI';
+    msg = w === 'batiment' ? A().animations.w : w === 'objet' ? A().animations.w_2 : A().animations.w_3;
     msgT = 1.8;
   };
   const text = (s: string, x: number, y: number, col: string, align: CanvasTextAlign = 'left') => {
@@ -165,7 +167,7 @@ export function openSatellite(g: Game, done: () => void) {
       const pct = Math.min(100, Math.round((connect / 2.8) * 100));
       c.fillStyle = 'rgba(5,6,12,0.75)';
       c.fillRect(20, VH - 34, VW - 40, 20);
-      text(`CONNEXION 47,2 — R-7 … ${pct} %`, VW / 2, VH - 26, '#5ff0e0', 'center');
+      text(A().f.connecting(pct), VW / 2, VH - 26, '#5ff0e0', 'center');
       c.fillStyle = '#14101c';
       c.fillRect(30, VH - 21, VW - 60, 3);
       c.fillStyle = '#5ff0e0';
@@ -178,9 +180,9 @@ export function openSatellite(g: Game, done: () => void) {
     // l'en-tête et les consignes
     c.fillStyle = 'rgba(5,6,12,0.7)';
     c.fillRect(0, 0, VW, 22);
-    text('VESPER — VUE SATELLITE · LIAISON 47,2', 4, 9, '#5ff0e0');
-    text('Trouve le robot de patrouille.', 4, 18, '#f2e9dc');
-    if (connect < 0) text('Flèches : viser · A : se connecter', VW - 4, VH - 5, '#b8aec8', 'right');
+    text(A().animations.pct, 4, 9, '#5ff0e0');
+    text(A().animations.pct_2, 4, 18, '#f2e9dc');
+    if (connect < 0) text(A().animations.pct_3, VW - 4, VH - 5, '#b8aec8', 'right');
     text(`${Math.floor(cx / T)}·${Math.floor(cy / T)}`, VW - 4, 9, '#5f8a8a', 'right');
     if (msgT > 0) {
       c.globalAlpha = Math.min(1, msgT * 2);
@@ -282,7 +284,7 @@ export function playGlobalLoad(g: Game, done: () => void) {
         c.stroke();
       }
     }
-    label.innerHTML = `SECOND CHARGEMENT<br>FIXÉS : ${(t > 6.4 ? 4205 : n).toLocaleString('fr-FR')} / 4 210${t > 6.4 ? ' — <span style="color:#ff7a7a">ÉCHECS : 5</span>' : ''}`;
+    label.innerHTML = A().f.reload(num(t > 6.4 ? 4205 : n), t > 6.4);
     if (t > DUR) {
       cancelAnimationFrame(raf);
       g.locked = false;
@@ -311,16 +313,16 @@ function memoryShots(g: Game): Shot[] {
     return { img: cv, caption };
   };
   return [
-    snap('r7Ville', 30, 13, 'Vesper. La grande rue, sous le sable.'),
-    snap('r7Lab', 8, 6, 'Le laboratoire.'),
-    snap('r7Hangar', 10, 8, 'Le hangar du spatioport.'),
-    tab(6, 99, 'Une batterie, poussée du museau.'),
-    snap('cuves', 5, 7, 'Mon réveil, dans la cuve 07.'),
-    snap('ville', 17, 8, 'La place de l’horloge.'),
-    snap('ville', 16, 22, 'Le lac, le premier soir.'),
-    snap('atelier', 5, 4, 'L’atelier de Betti.'),
-    snap('ecole', 5, 4, 'L’école. « D’où venons-nous ? »'),
-    snap('serveurs', 7, 5, 'Le cœur de mémoire.'),
+    snap('r7Ville', 30, 13, A().animations.m),
+    snap('r7Lab', 8, 6, A().animations.m_2),
+    snap('r7Hangar', 10, 8, A().animations.m_3),
+    tab(6, 99, A().animations.m_4),
+    snap('cuves', 5, 7, A().animations.m_5),
+    snap('ville', 17, 8, A().animations.m_6),
+    snap('ville', 16, 22, A().animations.m_7),
+    snap('atelier', 5, 4, A().animations.m_8),
+    snap('ecole', 5, 4, A().animations.m_9),
+    snap('serveurs', 7, 5, A().animations.m_10),
   ];
 }
 
@@ -580,7 +582,7 @@ function drawSkyOpens(c: CanvasRenderingContext2D, VW: number, VH: number, w: nu
     c.font = '10px monospace';
     c.textAlign = 'center';
     c.fillStyle = '#14101c';
-    c.fillText('« Salut toi ! »', W / 2, H - 25);
+    c.fillText(A().animations.a, W / 2, H - 25);
     c.globalAlpha = 1;
   }
   // « VESPER », en grand dans le ciel
@@ -596,7 +598,7 @@ function drawSkyOpens(c: CanvasRenderingContext2D, VW: number, VH: number, w: nu
     c.shadowBlur = 0;
     c.font = '7px monospace';
     c.fillStyle = '#ffffff';
-    c.fillText('Chapitre 2 · Azura', W / 2, H * 0.2 + 13);
+    c.fillText(A().animations.a_2, W / 2, H * 0.2 + 13);
     c.globalAlpha = 1;
   }
   if (w > SKY_END - 1.2) {

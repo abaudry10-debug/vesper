@@ -1,0 +1,81 @@
+{
+  "brand": "AFTERGLOW",
+  "scenes": {
+    "prompt": {
+      "capture": "../../../../../afterglow-lab/film/l3-prompt"
+    },
+    "jeu": {
+      "capture": "../../../../../afterglow-lab/film/l3-jeu"
+    }
+  },
+  "output": "../../out/export/extra-07-A-pluie.mp4",
+  "segments": [
+    {
+      "source": "jeu",
+      "from": "thunder-0.3",
+      "to": "thunder+1.7",
+      "crop": "screen",
+      "transition": "cut",
+      "hook": {
+        "text": "This rain is making music.",
+        "to": 2.0,
+        "instant": true
+      },
+      "shake": {
+        "at": "thunder",
+        "dur": 0.6,
+        "amp": 12
+      }
+    },
+    {
+      "source": "prompt",
+      "from": 0.2,
+      "to": "building+0.4",
+      "crop": "screen",
+      "subs": [
+        {
+          "text": "The *prompt:*",
+          "to": 1.6
+        }
+      ]
+    },
+    {
+      "source": "jeu",
+      "from": 0.3,
+      "to": "last+0.6",
+      "crop": "screen",
+      "subs": [
+        {
+          "text": "Each drop on the glass = one *note.*",
+          "to": 4.6
+        },
+        {
+          "text": "Left is low. Right is *high.*",
+          "from": 4.8,
+          "to": 9.4
+        },
+        {
+          "text": "Then the *storm* arrives.",
+          "from": 10.1,
+          "to": 14.2
+        }
+      ],
+      "react": {
+        "at": "thunder",
+        "kind": "!"
+      },
+      "shake": {
+        "at": "thunder",
+        "dur": 0.6,
+        "amp": 12
+      },
+      "subY": 1090
+    }
+  ],
+  "endCard": {
+    "title": "AFTERGLOW",
+    "slogan": "Built with AI. One pixel at a time.",
+    "cta": "Follow for the next build",
+    "duration": 2.5
+  }
+}

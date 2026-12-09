@@ -1,0 +1,67 @@
+{
+  "brand": "AFTERGLOW",
+  "scenes": {
+    "prompt": {
+      "capture": "../../../../../afterglow-lab/film/l1-prompt"
+    },
+    "jeu": {
+      "capture": "../../../../../afterglow-lab/film/l1-jeu"
+    }
+  },
+  "output": "../../out/export/extra-05-A-game-of-life.mp4",
+  "segments": [
+    {
+      "source": "jeu",
+      "from": "gen72-1.2",
+      "to": "gen72+0.8",
+      "crop": "screen",
+      "transition": "cut",
+      "hook": {
+        "text": "3 rules. A song that never repeats.",
+        "to": 2.0,
+        "instant": true
+      }
+    },
+    {
+      "source": "prompt",
+      "from": 0.2,
+      "to": "building+0.4",
+      "crop": "screen",
+      "subs": [
+        {
+          "text": "The *prompt:*",
+          "to": 1.6
+        }
+      ]
+    },
+    {
+      "source": "jeu",
+      "from": 0.3,
+      "to": "end-0.5",
+      "crop": "screen",
+      "subs": [
+        {
+          "text": "Every cell that's *born* plays a note.",
+          "to": 4.2
+        },
+        {
+          "text": "These *3* rules run everything.",
+          "from": 4.4,
+          "to": 8.8
+        },
+        {
+          "text": "It never plays the same song *twice.*",
+          "from": 9.2,
+          "to": 14
+        }
+      ],
+      "subY": 930
+    }
+  ],
+  "endCard": {
+    "title": "AFTERGLOW",
+    "slogan": "Built with AI. One pixel at a time.",
+    "cta": "Follow for the next build",
+    "duration": 2.5
+  }
+}

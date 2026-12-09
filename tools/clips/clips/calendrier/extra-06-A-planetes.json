@@ -1,0 +1,67 @@
+{
+  "brand": "AFTERGLOW",
+  "scenes": {
+    "prompt": {
+      "capture": "../../../../../afterglow-lab/film/l2-prompt"
+    },
+    "jeu": {
+      "capture": "../../../../../afterglow-lab/film/l2-jeu"
+    }
+  },
+  "output": "../../out/export/extra-06-A-planetes.mp4",
+  "segments": [
+    {
+      "source": "jeu",
+      "from": "align-1.6",
+      "to": "align+0.4",
+      "crop": "screen",
+      "transition": "cut",
+      "hook": {
+        "text": "Every planet is an instrument.",
+        "to": 2.0,
+        "instant": true
+      }
+    },
+    {
+      "source": "prompt",
+      "from": 0.2,
+      "to": "building+0.4",
+      "crop": "screen",
+      "subs": [
+        {
+          "text": "The *prompt:*",
+          "to": 1.6
+        }
+      ]
+    },
+    {
+      "source": "jeu",
+      "from": 0.2,
+      "to": "align+1.6",
+      "crop": "screen",
+      "subs": [
+        {
+          "text": "A planet crosses the line: it plays its *note.*",
+          "to": 4.6
+        },
+        {
+          "text": "Different speeds… *polyrhythm.*",
+          "from": 5,
+          "to": 9.6
+        },
+        {
+          "text": "Wait for the end. They all *meet.*",
+          "from": 10.2,
+          "to": 14.8
+        }
+      ],
+      "react": {
+        "at": "align",
+        "kind": "heart",
+        "dur": 1.6
+      },
+      "subY": 960
+    }
+  ],
+  "endCard": false
+}

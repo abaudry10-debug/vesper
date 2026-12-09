@@ -1,0 +1,76 @@
+{
+  "brand": "AFTERGLOW",
+  "scenes": {
+    "prompt": {
+      "capture": "../../../../../afterglow-lab/film/l5-prompt"
+    },
+    "jeu": {
+      "capture": "../../../../../afterglow-lab/film/l5-jeu"
+    }
+  },
+  "output": "../../out/export/extra-09-A-boule-a-neige.mp4",
+  "segments": [
+    {
+      "source": "jeu",
+      "from": "shake2",
+      "to": "shake2+2",
+      "crop": "screen",
+      "transition": "cut",
+      "hook": {
+        "text": "I asked AI for a snow globe. Shake it.",
+        "to": 2.0,
+        "instant": true
+      }
+    },
+    {
+      "source": "prompt",
+      "from": 0.2,
+      "to": "building+0.4",
+      "crop": "screen",
+      "subs": [
+        {
+          "text": "The *prompt:*",
+          "to": 1.6
+        }
+      ]
+    },
+    {
+      "source": "jeu",
+      "from": 0.2,
+      "to": "end-0.5",
+      "crop": "screen",
+      "subs": [
+        {
+          "text": "A music box inside. *0* audio files.",
+          "from": 1,
+          "to": 5
+        },
+        {
+          "text": "Every flake is *simulated.*",
+          "from": 5.2,
+          "to": 9.6
+        },
+        {
+          "text": "Shake it *again.*",
+          "from": 10,
+          "to": 13
+        },
+        {
+          "text": "*Merry* Christmas.",
+          "from": 13.4
+        }
+      ],
+      "react": {
+        "at": "shake2",
+        "kind": "heart",
+        "dur": 1.6
+      }
+    }
+  ],
+  "endCard": {
+    "title": "AFTERGLOW",
+    "slogan": "Built with AI. One pixel at a time.",
+    "cta": "Follow for the next build",
+    "duration": 2.5
+  }
+}

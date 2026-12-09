@@ -1,0 +1,66 @@
+{
+  "brand": "AFTERGLOW",
+  "scenes": {
+    "prompt": {
+      "capture": "../../../../../afterglow-lab/film/l6-prompt"
+    },
+    "jeu": {
+      "capture": "../../../../../afterglow-lab/film/l6-jeu"
+    }
+  },
+  "output": "../../out/export/extra-10-A-feux-artifice.mp4",
+  "segments": [
+    {
+      "source": "jeu",
+      "from": "w4",
+      "to": "w4+2",
+      "crop": "screen",
+      "transition": "cut",
+      "hook": {
+        "text": "Fireworks that write words in the sky.",
+        "to": 2.0,
+        "instant": true
+      }
+    },
+    {
+      "source": "prompt",
+      "from": 0.2,
+      "to": "building+0.4",
+      "crop": "screen",
+      "subs": [
+        {
+          "text": "The *prompt:*",
+          "to": 1.6
+        }
+      ]
+    },
+    {
+      "source": "jeu",
+      "from": 0.2,
+      "to": "end-0.4",
+      "crop": "screen",
+      "subs": [
+        {
+          "text": "Each spark flies to its own *pixel.*",
+          "from": 2.2,
+          "to": 5.4
+        },
+        {
+          "text": "Any word you *want.*",
+          "from": 5.6,
+          "to": 8.6
+        },
+        {
+          "text": "Which word should I launch *next?*",
+          "from": 9
+        }
+      ],
+      "react": {
+        "at": "w4",
+        "kind": "heart",
+        "dur": 1.6
+      }
+    }
+  ],
+  "endCard": false
+}

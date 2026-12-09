@@ -1,0 +1,70 @@
+{
+  "brand": "AFTERGLOW",
+  "scenes": {
+    "prompt": {
+      "capture": "../../../../../afterglow-lab/film/l4-prompt"
+    },
+    "jeu": {
+      "capture": "../../../../../afterglow-lab/film/l4-jeu"
+    }
+  },
+  "output": "../../out/export/extra-08-A-vie.mp4",
+  "segments": [
+    {
+      "source": "jeu",
+      "from": "predator+0.2",
+      "to": "predator+2.2",
+      "crop": "screen",
+      "transition": "cut",
+      "hook": {
+        "text": "I asked AI to create life. Then it evolved.",
+        "to": 2.0,
+        "instant": true
+      }
+    },
+    {
+      "source": "prompt",
+      "from": 0.2,
+      "to": "building+0.4",
+      "crop": "screen",
+      "subs": [
+        {
+          "text": "The *prompt:*",
+          "to": 1.6
+        }
+      ]
+    },
+    {
+      "source": "jeu",
+      "from": 0.2,
+      "to": "end-0.5",
+      "crop": "screen",
+      "subs": [
+        {
+          "text": "They eat. They *multiply.*",
+          "to": 3.6
+        },
+        {
+          "text": "Each baby mutates a *little.*",
+          "from": 3.8,
+          "to": 7.6
+        },
+        {
+          "text": "Then… a *predator* evolved.",
+          "from": 8.4,
+          "to": 12.2
+        },
+        {
+          "text": "Now only the *fast* survive.",
+          "from": 12.4
+        }
+      ],
+      "react": {
+        "at": "predator",
+        "kind": "!"
+      },
+      "subY": 1080
+    }
+  ],
+  "endCard": false
+}

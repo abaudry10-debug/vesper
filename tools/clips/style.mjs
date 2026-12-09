@@ -26,7 +26,7 @@ export const FRAME = {
   mascot: { x: 916, cell: 8 }, // Pixel, posé sur le cadre (à droite de l'accroche)
   bubble: { x: 960, y: 236 },
   capY: 1262,
-  capSize: 104,
+  capSize: 96,
 };
 export const LOOP = 8; // la durée du fond (s) : il boucle sans couture
 

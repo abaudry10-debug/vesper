@@ -623,7 +623,7 @@ function screenOf(seg, i, ins) {
     let y = ly + 7 * cell + (FR ? 40 : 90);
     f.push(drawtext(PIXEL_FONT, c.title ?? 'VESPER', FR ? 150 : 170, CREAM, '(w-text_w)/2', y));
     y += FR ? 170 : 220;
-    for (const l of wrap(c.slogan ?? '', FR ? 36 : 34)) if (l) (f.push(drawtext(FONT, l, FR ? 46 : 54, CREAM, '(w-text_w)/2', y)), (y += FR ? 62 : 72));
+    for (const l of wrap(c.slogan ?? '', FR ? 36 : 34)) if (l) (f.push(drawtext(FONT, l, FR ? 42 : 54, CREAM, '(w-text_w)/2', y)), (y += FR ? 62 : 72));
     const cta = c.cta ?? 'Free demo · link in bio';
     if (cta) (f.push(drawtext(PIXEL_FONT, cta, FR ? 64 : 72, ORANGE, '(w-text_w)/2', y + 20)), (y += 100));
     f.push(drawtext(FONT, c.handle ?? '@afterglowstudiodev', FR ? 44 : 48, TEAL, '(w-text_w)/2', y + 30));

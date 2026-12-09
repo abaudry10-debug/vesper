@@ -1,7 +1,7 @@
 {
   "brand": "NESTED",
   "scenes": { "ep": { "capture": "../../../../../afterglow-lab/film/n1" } },
-  "output": "../../out/export/07-N-nested-ep1.mp4",
+  "output": "../../out/export/04-N-nested-ep1.mp4",
   "segments": [
     { "source": "ep", "from": 0.2, "to": 16.6, "crop": "screen",
       "hook": { "text": "I'm making a game. You decide what goes in it.", "to": 3.6 },

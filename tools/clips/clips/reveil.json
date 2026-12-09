@@ -13,7 +13,8 @@
       "crop": "screen",
       "hook": {
         "text": "",
-        "to": 3
+        "to": 3,
+        "instant": true
       },
       "shake": {
         "at": "chaleur",

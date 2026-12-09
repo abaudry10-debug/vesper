@@ -3,23 +3,58 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Vesper — Confidentialité</title>
+    <title>Vesper — Confidentialité · Privacy</title>
     <style>
       body { font-family: -apple-system, system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 24px 16px; line-height: 1.5; color: #1c1020; background: #f6efe2; }
       h1 { font-size: 1.6em; }
       h2 { font-size: 1.15em; margin-top: 1.6em; }
+      .langs { text-align: right; font-size: 0.95em; }
+      .langs a { color: #1c1020; }
+      /* une seule langue affichée : celle du jeu (?lang=, choix mémorisé, ou langue de l'appareil) */
+      html[lang='fr'] [lang='en'], html[lang='en'] [lang='fr'] { display: none; }
     </style>
+    <script>
+      (function () {
+        var l = new URLSearchParams(location.search).get('lang');
+        if (l !== 'fr' && l !== 'en') {
+          try { l = localStorage.getItem('vesper.lang'); } catch (e) { l = null; }
+        }
+        if (l !== 'fr' && l !== 'en') {
+          var d = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+          l = d.toLowerCase().indexOf('fr') === 0 ? 'fr' : 'en';
+        }
+        document.documentElement.lang = l;
+        document.title = l === 'fr' ? 'Vesper — Confidentialité' : 'Vesper — Privacy';
+      })();
+    </script>
   </head>
   <body>
-    <h1>Vesper — Politique de confidentialité</h1>
-    <p>Dernière mise à jour : 6 novembre 2026.</p>
-    <h2>Aucune donnée collectée</h2>
-    <p>Vesper ne collecte, ne transmet et ne vend aucune donnée personnelle. Le jeu ne contient ni publicité, ni outil de mesure d’audience, ni pisteur, et ne demande aucun compte.</p>
-    <h2>Sauvegarde</h2>
-    <p>La progression et les réglages (son, effets) sont enregistrés uniquement sur votre appareil. Ils ne quittent jamais votre téléphone et sont effacés si vous supprimez le jeu.</p>
-    <h2>Achats</h2>
-    <p>Si un contenu payant est proposé, le paiement est entièrement géré par l’App Store d’Apple. Nous ne voyons ni ne conservons aucune information de paiement.</p>
-    <h2>Contact</h2>
-    <p>Pour toute question : abaudry10@gmail.com</p>
+    <p class="langs"><a href="?lang=fr" lang="en">Français</a><a href="?lang=en" lang="fr">English</a></p>
+
+    <section lang="fr">
+      <h1>Vesper — Politique de confidentialité</h1>
+      <p>Dernière mise à jour : 9 décembre 2026.</p>
+      <h2>Aucune donnée collectée</h2>
+      <p>Vesper ne collecte, ne transmet et ne vend aucune donnée personnelle. Le jeu ne contient ni publicité, ni outil de mesure d’audience, ni pisteur, et ne demande aucun compte.</p>
+      <h2>Sauvegarde</h2>
+      <p>La progression et les réglages (son, effets, langue) sont enregistrés uniquement sur votre appareil. Ils ne quittent jamais votre téléphone et sont effacés si vous supprimez le jeu.</p>
+      <h2>Achats</h2>
+      <p>Si un contenu payant est proposé, le paiement est entièrement géré par l’App Store d’Apple. Nous ne voyons ni ne conservons aucune information de paiement.</p>
+      <h2>Contact</h2>
+      <p>Pour toute question : abaudry10@gmail.com</p>
+    </section>
+
+    <section lang="en">
+      <h1>Vesper — Privacy Policy</h1>
+      <p>Last updated: December 9, 2026.</p>
+      <h2>No data collected</h2>
+      <p>Vesper does not collect, transmit or sell any personal data. The game contains no ads, no analytics and no trackers, and it does not ask you to create an account.</p>
+      <h2>Saved game</h2>
+      <p>Your progress and settings (sound, effects, language) are stored only on your device. They never leave your phone, and they are erased if you delete the game.</p>
+      <h2>Purchases</h2>
+      <p>If paid content is offered, payment is handled entirely by Apple’s App Store. We never see or keep any payment information.</p>
+      <h2>Contact</h2>
+      <p>For any question: abaudry10@gmail.com</p>
+    </section>
   </body>
 </html>

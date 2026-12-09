@@ -76,6 +76,13 @@ Tout le texte affiché vient de dictionnaires, un dossier `lang/` par partie du 
 - Les nombres affichés suivent la langue : `num(4211)` donne « 4 211 » ou « 4,211 », `num(47.2, 1)` « 47,2 » ou « 47.2 ».
 - La langue : `?lang=en` dans l'adresse, sinon le choix du joueur (accueil ou pause), sinon celle de l'appareil
   (français si elle commence par `fr`, anglais sinon). Les sauvegardes ne contiennent aucun texte.
+- Une constante de module qui contient du texte doit le lire à l'affichage (accesseur `get x() { … }`,
+  ou `localized(…)`), sinon elle garde la langue du démarrage.
+- `tests/no-french-outside-lang.test.ts` échoue si une chaîne française traîne hors de `lang/`
+  (le menu développeur `?dev` reste en français et en est exempté).
+- `node tools/check-dialog-fit.mjs` (après `npm run build`) vérifie que chaque bulle tient à 390 px de large :
+  4 lignes au plus, ou autant que la version française.
+- `privacy.html` contient les deux langues et affiche celle du jeu.
 
 ### Ajouter du contenu
 

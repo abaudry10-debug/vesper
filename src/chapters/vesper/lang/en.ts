@@ -716,6 +716,7 @@ const en: VesperText = {
     tuneNoReceiver: ['The antenna must be tuned to Azura’s beacon. I’d need the receiver.'],
     tuneAsk: ['The antenna must be tuned to Azura’s beacon.', '“ENTER BEACON FREQUENCY”.'],
     tuneWrong: ['“NO BEACON ON THIS FREQUENCY.”'],
+    tuneTitle: 'FREQUENCY',
     tuneOk: ['“AZURA BEACON ACQUIRED.”', 'The antenna picks up the signal. Sync possible.'],
     tuneKeypadSub: 'Frequency in MHz',
     keyAsk: ['“ENTER SYNC KEY”.'],

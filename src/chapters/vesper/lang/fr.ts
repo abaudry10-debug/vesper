@@ -754,6 +754,7 @@ const fr = {
     tuneNoReceiver: ['L’antenne doit être accordée sur la balise d’Azura. Il me faudrait le récepteur.'],
     tuneAsk: ['L’antenne doit être accordée sur la balise d’Azura.', '« SAISIR LA FRÉQUENCE DE LA BALISE ».'],
     tuneWrong: ['« AUCUNE BALISE SUR CETTE FRÉQUENCE. »'],
+    tuneTitle: 'FRÉQUENCE',
     tuneOk: ['« BALISE D’AZURA ACQUISE. »', 'L’antenne capte le signal. Synchronisation possible.'],
     tuneKeypadSub: 'Fréquence en MHz',
     keyAsk: ['« SAISIR LA CLÉ DE SYNCHRONISATION ».'],

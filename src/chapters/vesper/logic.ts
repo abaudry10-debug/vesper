@@ -47,7 +47,7 @@ function podInteract(g: Game) {
     ui.say(L().tuneAsk, () => {
       releaseAll();
       ui.openKeypad(
-        'FRÉQUENCE',
+        L().tuneTitle,
         (code) => {
           if (code !== String(Math.round(RADIO_FREQ * 10)).padStart(3, '0')) {
             sfx.wrong();

@@ -17,7 +17,6 @@ import { openBulletin } from './bulletin.js';
 import { openCloneSchema, openCurveHand, openOskarWall } from './schemas.js';
 import { centreTile, oskarJoins, renderCentre, turnValve, useBreaker, useCrank, usePump } from './centre.js';
 import { openKeypad } from './panneaux.js';
-import { JOURNEY_AZ } from './parcours.js';
 import { openSatellite } from './animations.js';
 import { anchorsDone, drawAnchorGlints, drawSleepers, finale, journalFade, nightInteract, nightUseItem, updateFinale } from './ancres.js';
 import { HEAD_EYES, HEAD_SIZE, guardianSprites } from './guardian.js';
@@ -1146,11 +1145,6 @@ export const azura: Chapter = {
   solid: SOLID_AZ,
   people: PEOPLE,
   heroLook: HERO_AZ,
-  dev: {
-    presets: [],
-    journey: JOURNEY_AZ,
-    actions: [],
-  },
   begin(g: Game) {
     playTheme('azuraJoie');
     g.heroAlpha = 0; // caché jusqu'à ce qu'il sorte de sa cuve

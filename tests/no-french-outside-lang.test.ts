@@ -14,12 +14,11 @@ const SRC = new URL('../src/', import.meta.url).pathname;
 const walk = (dir: string): string[] => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
 
 /** Fichiers réservés au développement : leurs textes restent en français. */
-const DEV_FILES = new Set(['engine/dev.ts', 'chapters/azura/parcours.ts']);
+const DEV_FILES = new Set(['engine/dev.ts', 'chapters/azura/parcours.ts', 'chapters/vesper/devtools.ts']);
 /** Chaînes tolérées : [fichier, début de la chaîne]. */
 const ALLOWED: [string, RegExp][] = [
   // menu développeur : raccourcis et « recommencer un chapitre »
-  ['main.ts', /^(Chapitre \d · |Passage du chapitre|Recommencer « )/],
-  ['chapters/vesper/index.ts', /^(Pixel réveillé|Lac asséché|Hélios rallumé|Capsule prête)/],
+  ['profile/index.ts', /^(Chapitre |Passage du chapitre|Recommencer « )/],
   // le nom de la langue, écrit dans sa langue (menu)
   ['engine/i18n.ts', /^Français$/],
   // erreur de programmation, jamais vue par le joueur

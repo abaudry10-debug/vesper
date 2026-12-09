@@ -1,7 +1,7 @@
 {
   "appId": "fr.abaudry.vesper",
   "appName": "Vesper",
-  "webDir": "dist",
+  "webDir": "dist-app",
   "ios": {
     "contentInset": "never",
     "backgroundColor": "#140c1c"

@@ -49,18 +49,34 @@ Le code est découpé en un **moteur** commun et des **chapitres** branchés des
 | `src/engine/` | Moteur commun : déplacements, Pixel, chaleur, rendu, dialogues, son, sauvegarde |
 | `src/engine/chapter.ts` | Ce qu'un chapitre fournit au moteur : contenu, réglages (vagues de chaleur, musique, style de dialogue), crochets |
 | `src/engine/legacy.ts` | L'héritage d'un chapitre terminé, transmis au suivant |
-| `src/engine/dev.ts` | Mode développeur caché (`?dev`, ou 5 touchers sur le titre) |
+| `src/engine/dev.ts` | Mode développeur caché (`?dev`, ou 5 touchers sur le titre), seulement dans build:dev |
+| `src/profile/` | Ce qui change d'un build à l'autre (dev, démo, appli) |
 | `src/chapters/vesper/` | Chapitre 1 : cartes, histoire, souvenirs de Pixel, code propre (capsule 07, fin, Sonde) |
 | `src/chapters/azura/` | Chapitre 2 (en cours) : tranche verticale, jouable en mode développeur depuis l'écran titre |
 | `src/main.ts` | Écran titre et chargement du chapitre |
 | `tests/` | Vérifie que chaque objet est accessible et chaque indice obtenable |
 
 ```bash
-npm install     # installe TypeScript
-npm test        # vérifie les cartes et l'histoire
-npm run build   # compile dans dist/
+npm install     # installe TypeScript et esbuild (outils de compilation seulement)
+npm test        # vérifie les cartes, l'histoire, les langues et les builds publics
+npm run build   # = build:dev, compile dans dist/
 npm run serve   # joue sur http://localhost:8080
 ```
+
+### Trois builds, un seul code
+
+| Commande | Dossier | Pour qui | Contient |
+| --- | --- | --- | --- |
+| `npm run build:dev` (= `npm run build`) | `dist/` | toi | Tout le jeu, mode développeur (`?dev`, 5 touchers sur le titre), mode capture (`?capture`, outils de clips), Azura jouable. Compilation tsc, comme avant. |
+| `npm run build:demo` | `dist-demo/` | la démo web publique | Le début du chapitre 1, sans outils. |
+| `npm run build:app` | `dist-app/` | l'appli App Store (Capacitor) | Le jeu complet, sans outils. |
+
+`build:demo` et `build:app` passent par `scripts/build.mjs` (esbuild, un seul fichier JavaScript). Ce qui
+diffère d'un build à l'autre vit dans `src/profile/` : `index.ts` (dev), `demo.ts`, `app.ts`. Le script met le
+bon fichier à la place de `profile/index.ts` ; ce qu'un profil n'importe pas (`engine/dev.ts`, `engine/capture.ts`,
+les raccourcis du menu dev dans `chapters/*/devtools.ts`…) n'est donc pas dans le fichier produit. Le style du
+mode dev, dans `style.css`, est entre `/* @dev */` et `/* @end-dev */` et retiré aussi.
+`tests/builds.test.ts` construit les deux builds publics et y cherche des morceaux du mode dev et du mode capture.
 
 Chaque push sur `main` lance les tests, compile et publie sur GitHub Pages.
 

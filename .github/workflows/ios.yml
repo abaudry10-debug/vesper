@@ -23,7 +23,7 @@ jobs:
         run: mkdir -p fonts && curl -fsSL -o fonts/VT323-Regular.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/vt323/VT323-Regular.ttf
 
       - name: Compiler le jeu
-        run: npm run build
+        run: npm run build:app
 
       - name: Installer Capacitor (l'emballage iPhone)
         run: npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/ios@7

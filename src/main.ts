@@ -2,8 +2,7 @@ import { vesper } from './chapters/vesper/index.js';
 import { isMuted, playTheme, resumeAudio, setMuted, sfx, unlock } from './engine/audio.js';
 import { ch, setChapter } from './engine/chapter.js';
 import { Game, view } from './engine/game.js';
-import { devEnabled, setupDev } from './engine/dev.js';
-import { captureZoom, setupCapture } from './engine/capture.js';
+import { captureZoom, installTools } from './profile/index.js';
 import { azura } from './chapters/azura/index.js';
 import { chapterDone } from './engine/legacy.js';
 import { onPress, releaseAll, setupInput } from './engine/input.js';
@@ -464,38 +463,28 @@ function loop(now: number) {
 }
 requestAnimationFrame(loop);
 
-// Hook de test : permet aux captures automatiques de piloter le jeu.
-(window as unknown as { __game: () => Game }).__game = () => game;
-// Mode capture (?capture) : l'API des outils de clips (tools/clips).
-setupCapture({
+// Les outils (mode dev, mode capture) : seulement dans build:dev, voir src/profile/.
+installTools({
   game: () => game,
-  start: (id) => {
-    setChapter(id === azura.id ? azura : vesper);
+  inGame: () => title.hidden === true,
+  chapters: CHAPTERS,
+  start: (c) => {
+    setChapter(c);
     startNew();
   },
-  resume: (id) => {
-    setChapter(id === azura.id ? azura : vesper);
+  resume: (c) => {
+    setChapter(c);
     continueGame();
   },
-  resize,
-});
-// recommencer un chapitre depuis zéro (sa sauvegarde est effacée, l'autre est gardée)
-const restartChapter = (c: typeof vesper) => () => {
-  ui.confirm(`Recommencer « ${c.title} » depuis le début ? Sa sauvegarde sera effacée.`, () => {
+  restart: (c) => {
     pause.hidden = true;
     setChapter(c);
     Game.clearSave();
     startNew();
-  });
-};
-setupDev(() => game, () => title.hidden === true, [
-  { label: 'Chapitre 1 · Vesper', run: restartChapter(vesper) },
-  { label: 'Chapitre 2 · Azura', run: restartChapter(azura) },
-  {
-    label: 'Passage du chapitre 1 au 2',
-    run: () => {
-      setChapter(vesper);
-      bridgeToAzura();
-    },
   },
-]);
+  bridge: () => {
+    setChapter(vesper);
+    bridgeToAzura();
+  },
+  resize,
+});

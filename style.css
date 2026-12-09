@@ -1418,6 +1418,7 @@ details.thread > summary.has-new .count { color: var(--accent-dark); }
   color: #e8fbff;
 }
 
+/* @dev — retiré de build:demo et build:app (scripts/build.mjs) */
 /* ---------- mode développeur (caché) ---------- */
 .dev-btn {
   position: absolute;
@@ -1463,6 +1464,7 @@ details.thread > summary.has-new .count { color: var(--accent-dark); }
   background: #2b2236;
   color: #f2e9dc;
 }
+/* @end-dev */
 
 /* petits écrans (iPhone SE…) : le titre rétrécit et l'accroche disparaît, pour que le héros reste visible */
 @media (orientation: portrait) and (max-height: 600px) {
@@ -1762,9 +1764,11 @@ details.thread > summary.has-new .count { color: var(--accent-dark); }
   pointer-events: none;
   transition: none;
 }
+/* @dev */
 #title.intro ~ .dev-btn {
   opacity: 0;
 }
+/* @end-dev */
 
 /* ---------- langue : un petit bouton discret sous « Chapitres », qui propose l'autre langue ---------- */
 .lang-btn {
@@ -1777,6 +1781,8 @@ details.thread > summary.has-new .count { color: var(--accent-dark); }
 /* en anglais, la virgule des fréquences devient un point (47.2) */
 :lang(en) .digit.comma::after { content: '.'; }
 
+/* @dev */
 /* mode capture (?capture, outils de clips) : pas de bouton DEV ; manette cachée sur demande, sa place gardée */
 .capture .dev-btn { display: none !important; }
 .capture-nopad #controls { visibility: hidden; }
+/* @end-dev */

@@ -1,12 +1,73 @@
 {
   "brand": "AFTERGLOW",
-  "scenes": { "prompt": { "capture": "../../../../../afterglow-lab/film/09-prompt" }, "jeu": { "capture": "../../../../../afterglow-lab/film/09-music" } },
+  "scenes": {
+    "prompt": {
+      "capture": "../../../../../afterglow-lab/film/09-prompt"
+    },
+    "jeu": {
+      "capture": "../../../../../afterglow-lab/film/09-music"
+    }
+  },
   "output": "../../out/export/09-A-musique.mp4",
   "segments": [
-    { "source": "prompt", "from": 0.2, "to": "building+0.4", "crop": "screen", "hook": { "text": "My game's music is 100% code. Listen.", "to": 3.4 } },
-    { "source": "jeu", "from": 0.2, "to": "home+6.5", "crop": "screen",
-      "subs": [{ "text": "Zero audio files. Just *oscillators.*", "to": 3.8 }, { "text": "Each line lights up when it *plays.*", "from": 3.8, "to": 7.8 }, { "text": "The city theme… then a *lullaby.*", "from": 7.8, "to": 11.5 }],
-      "subY": 700, "react": { "at": "home", "kind": "heart", "dur": 1.4 } }
+    {
+      "source": "jeu",
+      "from": 5.0,
+      "to": 7.0,
+      "crop": "screen",
+      "transition": "cut",
+      "hook": {
+        "text": "My game's music is 100% code. Listen.",
+        "to": 2.0,
+        "instant": true
+      },
+      "subY": 700
+    },
+    {
+      "source": "prompt",
+      "from": 0.2,
+      "to": "building+0.4",
+      "crop": "screen",
+      "subs": [
+        {
+          "text": "The *prompt:*",
+          "to": 1.6
+        }
+      ]
+    },
+    {
+      "source": "jeu",
+      "from": 0.2,
+      "to": "home+6.5",
+      "crop": "screen",
+      "subs": [
+        {
+          "text": "Zero audio files. Just *oscillators.*",
+          "to": 3.8
+        },
+        {
+          "text": "Each line lights up when it *plays.*",
+          "from": 3.8,
+          "to": 7.8
+        },
+        {
+          "text": "The city theme… then a *lullaby.*",
+          "from": 7.8,
+          "to": 11.5
+        }
+      ],
+      "subY": 700,
+      "react": {
+        "at": "home",
+        "kind": "heart",
+        "dur": 1.4
+      }
+    }
   ],
-  "endCard": { "title": "AFTERGLOW", "slogan": "Built with AI. One pixel at a time.", "cta": "Follow for the next build", "duration": 2.5 }
+  "endCard": {
+    "title": "AFTERGLOW",
+    "slogan": "Built with AI. One pixel at a time.",
+    "cta": "Follow for the next build",
+    "duration": 2.5
+  }
 }

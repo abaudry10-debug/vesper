@@ -11,14 +11,28 @@
   "output": "../../out/export/14-A-zero-image.mp4",
   "segments": [
     {
+      "source": "jeu",
+      "from": 8.8,
+      "to": 10.8,
+      "crop": "screen",
+      "transition": "cut",
+      "hook": {
+        "text": "0 images in my game. Everything is drawn in code.",
+        "to": 2.0,
+        "instant": true
+      }
+    },
+    {
       "source": "prompt",
       "from": 0.2,
       "to": "building+0.4",
       "crop": "screen",
-      "hook": {
-        "text": "0 images in my game. Everything is drawn in code.",
-        "to": 3.6
-      }
+      "subs": [
+        {
+          "text": "The *prompt:*",
+          "to": 1.6
+        }
+      ]
     },
     {
       "source": "jeu",

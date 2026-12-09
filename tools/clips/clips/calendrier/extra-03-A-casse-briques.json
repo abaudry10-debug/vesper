@@ -1,0 +1,12 @@
+{
+  "brand": "AFTERGLOW",
+  "scenes": { "prompt": { "capture": "../../../../../afterglow-lab/film/x3-prompt" }, "jeu": { "capture": "../../../../../afterglow-lab/film/x3-jeu" } },
+  "output": "../../out/export/extra-03-A-casse-briques.mp4",
+  "segments": [
+    { "source": "prompt", "from": 0.2, "to": "building+0.4", "crop": "screen", "hook": { "text": "Every brick you break plays the next note.", "to": 3.4 } },
+    { "source": "jeu", "from": 0.3, "to": "clear+2.2", "crop": "screen", "ramp": [{ "to": "broken125", "speed": 1 }, { "to": "clear-1", "speed": 1.6 }], "speed": 1,
+      "subs": [{ "text": "Break a brick, play a *note.*", "to": 3.6 }, { "text": "The sunset is a *song…*", "from": 3.7, "to": 5.9 }, { "text": "…and something's *hiding* behind it.", "from": 6, "to": 8.5 }],
+      "react": { "at": "clear", "kind": "heart", "dur": 2 } }
+  ],
+  "endCard": { "title": "AFTERGLOW", "slogan": "Built with AI. One pixel at a time.", "cta": "Follow for the next build", "duration": 2.5 }
+}

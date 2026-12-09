@@ -1,0 +1,12 @@
+{
+  "brand": "AFTERGLOW",
+  "scenes": { "prompt": { "capture": "../../../../../afterglow-lab/film/x2-prompt" }, "jeu": { "capture": "../../../../../afterglow-lab/film/x2-jeu" } },
+  "output": "../../out/export/extra-02-A-pixel-chanson.mp4",
+  "segments": [
+    { "source": "prompt", "from": 0.2, "to": "building+0.4", "crop": "screen", "hook": { "text": "I turned my robot dog into a song.", "to": 3.2 } },
+    { "source": "jeu", "from": 0.4, "to": "end-0.6", "crop": "screen", "subY": 1110,
+      "subs": [{ "text": "Each *column* is a beat.", "from": 0.4, "to": 4.4 }, { "text": "Each *row* is a note.", "from": 4.5, "to": 8.6 }, { "text": "Then the hero *answers.*", "from": 8.9, "to": 12.8 }, { "text": "Every sprite has its own *song.*", "from": 13.2 }],
+      "react": { "at": "part3", "kind": "heart", "dur": 1.6 } }
+  ],
+  "endCard": { "title": "AFTERGLOW", "slogan": "Built with AI. One pixel at a time.", "cta": "Follow for the next build", "duration": 2.5 }
+}

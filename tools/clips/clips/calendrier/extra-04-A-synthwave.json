@@ -1,0 +1,12 @@
+{
+  "brand": "AFTERGLOW",
+  "scenes": { "prompt": { "capture": "../../../../../afterglow-lab/film/x4-prompt" }, "jeu": { "capture": "../../../../../afterglow-lab/film/x4-jeu" } },
+  "output": "../../out/export/extra-04-A-synthwave.mp4",
+  "segments": [
+    { "source": "prompt", "from": 0.2, "to": "building+0.4", "crop": "screen", "hook": { "text": "This synthwave song has 0 audio files.", "to": 3.3 } },
+    { "source": "jeu", "from": 0.3, "to": 17.4, "crop": "screen",
+      "subs": [{ "text": "No samples. Just *code.*", "from": 0.4, "to": 4.6 }, { "text": "Drums? *Code.*", "from": 5.2, "to": 8.8 }, { "text": "Melody? Also *code.*", "from": 9.8, "to": 13.6 }],
+      "react": [{ "at": "bar2", "kind": "!" }, { "at": "bar4", "kind": "heart", "dur": 1.5 }] }
+  ],
+  "endCard": { "title": "AFTERGLOW", "slogan": "Built with AI. One pixel at a time.", "cta": "Follow for the next build", "duration": 2.5 }
+}

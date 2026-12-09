@@ -3,6 +3,7 @@ import { isMuted, playTheme, resumeAudio, setMuted, sfx, unlock } from './engine
 import { ch, setChapter } from './engine/chapter.js';
 import { Game, view } from './engine/game.js';
 import { devEnabled, setupDev } from './engine/dev.js';
+import { captureZoom, setupCapture } from './engine/capture.js';
 import { azura } from './chapters/azura/index.js';
 import { chapterDone } from './engine/legacy.js';
 import { onPress, releaseAll, setupInput } from './engine/input.js';
@@ -27,7 +28,7 @@ function resize() {
   const screen = $('screen');
   const w = screen.clientWidth || window.innerWidth;
   const h = screen.clientHeight || window.innerHeight;
-  const scale = Math.max(1, Math.floor(Math.min(w, h) / (11.5 * 16)));
+  const scale = captureZoom() || Math.max(1, Math.floor(Math.min(w, h) / (11.5 * 16)));
   view.w = Math.ceil(w / scale);
   view.h = Math.ceil(h / scale);
   view.padBottom = 0;
@@ -465,6 +466,19 @@ requestAnimationFrame(loop);
 
 // Hook de test : permet aux captures automatiques de piloter le jeu.
 (window as unknown as { __game: () => Game }).__game = () => game;
+// Mode capture (?capture) : l'API des outils de clips (tools/clips).
+setupCapture({
+  game: () => game,
+  start: (id) => {
+    setChapter(id === azura.id ? azura : vesper);
+    startNew();
+  },
+  resume: (id) => {
+    setChapter(id === azura.id ? azura : vesper);
+    continueGame();
+  },
+  resize,
+});
 // recommencer un chapitre depuis zéro (sa sauvegarde est effacée, l'autre est gardée)
 const restartChapter = (c: typeof vesper) => () => {
   ui.confirm(`Recommencer « ${c.title} » depuis le début ? Sa sauvegarde sera effacée.`, () => {

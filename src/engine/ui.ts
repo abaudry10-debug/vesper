@@ -64,6 +64,18 @@ function next() {
   }, 22);
 }
 
+/** La ligne en cours s'écrit-elle encore ? (outils de capture) */
+export const dialogTyping = () => typing !== undefined;
+
+/** Ferme le dialogue sans rien déclencher après (outils de capture : sauter une intro). */
+export function closeDialog() {
+  clearInterval(typing);
+  typing = undefined;
+  queue = [];
+  after = undefined;
+  $('dialog').hidden = true;
+}
+
 /** Bouton A pendant un dialogue : finit la ligne en cours, ou passe à la suivante. */
 export function advanceDialog() {
   if (typing !== undefined) {

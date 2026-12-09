@@ -1776,3 +1776,7 @@ details.thread > summary.has-new .count { color: var(--accent-dark); }
 }
 /* en anglais, la virgule des fréquences devient un point (47.2) */
 :lang(en) .digit.comma::after { content: '.'; }
+
+/* mode capture (?capture, outils de clips) : pas de bouton DEV ; manette cachée sur demande, sa place gardée */
+.capture .dev-btn { display: none !important; }
+.capture-nopad #controls { visibility: hidden; }

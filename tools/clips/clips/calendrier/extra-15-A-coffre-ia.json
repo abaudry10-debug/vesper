@@ -1,0 +1,29 @@
+{
+  "brand": "AFTERGLOW",
+  "style": "full",
+  "capSize": 64,
+  "capY": 1200,
+  "scenes": {
+    "jeu": {
+      "capture": "../../../../../afterglow-lab/film/l11-vault"
+    }
+  },
+  "output": "../../out/export/extra-15-A-coffre-ia.mp4",
+  "segments": [
+    {
+      "source": "jeu",
+      "from": 0,
+      "to": 48.3,
+      "crop": "screen",
+      "transition": "cut",
+      "hook": {
+        "text": "I let 2 AIs fight over a password.",
+        "to": 3.0,
+        "instant": true,
+        "y": 300,
+        "size": 58
+      }
+    }
+  ],
+  "endCard": false
+}

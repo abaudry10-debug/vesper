@@ -1,0 +1,68 @@
+{
+  "brand": "AFTERGLOW",
+  "scenes": {
+    "prompt": {
+      "capture": "../../../../../afterglow-lab/film/09-prompt"
+    },
+    "jeu": {
+      "capture": "../../../../../afterglow-lab/film/09-music"
+    }
+  },
+  "output": "../../out/export/09-A-musique-v2.mp4",
+  "segments": [
+    {
+      "source": "jeu",
+      "from": 5,
+      "to": 7,
+      "crop": "screen",
+      "transition": "cut",
+      "hook": {
+        "text": "My game's music is 100% code. Listen.",
+        "to": 2,
+        "instant": true
+      },
+      "subY": 700
+    },
+    {
+      "source": "prompt",
+      "from": 0.2,
+      "to": "building+0.4",
+      "crop": "screen",
+      "subs": [
+        {
+          "text": "The *prompt:*",
+          "to": 1.6
+        }
+      ]
+    },
+    {
+      "source": "jeu",
+      "from": 0.2,
+      "to": "home+6.5",
+      "crop": "screen",
+      "subs": [
+        {
+          "text": "Zero audio files. Just *oscillators.*",
+          "to": 3.8
+        },
+        {
+          "text": "Each line lights up when it *plays.*",
+          "from": 3.8,
+          "to": 7.8
+        },
+        {
+          "text": "The city theme… then a *lullaby.*",
+          "from": 7.8,
+          "to": 11.5
+        }
+      ],
+      "subY": 700,
+      "react": {
+        "at": "home",
+        "kind": "heart",
+        "dur": 1.4
+      }
+    }
+  ],
+  "endCard": false
+}

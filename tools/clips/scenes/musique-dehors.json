@@ -1,0 +1,18 @@
+{
+  "lang": "en",
+  "pad": false,
+  "setup": {
+    "start": "new",
+    "chapter": "vesper",
+    "skipIntro": true,
+    "flags": ["firstOutside", "wave1Done", "sondeHint", "knowsBattery", "batteryFound", "pixelOn", "wave2Done"],
+    "warp": ["colline", 13, 12, "down"]
+  },
+  "steps": [
+    { "face": "down" },
+    { "press": "down", "hold": 40 },
+    { "mark": "debut" },
+    { "wait": 36000 },
+    { "mark": "end" }
+  ]
+}

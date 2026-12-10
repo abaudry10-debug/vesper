@@ -1,0 +1,159 @@
+{
+  "style": "full",
+  "scenes": {
+    "pano": "../../scenes/panorama.json",
+    "sonde": {
+      "capture": "../../out/05-V-sonde-jeu"
+    },
+    "metro": {
+      "capture": "../../out/12-V-metro-jeu"
+    },
+    "enigme": {
+      "capture": "../../out/11-V-enigme-jeu"
+    },
+    "chaleur": {
+      "capture": "../../out/08-V-chaleur-jeu"
+    }
+  },
+  "output": "../../out/export/extra-19-V-vitrine.mp4",
+  "music": {
+    "file": "../../out/musique-dehors/audio.webm",
+    "volume": 0.9,
+    "from": 1.5,
+    "gameVolume": 0.8,
+    "fadeIn": 0,
+    "fadeOut": 0.6
+  },
+  "segments": [
+    {
+      "source": "pano",
+      "from": "sommet-0.2",
+      "to": "sommet+2.6",
+      "crop": "follow",
+      "zoom": 3,
+      "transition": "cut"
+    },
+    {
+      "source": "pano",
+      "from": "colline+0.1",
+      "to": "colline+1.1",
+      "crop": "follow",
+      "zoom": 2,
+      "flash": true,
+      "sub": "A *dead* city…"
+    },
+    {
+      "source": "pano",
+      "from": "centrale+0.1",
+      "to": "centrale+1.2",
+      "crop": "follow",
+      "zoom": 2,
+      "flash": true,
+      "sub": "…burning *dunes…*"
+    },
+    {
+      "source": "pano",
+      "from": "ruines+0.1",
+      "to": "ruines+1.3",
+      "crop": "follow",
+      "zoom": 2,
+      "flash": true,
+      "sub": "…and *ruins* to explore."
+    },
+    {
+      "source": "sonde",
+      "from": "allume",
+      "to": "proche",
+      "crop": "follow",
+      "zoom": 3,
+      "speed": 1.8,
+      "flash": true,
+      "sub": "*Tools* to scan…"
+    },
+    {
+      "source": "sonde",
+      "from": "creuse+1.2",
+      "to": "trouve+0.4",
+      "crop": "follow",
+      "zoom": 3.5,
+      "speed": 1.8,
+      "flash": true,
+      "sub": "…to *dig…*",
+      "punch": {
+        "at": "trouve-0.6",
+        "zoom": 1.3,
+        "dur": 0.5
+      }
+    },
+    {
+      "source": "metro",
+      "from": "noir+0.2",
+      "to": "noir+2.6",
+      "crop": "follow",
+      "zoom": 3,
+      "speed": 1.4,
+      "flash": true,
+      "sub": "…to light the *dark.*"
+    },
+    {
+      "source": "enigme",
+      "from": "clavier-0.3",
+      "to": "clavier+1.4",
+      "crop": "screen",
+      "flash": true,
+      "sub": "*Codes* to crack.",
+      "subY": 420
+    },
+    {
+      "source": "enigme",
+      "from": "plaque+0.4",
+      "to": "plaque+1.8",
+      "crop": "follow",
+      "zoom": 3,
+      "flash": true,
+      "sub": "*Clues* everywhere."
+    },
+    {
+      "source": "chaleur",
+      "from": "alerte-0.2",
+      "to": "alerte+1.8",
+      "crop": "screen",
+      "flash": true,
+      "sub": "And a sky that *burns.*",
+      "shake": {
+        "at": 0.3,
+        "dur": 0.45,
+        "amp": 14
+      }
+    },
+    {
+      "source": "chaleur",
+      "from": "course",
+      "to": "porte+0.2",
+      "crop": "follow",
+      "zoom": 3,
+      "speed": 1.6,
+      "sub": "*Run.*"
+    },
+    {
+      "source": "pano",
+      "from": "quartier+0.1",
+      "to": "end",
+      "crop": "follow",
+      "zoom": 2,
+      "flash": true
+    }
+  ],
+  "endCard": {
+    "style": "overlay",
+    "duration": 2.4,
+    "slogan": "Made alone. One pixel at a time.",
+    "cta": "Free demo · link in bio"
+  },
+  "title": {
+    "image": "../../titres/vitrine.png",
+    "from": 0,
+    "to": 2.5,
+    "y": 60
+  }
+}

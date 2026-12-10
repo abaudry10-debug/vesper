@@ -1,0 +1,40 @@
+{
+  "lang": "en",
+  "pad": false,
+  "setup": {
+    "start": "new",
+    "chapter": "vesper",
+    "skipIntro": true,
+    "flags": ["firstOutside", "wave1Done", "sondeHint", "knowsBattery", "batteryFound", "pixelOn", "wave2Done"],
+    "warp": ["sommet", 4, 4, "up"]
+  },
+  "steps": [
+    { "wait": 700 },
+    { "mark": "sommet" },
+    { "path": "U1 R2 L4", "pause": 80 },
+    { "wait": 300 },
+    { "mark": "colline0" },
+    { "call": "warp", "args": ["colline", 13, 15, "up"] },
+    { "wait": 400 },
+    { "mark": "colline" },
+    { "path": "U5", "pause": 0 },
+    { "mark": "centrale0" },
+    { "call": "warp", "args": ["centrale", 10, 11, "right"] },
+    { "wait": 400 },
+    { "mark": "centrale" },
+    { "path": "R7", "pause": 0 },
+    { "mark": "ruines0" },
+    { "call": "warp", "args": ["vesper", 6, 9, "right"] },
+    { "wait": 400 },
+    { "mark": "ruines" },
+    { "path": "R8", "pause": 0 },
+    { "mark": "quartier0" },
+    { "call": "warp", "args": ["quartier", 10, 13, "right"] },
+    { "wait": 400 },
+    { "mark": "quartier" },
+    { "path": "R7", "pause": 0 },
+    { "mark": "musique" },
+    { "wait": 1000 },
+    { "mark": "end" }
+  ]
+}

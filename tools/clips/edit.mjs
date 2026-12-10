@@ -911,6 +911,17 @@ function build(file, hook) {
     ]);
     joined = withBar;
   }
+  // "title": { "image": "titre.png", "from": 0, "to": 2.4, "y": 0 } : une image (PNG transparent, 1080 de large)
+  // posée sur le début du clip, qui s'efface à la fin : un titre dessiné à part, plus beau qu'une bande
+  if (clip.title?.image) {
+    const T = clip.title, a = T.from ?? 0, b = T.to ?? 2.4, withTitle = join(work, 'title.mp4');
+    ffmpeg([
+      '-i', joined, '-loop', '1', '-t', String(b + 0.1), '-i', resolve(clipDir, T.image),
+      '-filter_complex', `[1:v]format=rgba,fade=t=out:st=${(b - 0.3).toFixed(2)}:d=0.3:alpha=1[t];[0:v][t]overlay=0:${T.y ?? 0}:eof_action=pass:enable='between(t,${a},${b})'[v]`,
+      '-map', '[v]', '-map', '0:a', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'copy', withTitle,
+    ]);
+    joined = withTitle;
+  }
   const au = finishAudio(joined, ctx.t0);
   const mux = (gain) => ffmpeg(['-i', joined, '-i', au.file, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...(gain ? ['-af', `volume=${gain.toFixed(2)}dB`] : []), '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', file]);
   mux(0);

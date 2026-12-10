@@ -225,7 +225,7 @@ const between = (a, b) => (a !== undefined ? `:enable='between(t,${a.toFixed(3)}
 function band(text, { y, size, color = CREAM, font = FONT, a, b, max, x0 = 0, bw = W, zx = 0, zy = 0 }) {
   // une capitale est plus large qu'une minuscule : on compte large pour les textes en majuscules
   const caps = (String(text).match(/[A-Z]/g) ?? []).length / Math.max(1, String(text).replace(/\s/g, '').length);
-  const lines = balanced(text, max ?? Math.floor((SAFE.right - SAFE.left - 40) / (size * (caps > 0.5 ? 0.74 : 0.6))));
+  const lines = balanced(text, max ?? Math.floor((2 * Math.min(W / 2 - SAFE.left, SAFE.right - W / 2) - 20) / (size * (caps > 0.5 ? 0.74 : 0.6))));
   const lh = Math.round(size * 1.28), pad = Math.round(size * 0.55);
   const top = Math.round(y - (lines.length * lh) / 2 - pad);
   const en = between(a, b);
@@ -273,7 +273,8 @@ function chunks(text, max) {
 /** Les sous-titres animés d'un morceau : un fichier .ass, et le filtre qui le pose. */
 function captions(subs, dur, seg) {
   const size = seg.capSize ?? clip.capSize ?? (FR ? FRAME.capSize : 120);
-  const max = Math.floor((SAFE.right - SAFE.left - 80) / (size * CAP_FONT.em));
+  // centré sur l'écran : la moitié de largeur permise est la plus petite des deux (les boutons sont à droite)
+  const max = Math.floor((2 * Math.min(W / 2 - SAFE.left, SAFE.right - W / 2) - 40) / (size * CAP_FONT.em));
   const events = [];
   const t = (x) => {
     const cs = Math.max(0, Math.round(x * 100));

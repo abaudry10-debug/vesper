@@ -1,0 +1,76 @@
+{
+  "brand": "AFTERGLOW",
+  "style": "full",
+  "capSize": 76,
+  "capY": 1408,
+  "scenes": {
+    "jeu": {
+      "capture": "../../../../../afterglow-lab/film/l8-survive"
+    }
+  },
+  "output": "../../out/export/extra-11-A-survivant.mp4",
+  "segments": [
+    {
+      "source": "jeu",
+      "from": 0,
+      "to": 21,
+      "crop": "screen",
+      "transition": "cut",
+      "hook": {
+        "text": "Which one survives?",
+        "to": 3.0,
+        "instant": true,
+        "y": 252,
+        "size": 60
+      },
+      "subs": [
+        {
+          "text": "Pick a *number* before it starts.",
+          "from": 0.1,
+          "to": 3.0
+        },
+        {
+          "text": "Same *3* rules for all four.",
+          "from": 3.2,
+          "to": 5.9
+        },
+        {
+          "text": "It all depends on the *neighbors.*",
+          "from": 6.0,
+          "to": 8.5
+        },
+        {
+          "text": "*Smiley* is out.",
+          "from": 8.7,
+          "to": 11.0
+        },
+        {
+          "text": "The heart is *shrinking…*",
+          "from": 11.2,
+          "to": 14.1
+        },
+        {
+          "text": "*Heart* down!",
+          "from": 14.2,
+          "to": 15.25
+        },
+        {
+          "text": "*Rocket* down!",
+          "from": 15.3,
+          "to": 15.85
+        },
+        {
+          "text": "*Pixel* survives. Good boy.",
+          "from": 15.9,
+          "to": 18.4
+        },
+        {
+          "text": "Did you *guess* right? Comment your number.",
+          "from": 18.5,
+          "to": 21
+        }
+      ]
+    }
+  ],
+  "endCard": false
+}

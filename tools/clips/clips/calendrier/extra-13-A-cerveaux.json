@@ -1,0 +1,28 @@
+{
+  "brand": "AFTERGLOW",
+  "style": "full",
+  "capSize": 54,
+  "capY": 1466,
+  "scenes": {
+    "jeu": { "capture": "../../../../../afterglow-lab/film/l10-brains" }
+  },
+  "output": "../../out/export/extra-13-A-cerveaux.mp4",
+  "segments": [
+    {
+      "source": "jeu", "from": 0, "to": 25.5, "crop": "screen", "transition": "cut",
+      "hook": { "text": "4 brains. 1 race. Pick one.", "to": 2.5, "instant": true, "y": 1462, "size": 46 },
+      "subs": [
+        { "text": "First the AI *trains.* Try 1: chaos.", "from": 2.6, "to": 4.1 },
+        { "text": "Try *30:* it's learning.", "from": 4.15, "to": 5.9 },
+        { "text": "Try *400:* it knows the track.", "from": 5.95, "to": 7.9 },
+        { "text": "Now the *race.*", "from": 8.0, "to": 9.4 },
+        { "text": "*Greedy* goes straight… into a wall.", "from": 9.5, "to": 12.5 },
+        { "text": "A* plans the *shortest* path.", "from": 12.6, "to": 17.2 },
+        { "text": "A* wins. It's from *1968.*", "from": 17.3, "to": 19.6 },
+        { "text": "The AI: *400* tries, still 2nd.", "from": 19.7, "to": 22.1 },
+        { "text": "Old *math* beat the AI. Your pick?", "from": 22.2, "to": 25.5 }
+      ]
+    }
+  ],
+  "endCard": false
+}

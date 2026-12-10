@@ -1,0 +1,27 @@
+{
+  "brand": "AFTERGLOW",
+  "style": "full",
+  "capSize": 58,
+  "capY": 1430,
+  "scenes": {
+    "jeu": { "capture": "../../../../../afterglow-lab/film/l9-maze" }
+  },
+  "output": "../../out/export/extra-12-A-labyrinthe.mp4",
+  "segments": [
+    {
+      "source": "jeu", "from": 0, "to": 21, "crop": "screen", "transition": "cut",
+      "hook": { "text": "Same map. 3 algorithms. Guess the winner.", "to": 2.5, "instant": true, "y": 1425, "size": 56 },
+      "subs": [
+        { "text": "Round 1: who finds the *exit* first?", "from": 2.6, "to": 5.0 },
+        { "text": "*Greedy* rushes straight at it… and wins.", "from": 5.1, "to": 7.9 },
+        { "text": "A* checks *half* the cells.", "from": 8.0, "to": 10.6 },
+        { "text": "BFS checks *everything.*", "from": 10.7, "to": 11.9 },
+        { "text": "Round 2: run the path you *found.*", "from": 12.0, "to": 15.5 },
+        { "text": "A* and BFS: the *shortest* path.", "from": 15.6, "to": 16.85 },
+        { "text": "Greedy took the *long* way.", "from": 16.9, "to": 18.6 },
+        { "text": "Game *enemies* use A* to find you.", "from": 18.7, "to": 21 }
+      ]
+    }
+  ],
+  "endCard": false
+}

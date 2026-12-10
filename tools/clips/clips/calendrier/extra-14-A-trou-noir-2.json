@@ -1,0 +1,33 @@
+{
+  "brand": "AFTERGLOW",
+  "scenes": {
+    "prompt": { "capture": "../../../../../afterglow-lab/film/x1b-prompt" },
+    "jeu": { "capture": "../../../../../afterglow-lab/film/x1b-jeu" }
+  },
+  "output": "../../out/export/extra-14-A-trou-noir-2.mp4",
+  "segments": [
+    {
+      "source": "jeu", "from": "merge-1.6", "to": "merge+0.6", "crop": "screen", "transition": "cut",
+      "hook": { "text": "Part 2: I asked AI for TWO black holes.", "to": 2.1, "instant": true },
+      "react": { "at": "merge", "kind": "!" },
+      "punch": [{ "at": "merge", "zoom": 1.25, "dur": 0.5 }]
+    },
+    {
+      "source": "prompt", "from": 0.2, "to": "building+0.4", "crop": "screen",
+      "subs": [{ "text": "The *prompt:*", "to": 1.6 }]
+    },
+    {
+      "source": "jeu", "from": 0.3, "to": "end-0.2", "crop": "screen",
+      "subs": [
+        { "text": "Two black holes, *orbiting.*", "to": 3.5 },
+        { "text": "Every orbit, they get *closer…*", "from": 3.7, "to": 8.5 },
+        { "text": "Faster… *faster…* Hear that?", "from": 8.8, "to": 12.6 },
+        { "text": "*Merge.*", "from": 12.75, "to": 14.6 },
+        { "text": "One *bigger* black hole. Still hungry.", "from": 14.8 }
+      ],
+      "react": [{ "at": "swallow1", "kind": "!" }, { "at": "merge", "kind": "!" }, { "at": "swallow3", "kind": "…" }],
+      "punch": [{ "at": "merge", "zoom": 1.2, "dur": 0.6 }]
+    }
+  ],
+  "endCard": false
+}

@@ -26,15 +26,7 @@
       "from": 0,
       "to": 2.2,
       "crop": "screen",
-      "transition": "cut",
-      "hook": {
-        "text": "3 Claude models. 1 button.",
-        "to": 2.2,
-        "instant": true,
-        "y": 400,
-        "size": 60,
-        "max": 30
-      }
+      "transition": "cut"
     },
     {
       "source": "prompt",
@@ -124,13 +116,8 @@
       "transition": "cut",
       "subs": [
         {
-          "text": "Haiku 5.5 / Opus 5.5 / Sonnet 5.5",
-          "to": 2.8,
-          "y": 1420
-        },
-        {
-          "text": "Which one made *which?* 1, 2 or 3?",
-          "from": 2.8,
+          "text": "Your guess? *1*, *2* or *3?*",
+          "from": 0.3,
           "to": 5.4,
           "y": 1420
         }

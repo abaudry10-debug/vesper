@@ -124,5 +124,16 @@
       ]
     }
   ],
-  "endCard": false
+  "endCard": false,
+  "music": {
+    "file": "../../../../../afterglow-lab/film/ob-music.wav",
+    "volume": 0.07,
+    "gameVolume": 1,
+    "fadeIn": 0,
+    "fadeOut": 0,
+    "duck": {
+      "threshold": 0.02,
+      "ratio": 4
+    }
+  }
 }

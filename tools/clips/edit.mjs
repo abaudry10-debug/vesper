@@ -792,7 +792,7 @@ function finishAudio(joined, total) {
   const fc = [];
   const mus = typeof clip.music === 'string' ? { file: clip.music } : clip.music;
   // avec une musique, le son du jeu passe en dessous
-  fc.push(`[0:a]volume=${mus ? (mus.gameVolume ?? 0.4) : 1}[g]`);
+  fc.push(`[0:a]volume=${mus ? (mus.gameVolume ?? 0.4) : 1}${mus?.duck ? ',asplit=2[g][gk]' : '[g]'}`);
   const mix = ['[g]'];
   const on = clip.sfx !== false;
   const sv = (typeof clip.sfx === 'object' ? clip.sfx.volume : undefined) ?? 1;
@@ -806,7 +806,10 @@ function finishAudio(joined, total) {
   if (mus) {
     inputs.push('-stream_loop', '-1', '-i', resolve(clipDir, mus.file));
     const idx = inputs.filter((x) => x === '-i').length - 1;
-    fc.push(`[${idx}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=start=${mus.from ?? 0}:duration=${total.toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:d=0.3,afade=t=out:st=${Math.max(0, total - 1.2).toFixed(3)}:d=1.2,volume=${mus.volume ?? 0.8}[m]`);
+    fc.push(`[${idx}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=start=${mus.from ?? 0}:duration=${total.toFixed(3)},asetpts=PTS-STARTPTS,${(mus.fadeIn ?? 0.3) ? `afade=t=in:d=${mus.fadeIn ?? 0.3},` : ''}${(mus.fadeOut ?? 1.2) ? `afade=t=out:st=${Math.max(0, total - (mus.fadeOut ?? 1.2)).toFixed(3)}:d=${mus.fadeOut ?? 1.2},` : ''}volume=${mus.volume ?? 0.8}[m0]`);
+    // "duck" : la musique s'efface un peu quand le jeu fait un son (le son du jeu reste devant)
+    if (mus.duck) fc.push(`[m0][gk]sidechaincompress=threshold=${mus.duck.threshold ?? 0.02}:ratio=${mus.duck.ratio ?? 5}:attack=5:release=${mus.duck.release ?? 300}[m]`);
+    else fc.push('[m0]anull[m]');
     mix.push('[m]');
   }
   fc.push(`${mix.join('')}amix=inputs=${mix.length}:duration=first:normalize=0,alimiter=limit=0.95[mix]`);

@@ -3,49 +3,137 @@
   "style": "full",
   "capSize": 54,
   "scenes": {
-    "trio": { "capture": "../../../../../afterglow-lab/film/ob-trio" },
-    "prompt": { "capture": "../../../../../afterglow-lab/film/ob-prompt" },
-    "ai1": { "capture": "../../../../../afterglow-lab/film/ob-haiku" },
-    "ai2": { "capture": "../../../../../afterglow-lab/film/ob-sonnet" },
-    "ai3": { "capture": "../../../../../afterglow-lab/film/ob-opus" }
+    "trio": {
+      "capture": "../../../../../afterglow-lab/film/ob-trio"
+    },
+    "prompt": {
+      "capture": "../../../../../afterglow-lab/film/ob-prompt"
+    },
+    "ai1": {
+      "capture": "../../../../../afterglow-lab/film/ob-haiku"
+    },
+    "ai2": {
+      "capture": "../../../../../afterglow-lab/film/ob-sonnet"
+    },
+    "ai3": {
+      "capture": "../../../../../afterglow-lab/film/ob-opus"
+    }
   },
   "output": "../../out/export/extra-16-A-un-bouton.mp4",
   "segments": [
     {
-      "source": "trio", "from": 0, "to": 2.2, "crop": "screen", "transition": "cut",
-      "hook": { "text": "1 prompt. 3 AIs. 1 button.", "to": 2.2, "instant": true, "y": 400, "size": 60, "max": 30 }
+      "source": "trio",
+      "from": 0,
+      "to": 2.2,
+      "crop": "screen",
+      "transition": "cut",
+      "hook": {
+        "text": "3 Claude models. 1 button.",
+        "to": 2.2,
+        "instant": true,
+        "y": 400,
+        "size": 60,
+        "max": 30
+      }
     },
     {
-      "source": "prompt", "from": 0.2, "to": "building+0.4", "crop": "screen", "transition": "cut",
-      "subs": [ { "text": "The *prompt:*", "to": 1.6, "y": 1300 } ]
-    },
-    {
-      "source": "ai1", "from": 3.5, "to": 8.7, "crop": "screen", "transition": "cut",
+      "source": "prompt",
+      "from": 0.2,
+      "to": "building+0.4",
+      "crop": "screen",
+      "transition": "cut",
       "subs": [
-        { "text": "AI 1 made *Mirror Drop.*", "to": 2.4, "y": 1250 },
-        { "text": "Swap lanes. Catch the *light.*", "from": 2.4, "to": 5.2, "y": 1250 }
+        {
+          "text": "The *prompt:*",
+          "to": 1.6,
+          "y": 1300
+        }
       ]
     },
     {
-      "source": "ai2", "from": 9, "to": 14.2, "crop": "screen", "transition": "cut",
+      "source": "ai1",
+      "from": 3.5,
+      "to": 8.7,
+      "crop": "screen",
+      "transition": "cut",
       "subs": [
-        { "text": "AI 2 made *Duskloop.*", "to": 2.4, "y": 330 },
-        { "text": "Hop rings around a dying *sun.*", "from": 2.4, "to": 5.2, "y": 330 }
+        {
+          "text": "Model 1 made *Mirror Drop.*",
+          "to": 2.4,
+          "y": 1250
+        },
+        {
+          "text": "Swap lanes. Catch the *light.*",
+          "from": 2.4,
+          "to": 5.2,
+          "y": 1250
+        }
       ]
     },
     {
-      "source": "ai3", "from": 8, "to": 15, "crop": "screen", "transition": "cut",
+      "source": "ai2",
+      "from": 9,
+      "to": 14.2,
+      "crop": "screen",
+      "transition": "cut",
       "subs": [
-        { "text": "AI 3 made *Lanternwing.*", "to": 2.2, "y": 380 },
-        { "text": "Hold to dive at the *flame.*", "from": 2.2, "to": 4.6, "y": 380 },
-        { "text": "The only one that *tested* its game.", "from": 4.6, "to": 7, "y": 380 }
+        {
+          "text": "Model 2 made *Duskloop.*",
+          "to": 2.4,
+          "y": 330
+        },
+        {
+          "text": "Hop rings around a dying *sun.*",
+          "from": 2.4,
+          "to": 5.2,
+          "y": 330
+        }
       ]
     },
     {
-      "source": "trio", "from": 2.2, "to": 7.6, "crop": "screen", "transition": "cut",
+      "source": "ai3",
+      "from": 8,
+      "to": 15,
+      "crop": "screen",
+      "transition": "cut",
       "subs": [
-        { "text": "One of them is the *biggest* AI.", "to": 2.6, "y": 1420 },
-        { "text": "Guess: *1*, *2* or *3?*", "from": 2.6, "to": 5.4, "y": 1420 }
+        {
+          "text": "Model 3 made *Lanternwing.*",
+          "to": 2.2,
+          "y": 380
+        },
+        {
+          "text": "Hold to dive at the *flame.*",
+          "from": 2.2,
+          "to": 4.6,
+          "y": 380
+        },
+        {
+          "text": "The only one that *tested* its game.",
+          "from": 4.6,
+          "to": 7,
+          "y": 380
+        }
+      ]
+    },
+    {
+      "source": "trio",
+      "from": 2.2,
+      "to": 7.6,
+      "crop": "screen",
+      "transition": "cut",
+      "subs": [
+        {
+          "text": "Haiku 5.5 / Opus 5.5 / Sonnet 5.5",
+          "to": 2.8,
+          "y": 1420
+        },
+        {
+          "text": "Which one made *which?* 1, 2 or 3?",
+          "from": 2.8,
+          "to": 5.4,
+          "y": 1420
+        }
       ]
     }
   ],
